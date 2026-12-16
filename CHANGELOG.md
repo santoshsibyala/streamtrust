@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.9.0 (unreleased)
+## 0.10.0 (unreleased)
+
+- Add five opt-in LibreChat v0.8.9 Scheduled Chats checks for configuration after reload, saved Run Now results, pause and resume eligibility, deletion and duplicate creates and concurrent manual runs.
+- Generate a fresh adapter and set `STREAMTRUST_LIBRECHAT_SUITES=schedules`. Chat remains the default. The combined suite has 26 scenarios.
+- Add five simulated negative controls and a separate Ubuntu matrix job. No timer, restart or multi-replica testing.
+
+## 0.9.0
 
 - Add five opt-in LibreChat v0.8.9 checks for personal memory after reload, delivery across chats, updates, deletion and isolation between two synthetic users.
 - Generate a fresh adapter and set `STREAMTRUST_LIBRECHAT_SUITES=memory`. Chat remains the default. The combined suite now runs 21 scenarios.

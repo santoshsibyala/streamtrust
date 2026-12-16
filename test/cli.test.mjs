@@ -215,6 +215,7 @@ test('LibreChat preset scaffolds all files without overwriting user changes', as
       'fixture-mcp.mjs',
       'prompt-checks.mjs',
       'memory-checks.mjs',
+      'schedule-checks.mjs',
       'setup.mjs',
       'README.md',
     ])

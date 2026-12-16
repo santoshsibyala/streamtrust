@@ -12,6 +12,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { chromium } from 'playwright';
 import { startProvider } from './provider.mjs';
 import { agentConfig, selectedScenarios, runAgent, AgentSetupError, validateFault } from './agent-checks.mjs';
+import { runSchedule } from './schedule-checks.mjs';
 import { runMemory } from './memory-checks.mjs';
 import { runPrompt } from './prompt-checks.mjs';
 import { ensureFixtureModel } from './model-selection.mjs';
@@ -29,6 +30,7 @@ let phase = 'preflight';
 async function createAdapter() {
   const scenarios = selectedScenarios();
   validateFault(scenarios, process.env.STREAMTRUST_FIXTURE_FAULT);
+  const schedules = scenarios.some((name) => name.startsWith('schedule.'));
   const memory = scenarios.some((name) => name.startsWith('memory.'));
   const prompts = scenarios.some((name) => name.startsWith('prompt.'));
   const extended = scenarios.some((name) => /^(agent|mcp)\./.test(name));
@@ -112,6 +114,8 @@ async function createAdapter() {
       config,
       `version: 1.3.11\ncache: true\nendpoints:\n  custom:\n    - name: StreamTrust Fixture\n      apiKey: fixture-not-a-real-key\n      baseURL: ${provider.url}\n      models:\n        default: [fixture-model]\n        fetch: false\n      titleConvo: false\n      modelDisplayLabel: Fixture\n`,
     );
+    if (schedules)
+      await writeFile(config, 'interface:\n  schedules:\n    use: true\n    create: true\n', { flag: 'a' });
     if (memory)
       await writeFile(config, 'memory:\n  disabled: false\n  personalize: true\n', { flag: 'a' });
     const ledger = resolve(temporary, 'calls.jsonl');
@@ -138,7 +142,7 @@ async function createAdapter() {
       DOMAIN_SERVER: baseUrl,
       MONGO_URI: mongo.getUri('streamtrust'),
       CONFIG_PATH: config,
-      ENDPOINTS: extended ? 'agents,custom' : 'custom',
+      ENDPOINTS: extended || schedules ? 'agents,custom' : 'custom',
       OPENAI_API_KEY: '',
       SEARCH: 'false',
       NO_INDEX: 'true',
@@ -205,7 +209,7 @@ async function createAdapter() {
       const registration = await browser.newContext();
       const page = await registration.newPage();
       let authorization;
-      if (extended || prompts || memory)
+      if (extended || prompts || memory || schedules)
         registration.on('request', (req) => {
           if (
             req.url().startsWith(baseUrl + '/api/') &&
@@ -226,7 +230,7 @@ async function createAdapter() {
       await page
         .getByRole('textbox', { name: 'Message input' })
         .waitFor({ timeout: 30000 });
-      if ((extended || prompts || memory) && !authorization)
+      if ((extended || prompts || memory || schedules) && !authorization)
         throw new AgentSetupError('LibreChat auth token not captured after login');
       await page.close();
       return { registration, getAuthorization: () => authorization };
@@ -306,6 +310,7 @@ async function createAdapter() {
             .digest('hex'),
           scope: [
             scenarios.includes('persistence') && 'Real native UI, authentication, application routes, generation jobs and MongoDB. Only external OpenAI-compatible provider responses are synthetic. Single server, in-memory stream store; no Redis, worker-kill, database-crash or multi-replica coverage. Regeneration is a branch, not overwriting history. No coordinator installed.',
+            schedules && 'Scheduled Chats via native Run Now API, saved state and one local process. Pause checks eligibility only. No timer, restart or distributed claims.',
             memory && 'Manual personal memories in disposable MongoDB, native API, Chromium and scripted provider. No automatic extraction or semantic ranking.',
             prompts && 'Native private prompts, API writes, browser reload, production version and local provider. Access checks use a separate synthetic account.',
             extended && 'Local LibreChat, browser, MongoDB, scripted model and synthetic stdio MCP tools. Single process; no external side effects.',
@@ -316,6 +321,8 @@ async function createAdapter() {
         };
       },
       async run(scenario, { repetition }) {
+        if (scenario.startsWith('schedule.'))
+          return runSchedule({ scenario, owner, baseUrl, db, provider, messages, textOf, observed });
         if (scenario.startsWith('memory.'))
           return runMemory({ scenario, owner, other, baseUrl, db, provider, until });
         if (scenario.startsWith('prompt.'))

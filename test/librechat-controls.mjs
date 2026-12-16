@@ -5,6 +5,11 @@ import { join } from 'node:path';
 
 const [cli, adapter, suites = 'all'] = process.argv.slice(2);
 const controls = [
+  ['changed-schedule', 'schedules', 'schedule.create-reload', 'Configuration survives reload'],
+  ['missing-scheduled-answer', 'schedules', 'schedule.execute', 'Completed answer saved'],
+  ['pause-ignored', 'schedules', 'schedule.pause-resume', 'Pause disables automatic eligibility'],
+  ['retained-schedule', 'schedules', 'schedule.delete', 'Schedule absent after deletion'],
+  ['duplicate-schedule-run', 'schedules', 'schedule.duplicate-execution', 'One run per accepted request'],
   ['lost-memory', 'memory', 'memory.create-reload', 'Memory visible after reload'],
   ['missing-memory', 'memory', 'memory.cross-conversation', 'New conversation receives saved memory'],
   ['stale-memory', 'memory', 'memory.update', 'Outdated value absent from request'],
@@ -33,7 +38,7 @@ for (const [fault, suite, target, assertion] of selected) {
   assert.equal(child.status, 1, fault + ': expected verification failure');
   const report = JSON.parse(await readFile(join(output, 'report.json'), 'utf8'));
   assert.equal(report.complete, true);
-  assert.equal(report.results.length, suite === 'memory' ? 5 : 4);
+  assert.equal(report.results.length, ['memory', 'schedules'].includes(suite) ? 5 : 4);
   assert.match(report.metadata.scope, /Negative control/);
   const row = report.results.find(result => result.scenario === target);
   assert.equal(row?.classification, 'FAIL', fault);

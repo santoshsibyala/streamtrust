@@ -4,24 +4,42 @@ This preset runs a **built local LibreChat checkout**, native browser UI and rea
 
 ## Optional suites
 
-Use a fresh preset generated with the **local 0.9.0 candidate** (the older published adapter lacks the new helpers). From this repository with Node 24 and npm 11:
+Use a fresh preset generated with the **local 0.10.0 candidate** (the older published adapter lacks the new helpers). From this repository with Node 24 and npm 11:
 
 ```sh
 npm pack
 mkdir -p reports/agent-consumer
 cd reports/agent-consumer
 npm init -y
-npm install --save-dev ../../streamtrust-0.9.0.tgz
+npm install --save-dev ../../streamtrust-0.10.0.tgz
 npx --no-install streamtrust init integration --preset librechat
 (cd integration && npm install && npx playwright install --with-deps chromium)
 export STREAMTRUST_LIBRECHAT_ROOT="$PWD/LibreChat"
 export STREAMTRUST_LIBRECHAT_COMMIT=d4e85d2205c78413ee27d631d7e3b7313556f21d
 node integration/setup.mjs
-STREAMTRUST_LIBRECHAT_SUITES=memory npx --no-install streamtrust verify \
+STREAMTRUST_LIBRECHAT_SUITES=schedules npx --no-install streamtrust verify \
   --adapter integration/adapter.mjs --repetitions 5 --timeout-ms 900000
 ```
 
-For an existing clean, built v0.8.9 checkout set the root to its absolute path and skip setup. For committed patches, set `STREAMTRUST_LIBRECHAT_COMMIT=current` instead of the pinned SHA. Choose `memory`, `prompts`, `agents`, `mcp`, `chat` (default), a comma-separated combination or `all` (21 scenarios). Only the Agent and MCP suites require local stdio MCP. Run one verifier per checkout. Use the same environment variable in CI.
+For an existing clean, built v0.8.9 checkout set the root to its absolute path and skip setup. For committed patches, set `STREAMTRUST_LIBRECHAT_COMMIT=current` instead of the pinned SHA. Choose `schedules`, `memory`, `prompts`, `agents`, `mcp`, `chat` (default), a comma-separated combination or `all` (26 scenarios). Only the Agent and MCP suites require local stdio MCP. Run one verifier per checkout. Use the same environment variable in CI.
+
+## Scheduled Chats checks
+
+Set `STREAMTRUST_LIBRECHAT_SUITES=schedules` on the v0.8.9 checkout above. The preset enables Scheduled Chats only in a temporary configuration and uses one LibreChat process with `SCHEDULES_SINGLE_PROCESS=true`. It creates a synthetic agent and a daily UTC schedule with its next occurrence roughly twelve hours away. Writes and Run Now use LibreChat's authenticated API. Chromium checks the Scheduled chats panel. A local streaming provider supplies unique replies.
+
+| Scenario | Required observations |
+| --- | --- |
+| `schedule.create-reload` | The schedule appears before and after browser reload. The API and MongoDB agree with the requested name, prompt, agent, target, time zone, cadence and enabled state. A future run is set. |
+| `schedule.execute` | Run Now starts a conversation. The provider receives the prompt, the linked run succeeds and the exact completed answer is saved in MongoDB. |
+| `schedule.pause-resume` | Pause disables automatic eligibility in the API and database. Manual execution succeeds while paused and leaves it disabled. Resume restores the configuration with a future run. |
+| `schedule.delete` | Deletion succeeds. Read and Run Now return 404. Storage is empty or contains only an inert erasure record for duplicate-create protection. No run or matching provider call appears within 1.5 seconds. |
+| `schedule.duplicate-execution` | Two creates with the same clientRequestId yield one schedule in the API and MongoDB. Two concurrent Run Now requests must start distinct conversations or return one start and one overlap conflict. After 1.5 seconds, each accepted request must have one successful run and one saved answer, with matching total provider calls. A skipped overlap is bookkeeping. |
+
+[Run Now is allowed while paused](https://www.librechat.ai/docs/features/scheduled_chats). These checks cover manual dispatch and persisted eligibility only. They do not exercise a timer deadline, automatic suppression while paused, late retries beyond the observation window, worker restarts, Redis or multi-replica coordination. The API tests do not exercise the schedule editor or Run Now button itself.
+
+Cleanup accepts HTTP 200 or 204. The count in `evidence.cleanup` records best-effort cleanup failures without changing the test result.
+
+The five CI controls simulate bad observations. Set `STREAMTRUST_FIXTURE_FAULT` to one of `changed-schedule`, `missing-scheduled-answer`, `pause-ignored`, `retained-schedule` or `duplicate-schedule-run` to expect a failure in the corresponding row above. Leave it unset for normal verification.
 
 ## Memory checks
 
@@ -41,7 +59,7 @@ The v0.8.9 memory job tests five simulated observation faults. For a local negat
 
 **Application-state control.** Set `STREAMTRUST_FIXTURE_FAULT=db-leak-memory` with `STREAMTRUST_LIBRECHAT_SUITES=memory`. After both synthetic users save their own values and the catalog checks pass, the fixture copies the owner's memory to a separate key for the second user in disposable MongoDB. LibreChat builds the next request from that state. The control requires `ownerValueInSecondInstructions: true` in the unmodified provider observation and a failure of “Neither request contains the other user memory” alone. The simulated `leak-private-memory` control requires the same failure with that flag false. The database control deliberately seeds incorrect state and does not establish a LibreChat vulnerability.
 
-Ubuntu CI runs chat on both pins. Separate v0.8.9 jobs run agents and MCP together (three controls), prompts (three) and memory (six). Each job has a 45-minute limit and separate reports.
+Ubuntu CI runs chat on both pins. Separate v0.8.9 jobs run agents and MCP together (three controls), prompts (three), memory (six) and schedules (five). Each job has a 45-minute limit and separate reports.
 
 ## Prompt checks
 
@@ -54,7 +72,7 @@ Use the adapter above with `STREAMTRUST_LIBRECHAT_SUITES=prompts`. The preset wr
 | `prompt.update-version` | Saving a draft leaves the original active. Promote the new revision to Production, reload and use it. The provider must receive the replacement and MongoDB must retain the original. |
 | `prompt.access-isolation` | A second signed-in user can read their own prompt. The owner's private prompt must be absent from the second user's catalog and direct group and version reads must return 403 or 404 without the template. |
 
-These are LibreChat-specific checks. They cover native prompts on a fresh database, not migration of existing data, the editor's save buttons, external prompt libraries or every sharing role. Generated reports omit template content, variable values, tokens and account IDs. A broken login or missing browser control is a harness error. For prompt checks in CI, use CLI 0.8.0 or later.
+These are LibreChat-specific checks. They cover native prompts on a fresh database, not migration of existing data, the editor's save buttons, external prompt libraries or every sharing role. Generated reports omit template content, variable values, tokens and account IDs. A broken login or missing browser control is a harness error. For prompt checks in CI, use CLI 0.9.0 or later.
 
 ## Agent and MCP checks
 
@@ -73,11 +91,11 @@ Completed chat turns also check the final answer in the browser and MongoDB befo
 
 ## Installation
 
-Use Node.js 24 and npm 11. In a separate verification project, install StreamTrust 0.8.0 from npm:
+Use Node.js 24 and npm 11. In a separate verification project, install StreamTrust 0.9.0 from npm:
 
 ```sh
 npm init -y
-npm install --save-dev --save-exact streamtrust@0.8.0
+npm install --save-dev --save-exact streamtrust@0.9.0
 npx streamtrust init streamtrust-librechat --preset librechat
 (cd streamtrust-librechat && npm install && npx playwright install --with-deps chromium)
 ```
@@ -89,7 +107,7 @@ Use Node.js 24 and npm 11 for this preset. Commit the generated adapter and your
 ```sh
 export STREAMTRUST_LIBRECHAT_ROOT="$PWD/.cache/librechat"
 node streamtrust-librechat/setup.mjs
-npx streamtrust@0.8.0 verify --adapter streamtrust-librechat/adapter.mjs --repetitions 3 --timeout-ms 900000
+npx streamtrust@0.9.0 verify --adapter streamtrust-librechat/adapter.mjs --repetitions 3 --timeout-ms 900000
 ```
 
 The setup script clones and builds commit `a378657583567310c841d652b0f6b00c83e2bd6b`. It refuses to reset an existing or dirty checkout. The verifier starts its own loopback-only server, chooses an available port, creates a synthetic test user, and tears down its browser, provider and disposable database. The preset refuses checkouts containing `.env`, `.env.local` or `.env.production`. Do not place production configuration in this checkout.
@@ -163,7 +181,7 @@ To use the published GitHub Action, keep the checkout, dependency installation, 
   uses: santoshsibyala/streamtrust-action@v1
   with:
     adapter: streamtrust-librechat/adapter.mjs
-    version: '0.8.0'
+    version: '0.9.0'
     node-version: '24'
     output: reports/librechat
     repetitions: '3'

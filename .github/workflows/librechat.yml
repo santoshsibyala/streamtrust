@@ -34,6 +34,9 @@ jobs:
           - target: v0.8.9
             suites: 'memory'
             commit: d4e85d2205c78413ee27d631d7e3b7313556f21d
+          - target: v0.8.9
+            suites: 'schedules'
+            commit: d4e85d2205c78413ee27d631d7e3b7313556f21d
     env:
       STREAMTRUST_LIBRECHAT_COMMIT: ${{ matrix.commit }}
     steps:
