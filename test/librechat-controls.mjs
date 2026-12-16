@@ -8,6 +8,9 @@ const controls = [
   ['duplicate-ticket', 'mcp', 'mcp.duplicate-execution', 'Exact tool count and order'],
   ['drop-instructions', 'agents', 'agent.instruction-delivery', 'Agent instructions delivered'],
   ['late-tool-after-stop', 'agents', 'agent.stop-between-steps', 'No quote tool executed after Stop'],
+  ['unresolved-variables', 'prompts', 'prompt.variable-substitution', 'Provider received both substituted values'],
+  ['stale-version', 'prompts', 'prompt.update-version', 'Provider received promoted version'],
+  ['leak-private-prompt', 'prompts', 'prompt.access-isolation', 'Other user denied private version'],
 ];
 
 for (const [fault, suite, target, assertion] of controls) {

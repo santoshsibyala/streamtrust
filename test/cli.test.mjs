@@ -211,6 +211,9 @@ test('LibreChat preset scaffolds all files without overwriting user changes', as
     for (const file of [
       'adapter.mjs',
       'provider.mjs',
+      'agent-checks.mjs',
+      'fixture-mcp.mjs',
+      'prompt-checks.mjs',
       'setup.mjs',
       'README.md',
     ])

@@ -11,7 +11,8 @@ import { createHash, randomBytes } from 'node:crypto';
 
 import { chromium } from 'playwright';
 import { startProvider } from './provider.mjs';
-import { agentConfig, selectedScenarios, runAgent, AgentSetupError } from './agent-checks.mjs';
+import { agentConfig, selectedScenarios, runAgent, AgentSetupError, validateFault } from './agent-checks.mjs';
+import { runPrompt } from './prompt-checks.mjs';
 import { ensureFixtureModel } from './model-selection.mjs';
 
 const PIN = 'a378657583567310c841d652b0f6b00c83e2bd6b';
@@ -26,6 +27,8 @@ export async function until(check, label, ms = 20000) {
 let phase = 'preflight';
 async function createAdapter() {
   const scenarios = selectedScenarios();
+  validateFault(scenarios, process.env.STREAMTRUST_FIXTURE_FAULT);
+  const prompts = scenarios.some((name) => name.startsWith('prompt.'));
   const extended = scenarios.some((name) => /^(agent|mcp)\./.test(name));
   if (!process.env.STREAMTRUST_LIBRECHAT_ROOT)
     throw new Error(
@@ -192,35 +195,41 @@ async function createAdapter() {
       120000,
     );
     phase = 'synthetic user registration';
-    const email = `verifier-${Date.now()}@example.com`,
-      password = `Fixture-${randomBytes(12).toString('hex')}!`;
-    const registration = await browser.newContext();
-    const page = await registration.newPage();
-    let authorization;
-    if (extended)
-      registration.on('request', (req) => {
-        if (
-          req.url().startsWith(baseUrl + '/api/') &&
-          /^Bearer\s+\S+$/i.test(req.headers().authorization ?? '')
-        )
-          authorization = req.headers().authorization;
-      });
-    await page.goto(`${baseUrl}/register`);
-    await page.getByLabel('Full name').fill('StreamTrust Verifier');
-    await page.getByLabel('Email', { exact: true }).fill(email);
-    await page.getByTestId('password').fill(password);
-    await page.getByTestId('confirm_password').fill(password);
-    await page.getByLabel('Submit registration').click();
-    await page.waitForURL('**/login**');
-    await page.getByLabel('Email', { exact: true }).fill(email);
-    await page.getByLabel('Password', { exact: true }).fill(password);
-    await page.getByTestId('login-button').click();
-    await page
-      .getByRole('textbox', { name: 'Message input' })
-      .waitFor({ timeout: 30000 });
-    if (extended && !authorization)
-      throw new AgentSetupError('LibreChat auth token not captured after login');
-    await page.close();
+    async function register() {
+      const email = `verifier-${Date.now()}@example.com`,
+        password = `Fixture-${randomBytes(12).toString('hex')}!`;
+      const registration = await browser.newContext();
+      const page = await registration.newPage();
+      let authorization;
+      if (extended || prompts)
+        registration.on('request', (req) => {
+          if (
+            req.url().startsWith(baseUrl + '/api/') &&
+            /^Bearer\s+\S+$/i.test(req.headers().authorization ?? '')
+          )
+            authorization = req.headers().authorization;
+        });
+      await page.goto(`${baseUrl}/register`);
+      await page.getByLabel('Full name').fill('StreamTrust Verifier');
+      await page.getByLabel('Email', { exact: true }).fill(email);
+      await page.getByTestId('password').fill(password);
+      await page.getByTestId('confirm_password').fill(password);
+      await page.getByLabel('Submit registration').click();
+      await page.waitForURL('**/login**');
+      await page.getByLabel('Email', { exact: true }).fill(email);
+      await page.getByLabel('Password', { exact: true }).fill(password);
+      await page.getByTestId('login-button').click();
+      await page
+        .getByRole('textbox', { name: 'Message input' })
+        .waitFor({ timeout: 30000 });
+      if ((extended || prompts) && !authorization)
+        throw new AgentSetupError('LibreChat auth token not captured after login');
+      await page.close();
+      return { registration, getAuthorization: () => authorization };
+    }
+    const owner = await register();
+    const { registration, getAuthorization } = owner;
+    const other = prompts ? await register() : null;
     async function messages(id) {
       return db
         .collection('messages')
@@ -293,17 +302,20 @@ async function createAdapter() {
             .digest('hex'),
           scope: [
             scenarios.includes('persistence') && 'Real native UI, authentication, application routes, generation jobs and MongoDB. Only external OpenAI-compatible provider responses are synthetic. Single server, in-memory stream store; no Redis, worker-kill, database-crash or multi-replica coverage. Regeneration is a branch, not overwriting history. No coordinator installed.',
+            prompts && 'Native private prompts, API writes, browser reload, production version and local provider. Access checks use a separate synthetic account.',
             extended && 'Local LibreChat, browser, MongoDB, scripted model and synthetic stdio MCP tools. Single process; no external side effects.',
-            extended && process.env.STREAMTRUST_FIXTURE_FAULT && 'Negative control: synthetic fault enabled.',
+            process.env.STREAMTRUST_FIXTURE_FAULT && 'Negative control: synthetic fault enabled.',
           ].filter(Boolean).join(' '),
         };
       },
       async run(scenario, { repetition }) {
+        if (scenario.startsWith('prompt.'))
+          return runPrompt({ scenario, owner, other, baseUrl, db, provider, until });
         if (/^(agent|mcp)\./.test(scenario))
           return runAgent({
             scenario,
             registration,
-            getAuthorization: () => authorization,
+            getAuthorization,
             baseUrl,
             ledger,
             provider,
