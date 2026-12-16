@@ -11,7 +11,7 @@ import { createHash, randomBytes } from 'node:crypto';
 
 import { chromium } from 'playwright';
 import { startProvider } from './provider.mjs';
-import { agentConfig, selectedScenarios, runAgent, AgentSetupError } from './agent-checks.mjs';
+import { agentConfig, selectedScenarios, runAgent, AgentSetupError, validateFault } from './agent-checks.mjs';
 import { runPrompt } from './prompt-checks.mjs';
 import { ensureFixtureModel } from './model-selection.mjs';
 
@@ -27,6 +27,7 @@ export async function until(check, label, ms = 20000) {
 let phase = 'preflight';
 async function createAdapter() {
   const scenarios = selectedScenarios();
+  validateFault(scenarios, process.env.STREAMTRUST_FIXTURE_FAULT);
   const prompts = scenarios.some((name) => name.startsWith('prompt.'));
   const extended = scenarios.some((name) => /^(agent|mcp)\./.test(name));
   if (!process.env.STREAMTRUST_LIBRECHAT_ROOT)
@@ -303,7 +304,7 @@ async function createAdapter() {
             scenarios.includes('persistence') && 'Real native UI, authentication, application routes, generation jobs and MongoDB. Only external OpenAI-compatible provider responses are synthetic. Single server, in-memory stream store; no Redis, worker-kill, database-crash or multi-replica coverage. Regeneration is a branch, not overwriting history. No coordinator installed.',
             prompts && 'Native private prompts, API writes, browser reload, production version and local provider. Access checks use a separate synthetic account.',
             extended && 'Local LibreChat, browser, MongoDB, scripted model and synthetic stdio MCP tools. Single process; no external side effects.',
-            extended && process.env.STREAMTRUST_FIXTURE_FAULT && 'Negative control: synthetic fault enabled.',
+            process.env.STREAMTRUST_FIXTURE_FAULT && 'Negative control: synthetic fault enabled.',
           ].filter(Boolean).join(' '),
         };
       },

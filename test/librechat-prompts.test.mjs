@@ -1,7 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { selectedScenarios } from '../examples/librechat/agent-checks.mjs';
+import { selectedScenarios, validateFault } from '../examples/librechat/agent-checks.mjs';
 import { denied, matchesTurn } from '../examples/librechat/prompt-checks.mjs';
+
+test('fixture faults require a known target in the selected suites', () => {
+  const prompts = selectedScenarios('prompts');
+  validateFault(prompts, undefined);
+  for (const fault of ['unresolved-variables', 'stale-version', 'leak-private-prompt']) {
+    validateFault(prompts, fault);
+    validateFault(selectedScenarios('all'), fault);
+    assert.throws(() => validateFault(selectedScenarios('chat'), fault));
+  }
+  assert.throws(() => validateFault(prompts, 'duplicate-ticket'));
+  assert.throws(() => validateFault(prompts, 'unknown'));
+});
 
 test('prompt checks are opt-in and included once in all', () => {
   const prompts = [

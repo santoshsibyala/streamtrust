@@ -28,6 +28,7 @@ export async function runPrompt({
   until,
 }) {
   const { ObjectId } = await import('mongodb');
+  const fault = process.env.STREAMTRUST_FIXTURE_FAULT;
   const checks = [];
   const check = (name, passed) =>
     checks.push({ name, passed: Boolean(passed) });
@@ -117,10 +118,13 @@ export async function runPrompt({
       const response = await request(other, route);
       if (!denied(response.status()) && !response.ok())
         throw new Error('Unexpected access response');
+      // Simulate a leaked version only after the real authenticated reads.
+      const leak = fault === 'leak-private-prompt' && label === 'version';
+      const status = leak ? 200 : response.status();
+      const body = leak ? template : await response.text();
       check(
         'Other user denied private ' + label,
-        denied(response.status()) &&
-          !(await response.text()).includes(template),
+        denied(status) && !body.includes(template),
       );
     }
     return { checks, evidence: { accounts: 2 } };
@@ -184,6 +188,12 @@ export async function runPrompt({
     }
     await ensureFixtureModel(page, until);
     provider.setHandler((body, g, send) => {
+      // Change only the mock provider's observation, never the expected turn.
+      const turn = body.messages?.findLast((m) => m.role === 'user');
+      if (turn && variables && fault === 'unresolved-variables')
+        turn.content = template.replace('{{priority}}', priority);
+      if (turn && scenario === 'prompt.update-version' && fault === 'stale-version')
+        turn.content = template;
       requests.push(body);
       send({ content: g.prefix });
       send({ content: g.suffix }, 'stop');

@@ -40,10 +40,22 @@ export function selectedScenarios(
   return names.flatMap((name) => suites[name]);
 }
 
+export function validateFault(scenarios, fault) {
+  if (!fault) return;
+  const targets = {
+    'duplicate-ticket': 'mcp.duplicate-execution',
+    'drop-instructions': 'agent.instruction-delivery',
+    'late-tool-after-stop': 'agent.stop-between-steps',
+    'unresolved-variables': 'prompt.variable-substitution',
+    'stale-version': 'prompt.update-version',
+    'leak-private-prompt': 'prompt.access-isolation',
+  };
+  if (!scenarios.includes(targets[fault]))
+    throw new AgentSetupError('Unknown STREAMTRUST_FIXTURE_FAULT or target suite not selected');
+}
+
 export function agentConfig(config, ledger) {
   const fault = process.env.STREAMTRUST_FIXTURE_FAULT;
-  if (fault && !['duplicate-ticket', 'drop-instructions', 'late-tool-after-stop'].includes(fault))
-    throw new AgentSetupError('Unknown STREAMTRUST_FIXTURE_FAULT');
   return (
     config +
     'mcpServers:\n  fixture:\n    type: stdio\n    command: ' +

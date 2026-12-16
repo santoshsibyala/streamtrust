@@ -55,7 +55,7 @@ jobs:
         env:
           STREAMTRUST_LIBRECHAT_SUITES: ${{ matrix.target == 'v0.8.9' && 'all' || 'chat' }}
           STREAMTRUST_LIBRECHAT_ROOT: ${{ runner.temp }}/librechat
-      - name: Require the expected failures for all three LibreChat controls
+      - name: Require the expected failures for all six LibreChat controls
         if: matrix.target == 'v0.8.9'
         working-directory: ${{ runner.temp }}/consumer
         env:
