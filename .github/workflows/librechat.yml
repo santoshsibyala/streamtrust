@@ -49,13 +49,13 @@ jobs:
         run: node streamtrust-librechat/setup.mjs
         env:
           STREAMTRUST_LIBRECHAT_ROOT: ${{ runner.temp }}/librechat
-      - name: Verify chat on both pins and Agent/MCP/prompts on v0.8.9
+      - name: Verify chat on both pins and Agent/MCP/prompts/memory on v0.8.9
         working-directory: ${{ runner.temp }}/consumer
         run: npx --no-install streamtrust verify --adapter streamtrust-librechat/adapter.mjs --output reports/librechat --repetitions 3 --timeout-ms 600000
         env:
           STREAMTRUST_LIBRECHAT_SUITES: ${{ matrix.target == 'v0.8.9' && 'all' || 'chat' }}
           STREAMTRUST_LIBRECHAT_ROOT: ${{ runner.temp }}/librechat
-      - name: Require the expected failures for all six LibreChat controls
+      - name: Require the expected failures for all eleven LibreChat controls
         if: matrix.target == 'v0.8.9'
         working-directory: ${{ runner.temp }}/consumer
         env:

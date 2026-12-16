@@ -12,6 +12,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { chromium } from 'playwright';
 import { startProvider } from './provider.mjs';
 import { agentConfig, selectedScenarios, runAgent, AgentSetupError, validateFault } from './agent-checks.mjs';
+import { runMemory } from './memory-checks.mjs';
 import { runPrompt } from './prompt-checks.mjs';
 import { ensureFixtureModel } from './model-selection.mjs';
 
@@ -28,6 +29,7 @@ let phase = 'preflight';
 async function createAdapter() {
   const scenarios = selectedScenarios();
   validateFault(scenarios, process.env.STREAMTRUST_FIXTURE_FAULT);
+  const memory = scenarios.some((name) => name.startsWith('memory.'));
   const prompts = scenarios.some((name) => name.startsWith('prompt.'));
   const extended = scenarios.some((name) => /^(agent|mcp)\./.test(name));
   if (!process.env.STREAMTRUST_LIBRECHAT_ROOT)
@@ -110,6 +112,8 @@ async function createAdapter() {
       config,
       `version: 1.3.11\ncache: true\nendpoints:\n  custom:\n    - name: StreamTrust Fixture\n      apiKey: fixture-not-a-real-key\n      baseURL: ${provider.url}\n      models:\n        default: [fixture-model]\n        fetch: false\n      titleConvo: false\n      modelDisplayLabel: Fixture\n`,
     );
+    if (memory)
+      await writeFile(config, 'memory:\n  disabled: false\n  personalize: true\n', { flag: 'a' });
     const ledger = resolve(temporary, 'calls.jsonl');
     if (extended) {
       await writeFile(ledger, '');
@@ -201,7 +205,7 @@ async function createAdapter() {
       const registration = await browser.newContext();
       const page = await registration.newPage();
       let authorization;
-      if (extended || prompts)
+      if (extended || prompts || memory)
         registration.on('request', (req) => {
           if (
             req.url().startsWith(baseUrl + '/api/') &&
@@ -222,14 +226,14 @@ async function createAdapter() {
       await page
         .getByRole('textbox', { name: 'Message input' })
         .waitFor({ timeout: 30000 });
-      if ((extended || prompts) && !authorization)
+      if ((extended || prompts || memory) && !authorization)
         throw new AgentSetupError('LibreChat auth token not captured after login');
       await page.close();
       return { registration, getAuthorization: () => authorization };
     }
     const owner = await register();
     const { registration, getAuthorization } = owner;
-    const other = prompts ? await register() : null;
+    const other = prompts || memory ? await register() : null;
     async function messages(id) {
       return db
         .collection('messages')
@@ -302,6 +306,7 @@ async function createAdapter() {
             .digest('hex'),
           scope: [
             scenarios.includes('persistence') && 'Real native UI, authentication, application routes, generation jobs and MongoDB. Only external OpenAI-compatible provider responses are synthetic. Single server, in-memory stream store; no Redis, worker-kill, database-crash or multi-replica coverage. Regeneration is a branch, not overwriting history. No coordinator installed.',
+            memory && 'Manual personal memories in disposable MongoDB, native API, Chromium and scripted provider. No automatic extraction or semantic ranking.',
             prompts && 'Native private prompts, API writes, browser reload, production version and local provider. Access checks use a separate synthetic account.',
             extended && 'Local LibreChat, browser, MongoDB, scripted model and synthetic stdio MCP tools. Single process; no external side effects.',
             process.env.STREAMTRUST_FIXTURE_FAULT && 'Negative control: synthetic fault enabled.',
@@ -309,6 +314,8 @@ async function createAdapter() {
         };
       },
       async run(scenario, { repetition }) {
+        if (scenario.startsWith('memory.'))
+          return runMemory({ scenario, owner, other, baseUrl, db, provider, until });
         if (scenario.startsWith('prompt.'))
           return runPrompt({ scenario, owner, other, baseUrl, db, provider, until });
         if (/^(agent|mcp)\./.test(scenario))
