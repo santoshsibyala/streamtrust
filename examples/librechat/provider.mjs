@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 
 export async function startProvider() {
+  let handler;
   const generations = [];
   const chunk = (g, delta, finish = null) =>
     g.response.write(
@@ -50,12 +51,33 @@ export async function startProvider() {
       'content-type': 'text/event-stream',
       'cache-control': 'no-cache',
     });
-    chunk(g, g.prefix);
+    if (handler)
+      handler(input, g, (delta, finish = null) => {
+        res.write(
+          'data: ' +
+            JSON.stringify({
+              id: 'chatcmpl-' + id,
+              object: 'chat.completion.chunk',
+              created: 1,
+              model: 'fixture-model',
+              choices: [{ index: 0, delta, finish_reason: finish }],
+            }) +
+            '\n\n',
+        );
+        if (finish) {
+          g.finished = true;
+          res.end('data: [DONE]\n\n');
+        }
+      });
+    else chunk(g, g.prefix);
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   return {
     url: `http://127.0.0.1:${server.address().port}/v1`,
     generations,
+    setHandler(next) {
+      handler = next;
+    },
     finish(g) {
       if (g.closed) return false;
       chunk(g, g.suffix);

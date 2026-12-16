@@ -2,13 +2,47 @@
 
 This preset runs a **built local LibreChat checkout**, native browser UI and real disposable MongoDB. A controlled OpenAI-compatible HTTP provider supplies synthetic text. No live model key or existing database is used. Four scenarios cover saved answers, Stop, regeneration branches, and retry after a provider disconnect. This is not an official LibreChat integration.
 
+## Agent and MCP checks
+
+Use a fresh preset generated with the **local 0.7.0 candidate** (the older published adapter lacks the new helpers). From this repository with Node 24 and npm 11:
+
+```sh
+npm pack
+mkdir -p reports/agent-consumer
+cd reports/agent-consumer
+npm init -y
+npm install --save-dev ../../streamtrust-0.7.0.tgz
+npx --no-install streamtrust init integration --preset librechat
+(cd integration && npm install && npx playwright install --with-deps chromium)
+export STREAMTRUST_LIBRECHAT_ROOT="$PWD/LibreChat"
+export STREAMTRUST_LIBRECHAT_COMMIT=d4e85d2205c78413ee27d631d7e3b7313556f21d
+node integration/setup.mjs
+STREAMTRUST_LIBRECHAT_SUITES=agents,mcp npx --no-install streamtrust verify \
+  --adapter integration/adapter.mjs --repetitions 5 --timeout-ms 900000
+```
+
+For an existing clean, built v0.8.9 checkout set the root to its absolute path and skip setup. Choose `agents`, `mcp`, `chat` (default), a comma-separated combination or `all`. Both new suites require agents and local stdio MCP. Run one verifier per checkout. Use the same environment variable in CI.
+
+| Local contract | What is observed |
+| --- | --- |
+| agent.create-reload | Create via the authenticated agent API. Compare name, instructions, model, provider and configured tools in MongoDB and the API after browser reload; look for the agent name on screen. |
+| agent.instruction-delivery | The provider receives the unique agent instruction in a system or developer message. |
+| agent.multi-step | Lookup then quote, with corresponding results returned to the model in order. |
+| agent.stop-between-steps | After lookup, hold the next model step, click Stop, verify acknowledgment and release the pending quote if connected. Observe for two seconds: no second tool, extra model request or final text. |
+| mcp.tool-discovery | All three configured tools appear in the model request. |
+| mcp.tool-execution | One lookup receives the expected argument and its result reaches the model under the same call ID. |
+| mcp.error-recovery | The first lookup returns an MCP error. The scripted model receives it, retries once and receives the successful result. |
+| mcp.duplicate-execution | Reload after one mock ticket operation while its confirmation is pending. Expect the pending text to return, one ticket call in total and one matching saved answer. |
+
+Completed chat turns also check the final answer in the browser and MongoDB before and after reload. The verifier uses synthetic instructions, an isolated local ledger and a scripted model, not a live agent service. It tests orchestration, not model judgment, user-facing error wording, manual Retry, or exactly-once execution across crashes. No real tickets are created. A missing prerequisite or timeout may produce HARNESS_ERROR; inspect the setup before attributing a failure to LibreChat.
+
 ## Installation
 
-Use Node.js 24 and npm 11. In a separate verification project, install StreamTrust 0.6.1 from npm:
+Use Node.js 24 and npm 11. In a separate verification project, install StreamTrust 0.6.2 from npm:
 
 ```sh
 npm init -y
-npm install --save-dev --save-exact streamtrust@0.6.1
+npm install --save-dev --save-exact streamtrust@0.6.2
 npx streamtrust init streamtrust-librechat --preset librechat
 (cd streamtrust-librechat && npm install && npx playwright install --with-deps chromium)
 ```
@@ -20,7 +54,7 @@ Use Node.js 24 and npm 11 for this preset. Commit the generated adapter and your
 ```sh
 export STREAMTRUST_LIBRECHAT_ROOT="$PWD/.cache/librechat"
 node streamtrust-librechat/setup.mjs
-npx streamtrust@0.6.1 verify --adapter streamtrust-librechat/adapter.mjs --repetitions 3 --timeout-ms 900000
+npx streamtrust@0.6.2 verify --adapter streamtrust-librechat/adapter.mjs --repetitions 3 --timeout-ms 900000
 ```
 
 The setup script clones and builds commit `a378657583567310c841d652b0f6b00c83e2bd6b`. It refuses to reset an existing or dirty checkout. The verifier starts its own loopback-only server, chooses an available port, creates a synthetic test user, and tears down its browser, provider and disposable database. The preset refuses checkouts containing `.env`, `.env.local` or `.env.production`. Do not place production configuration in this checkout.
@@ -94,7 +128,7 @@ To use the published GitHub Action, keep the checkout, dependency installation, 
   uses: santoshsibyala/streamtrust-action@v1
   with:
     adapter: streamtrust-librechat/adapter.mjs
-    version: '0.6.1'
+    version: '0.6.2'
     node-version: '24'
     output: reports/librechat
     repetitions: '3'

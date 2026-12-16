@@ -5,7 +5,7 @@ on:
     paths:
       - 'examples/librechat/**'
       - 'src/**'
-      - 'test/librechat-model-selection.browser.mjs'
+      - 'test/librechat-*.mjs'
       - 'package.json'
       - '.github/workflows/librechat.yml'
 permissions:
@@ -13,7 +13,7 @@ permissions:
 jobs:
   librechat:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -49,11 +49,18 @@ jobs:
         run: node streamtrust-librechat/setup.mjs
         env:
           STREAMTRUST_LIBRECHAT_ROOT: ${{ runner.temp }}/librechat
-      - name: Verify all four scenarios
+      - name: Verify chat on both pins and Agent/MCP on v0.8.9
         working-directory: ${{ runner.temp }}/consumer
         run: npx --no-install streamtrust verify --adapter streamtrust-librechat/adapter.mjs --output reports/librechat --repetitions 3 --timeout-ms 600000
         env:
+          STREAMTRUST_LIBRECHAT_SUITES: ${{ matrix.target == 'v0.8.9' && 'all' || 'chat' }}
           STREAMTRUST_LIBRECHAT_ROOT: ${{ runner.temp }}/librechat
+      - name: Require the expected failures for all three LibreChat controls
+        if: matrix.target == 'v0.8.9'
+        working-directory: ${{ runner.temp }}/consumer
+        env:
+          STREAMTRUST_LIBRECHAT_ROOT: ${{ runner.temp }}/librechat
+        run: node "$GITHUB_WORKSPACE/test/librechat-controls.mjs" node_modules/streamtrust/bin/streamtrust.js streamtrust-librechat/adapter.mjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
@@ -63,4 +70,5 @@ jobs:
             ${{ runner.temp }}/consumer/reports/librechat/report.md
             ${{ runner.temp }}/consumer/reports/librechat/junit.xml
             ${{ runner.temp }}/consumer/reports/librechat/index.html
+            ${{ runner.temp }}/consumer/reports/controls/*/report.json
           retention-days: 7
