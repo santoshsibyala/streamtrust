@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.8.0 (unreleased)
+## 0.9.0 (unreleased)
+
+- Add five opt-in LibreChat v0.8.9 checks for personal memory after reload, delivery across chats, updates, deletion and isolation between two synthetic users.
+- Generate a fresh adapter and set `STREAMTRUST_LIBRECHAT_SUITES=memory`. Chat remains the default. The combined suite now runs 21 scenarios.
+- Add five simulated memory controls and a sixth that verifies cross-user delivery from deliberately seeded MongoDB state. Split LibreChat CI into suite jobs. No new runtime dependencies.
+
+## 0.8.0
 
 - LibreChat v0.8.9 now has four opt-in native prompt checks for saved content after reload, variable substitution at the provider, version promotion and isolation between two synthetic users.
 - Generate a fresh LibreChat adapter for `STREAMTRUST_LIBRECHAT_SUITES=prompts`. The default remains chat. `all` now runs 16 scenarios. No new runtime dependencies.

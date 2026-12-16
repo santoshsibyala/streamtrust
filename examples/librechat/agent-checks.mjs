@@ -14,6 +14,13 @@ const suites = {
     'prompt.update-version',
     'prompt.access-isolation',
   ],
+  memory: [
+    'memory.create-reload',
+    'memory.cross-conversation',
+    'memory.update',
+    'memory.delete',
+    'memory.access-isolation',
+  ],
   agents: [
     'agent.create-reload',
     'agent.instruction-delivery',
@@ -36,13 +43,19 @@ export function selectedScenarios(
     names.some((name) => !Object.hasOwn(suites, name)) ||
     new Set(names).size !== names.length
   )
-    throw new Error('Expected chat, agents, mcp, prompts or all');
+    throw new Error('Expected chat, agents, mcp, prompts, memory or all');
   return names.flatMap((name) => suites[name]);
 }
 
 export function validateFault(scenarios, fault) {
   if (!fault) return;
   const targets = {
+    'lost-memory': 'memory.create-reload',
+    'missing-memory': 'memory.cross-conversation',
+    'stale-memory': 'memory.update',
+    'deleted-memory': 'memory.delete',
+    'leak-private-memory': 'memory.access-isolation',
+    'db-leak-memory': 'memory.access-isolation',
     'duplicate-ticket': 'mcp.duplicate-execution',
     'drop-instructions': 'agent.instruction-delivery',
     'late-tool-after-stop': 'agent.stop-between-steps',
