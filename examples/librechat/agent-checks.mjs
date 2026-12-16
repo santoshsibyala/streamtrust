@@ -21,6 +21,13 @@ const suites = {
     'memory.delete',
     'memory.access-isolation',
   ],
+  schedules: [
+    'schedule.create-reload',
+    'schedule.execute',
+    'schedule.pause-resume',
+    'schedule.delete',
+    'schedule.duplicate-execution',
+  ],
   agents: [
     'agent.create-reload',
     'agent.instruction-delivery',
@@ -43,13 +50,18 @@ export function selectedScenarios(
     names.some((name) => !Object.hasOwn(suites, name)) ||
     new Set(names).size !== names.length
   )
-    throw new Error('Expected chat, agents, mcp, prompts, memory or all');
+    throw new Error('Expected chat, agents, mcp, prompts, memory, schedules or all');
   return names.flatMap((name) => suites[name]);
 }
 
 export function validateFault(scenarios, fault) {
   if (!fault) return;
   const targets = {
+    'changed-schedule': 'schedule.create-reload',
+    'missing-scheduled-answer': 'schedule.execute',
+    'pause-ignored': 'schedule.pause-resume',
+    'retained-schedule': 'schedule.delete',
+    'duplicate-schedule-run': 'schedule.duplicate-execution',
     'lost-memory': 'memory.create-reload',
     'missing-memory': 'memory.cross-conversation',
     'stale-memory': 'memory.update',
