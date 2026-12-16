@@ -16,7 +16,7 @@ StreamTrust is a CI check for streaming applications such as AI chat. Its reusab
 - **Repeated runs.** Each scenario runs N times and the report shows every repetition, because cancellation and retry bugs are often intermittent.
 - **Your contract, written down.** An adapter implements your app's start, stream, cancel, retry and saved-state operations; StreamTrust invokes the adapter scenarios and writes JSON, JUnit, Markdown and HTML reports.
 
-**Published baseline:** `0.6.2`, an early 0.x release for independent teams. APIs and report formats may change before 1.0. The CLI is dependency-free, ESM, and requires Node.js 22+. MIT licensed. Browser and database libraries belong to your adapter and are not installed by StreamTrust.
+**Published baseline:** `0.7.0`, an early 0.x release for independent teams. APIs and report formats may change before 1.0. The CLI is dependency-free, ESM, and requires Node.js 22+. MIT licensed. Browser and database libraries belong to your adapter and are not installed by StreamTrust.
 
 ## Watch the 66-second demo
 
@@ -43,7 +43,7 @@ npx streamtrust init nextchat
 
 Follow the remaining app setup and verify commands printed by init. Keep the CLI installed in the verification project for presets that import `streamtrust/checks`. Commit the adapter lockfile for reproducible CI and use `npm ci` in that folder. In a Yarn or pnpm workspace, you can instead register the generated folder as a workspace and install with the project’s package manager. An existing manifest is preserved. Chromium and its system dependencies require a separate install on the runner.
 
-For reproducible CI, pin `streamtrust@0.6.2` and commit your lockfile. The generated adapter initially exercises the bundled demonstration; map it to your application before using its results as application evidence.
+For reproducible CI, pin `streamtrust@0.7.0` and commit your lockfile. The generated adapter initially exercises the bundled demonstration; map it to your application before using its results as application evidence.
 
 ## GitHub Action
 
@@ -71,7 +71,9 @@ This run checks the bundled HTTP/SSE teaching demo. The existing CLI, LibreChat,
 
 ## LibreChat integration
 
-The 0.7.0 candidate adds optional [Agent and MCP checks](examples/librechat/README.md#agent-and-mcp-checks) on LibreChat v0.8.9. Set `STREAMTRUST_LIBRECHAT_SUITES=agents,mcp` for those eight checks or `all` to include chat.
+The 0.8.0 candidate adds four [LibreChat prompt checks](examples/librechat/README.md#prompt-checks) for reload, variable substitution, version promotion and private access. Generate a fresh adapter and set `STREAMTRUST_LIBRECHAT_SUITES=prompts`. Chat remains the default.
+
+StreamTrust 0.7.0 added optional [Agent and MCP checks](examples/librechat/README.md#agent-and-mcp-checks) on LibreChat v0.8.9. Set `STREAMTRUST_LIBRECHAT_SUITES=agents,mcp` for those eight checks or `all` for all 16 scenarios in the candidate.
 
 A LibreChat preset now exercises persistence, native Stop, regeneration and error-retry through its browser UI and disposable MongoDB. It uses reusable `streamtrust/checks` assertions and summary-only evidence; no chat text, screenshots or application logs are included in its reports.
 
@@ -109,7 +111,7 @@ Build the tarball with `npm pack` in this repository.
 Put the supplied tarball in your project's `vendor/` directory, then:
 
 ```sh
-npm install --save-dev ./vendor/streamtrust-0.7.0.tgz
+npm install --save-dev ./vendor/streamtrust-0.8.0.tgz
 npx streamtrust init
 npx streamtrust verify --adapter ./streamtrust/adapter.mjs
 ```
@@ -205,7 +207,7 @@ Add StreamTrust as a test step in your existing CI. For GitHub Actions, follow t
 1. Install StreamTrust and create the starting adapter:
 
    ```sh
-   npm install --save-dev --save-exact streamtrust@0.6.2
+   npm install --save-dev --save-exact streamtrust@0.7.0
    npx streamtrust init
    ```
 
@@ -296,7 +298,7 @@ Local preparation: `npm pack` in this package directory runs the package tests a
 
 The published StreamTrust CLI has zero runtime dependencies: its package metadata declares no runtime dependencies. Browser presets install dependencies separately in their generated adapter folders:
 
-| Package | Declared version (as of 0.6.2) | License | Used by |
+| Package | Declared version (as of 0.7.0) | License | Used by |
 |---|---|---|---|
 | [Playwright](https://github.com/microsoft/playwright) | 1.64.1 | Apache-2.0 | All browser presets |
 | [MongoDB Node.js driver](https://github.com/mongodb/node-mongodb-native) (`mongodb`) | 6.20.0 | Apache-2.0 | LibreChat preset |

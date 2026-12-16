@@ -2,26 +2,41 @@
 
 This preset runs a **built local LibreChat checkout**, native browser UI and real disposable MongoDB. A controlled OpenAI-compatible HTTP provider supplies synthetic text. No live model key or existing database is used. Four scenarios cover saved answers, Stop, regeneration branches, and retry after a provider disconnect. This is not an official LibreChat integration.
 
-## Agent and MCP checks
+## Optional suites
 
-Use a fresh preset generated with the **local 0.7.0 candidate** (the older published adapter lacks the new helpers). From this repository with Node 24 and npm 11:
+Use a fresh preset generated with the **local 0.8.0 candidate** (the older published adapter lacks the new helpers). From this repository with Node 24 and npm 11:
 
 ```sh
 npm pack
 mkdir -p reports/agent-consumer
 cd reports/agent-consumer
 npm init -y
-npm install --save-dev ../../streamtrust-0.7.0.tgz
+npm install --save-dev ../../streamtrust-0.8.0.tgz
 npx --no-install streamtrust init integration --preset librechat
 (cd integration && npm install && npx playwright install --with-deps chromium)
 export STREAMTRUST_LIBRECHAT_ROOT="$PWD/LibreChat"
 export STREAMTRUST_LIBRECHAT_COMMIT=d4e85d2205c78413ee27d631d7e3b7313556f21d
 node integration/setup.mjs
-STREAMTRUST_LIBRECHAT_SUITES=agents,mcp npx --no-install streamtrust verify \
+STREAMTRUST_LIBRECHAT_SUITES=prompts npx --no-install streamtrust verify \
   --adapter integration/adapter.mjs --repetitions 5 --timeout-ms 900000
 ```
 
-For an existing clean, built v0.8.9 checkout set the root to its absolute path and skip setup. Choose `agents`, `mcp`, `chat` (default), a comma-separated combination or `all`. Both new suites require agents and local stdio MCP. Run one verifier per checkout. Use the same environment variable in CI.
+For an existing clean, built v0.8.9 checkout set the root to its absolute path and skip setup. For committed patches, set `STREAMTRUST_LIBRECHAT_COMMIT=current` instead of the pinned SHA. Choose `prompts`, `agents`, `mcp`, `chat` (default), a comma-separated combination or `all` (16 scenarios). Only the Agent and MCP suites require local stdio MCP. Run one verifier per checkout. Use the same environment variable in CI.
+
+## Prompt checks
+
+Generate a fresh 0.8.0 adapter using the steps above. The preset writes synthetic native text prompts through LibreChat's authenticated API, checks MongoDB and uses Chromium's `/` picker. The local provider inspects the outgoing user turn before returning a scripted answer.
+
+| Scenario | What must hold |
+| --- | --- |
+| `prompt.create-reload` | The same saved revision and exact template appear after reloading the chat and reopening the picker. |
+| `prompt.variable-substitution` | Fill `{{customer_name}}` and `{{priority}}` in LibreChat's variable dialog. The latest user message must exactly match the expected sentence with both values in place. |
+| `prompt.update-version` | Saving a draft leaves the original active. Promote the new revision to Production, reload and use it. The provider must receive the replacement and MongoDB must retain the original. |
+| `prompt.access-isolation` | A second signed-in user can read their own prompt. The owner's private prompt must be absent from the second user's catalog and direct group and version reads must return 403 or 404 without the template. |
+
+These are LibreChat-specific checks. They cover native prompts on a fresh database, not migration of existing data, the editor's save buttons, external prompt libraries or every sharing role. Generated reports omit template content, variable values, tokens and account IDs. A broken login or missing browser control is a harness error. For CI, use the packed candidate workflow in this repository until release. After publication, pin the Action's CLI input to 0.8.0 and set the same suite, checkout and revision variables.
+
+## Agent and MCP checks
 
 | Local contract | What is observed |
 | --- | --- |
@@ -38,11 +53,11 @@ Completed chat turns also check the final answer in the browser and MongoDB befo
 
 ## Installation
 
-Use Node.js 24 and npm 11. In a separate verification project, install StreamTrust 0.6.2 from npm:
+Use Node.js 24 and npm 11. In a separate verification project, install StreamTrust 0.7.0 from npm:
 
 ```sh
 npm init -y
-npm install --save-dev --save-exact streamtrust@0.6.2
+npm install --save-dev --save-exact streamtrust@0.7.0
 npx streamtrust init streamtrust-librechat --preset librechat
 (cd streamtrust-librechat && npm install && npx playwright install --with-deps chromium)
 ```
@@ -54,7 +69,7 @@ Use Node.js 24 and npm 11 for this preset. Commit the generated adapter and your
 ```sh
 export STREAMTRUST_LIBRECHAT_ROOT="$PWD/.cache/librechat"
 node streamtrust-librechat/setup.mjs
-npx streamtrust@0.6.2 verify --adapter streamtrust-librechat/adapter.mjs --repetitions 3 --timeout-ms 900000
+npx streamtrust@0.7.0 verify --adapter streamtrust-librechat/adapter.mjs --repetitions 3 --timeout-ms 900000
 ```
 
 The setup script clones and builds commit `a378657583567310c841d652b0f6b00c83e2bd6b`. It refuses to reset an existing or dirty checkout. The verifier starts its own loopback-only server, chooses an available port, creates a synthetic test user, and tears down its browser, provider and disposable database. The preset refuses checkouts containing `.env`, `.env.local` or `.env.production`. Do not place production configuration in this checkout.
@@ -128,7 +143,7 @@ To use the published GitHub Action, keep the checkout, dependency installation, 
   uses: santoshsibyala/streamtrust-action@v1
   with:
     adapter: streamtrust-librechat/adapter.mjs
-    version: '0.6.2'
+    version: '0.7.0'
     node-version: '24'
     output: reports/librechat
     repetitions: '3'

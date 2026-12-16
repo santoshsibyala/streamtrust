@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.7.0 (unreleased)
+## 0.8.0 (unreleased)
+
+- LibreChat v0.8.9 now has four opt-in native prompt checks for saved content after reload, variable substitution at the provider, version promotion and isolation between two synthetic users.
+- Generate a fresh LibreChat adapter for `STREAMTRUST_LIBRECHAT_SUITES=prompts`. The default remains chat. `all` now runs 16 scenarios. No new runtime dependencies.
+
+## 0.7.0
 
 - LibreChat agent requests now track refreshed browser credentials and retry once on HTTP 401. Missing login authorization and agent API status errors are reported without revealing tokens.
 - Added v0.8.9 negative controls for duplicate tickets, dropped instructions and a quote executed after Stop. The Stop scenario checks tool execution separately from final answer visibility.

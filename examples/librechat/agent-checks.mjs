@@ -8,6 +8,12 @@ const script = fileURLToPath(new URL('./fixture-mcp.mjs', import.meta.url));
 
 const suites = {
   chat: ['persistence', 'cancellation', 'regeneration', 'error-retry'],
+  prompts: [
+    'prompt.create-reload',
+    'prompt.variable-substitution',
+    'prompt.update-version',
+    'prompt.access-isolation',
+  ],
   agents: [
     'agent.create-reload',
     'agent.instruction-delivery',
@@ -30,7 +36,7 @@ export function selectedScenarios(
     names.some((name) => !Object.hasOwn(suites, name)) ||
     new Set(names).size !== names.length
   )
-    throw new Error('Expected chat, agents, mcp or all');
+    throw new Error('Expected chat, agents, mcp, prompts or all');
   return names.flatMap((name) => suites[name]);
 }
 
