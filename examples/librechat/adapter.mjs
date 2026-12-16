@@ -11,6 +11,7 @@ import { createHash, randomBytes } from 'node:crypto';
 
 import { chromium } from 'playwright';
 import { startProvider } from './provider.mjs';
+import { agentConfig, selectedScenarios, runAgent } from './agent-checks.mjs';
 import { ensureFixtureModel } from './model-selection.mjs';
 
 const PIN = 'a378657583567310c841d652b0f6b00c83e2bd6b';
@@ -24,6 +25,8 @@ export async function until(check, label, ms = 20000) {
 }
 let phase = 'preflight';
 async function createAdapter() {
+  const scenarios = selectedScenarios();
+  const extended = scenarios.some((name) => /^(agent|mcp)\./.test(name));
   if (!process.env.STREAMTRUST_LIBRECHAT_ROOT)
     throw new Error(
       'Set STREAMTRUST_LIBRECHAT_ROOT to a built LibreChat checkout',
@@ -104,6 +107,14 @@ async function createAdapter() {
       config,
       `version: 1.3.11\ncache: true\nendpoints:\n  custom:\n    - name: StreamTrust Fixture\n      apiKey: fixture-not-a-real-key\n      baseURL: ${provider.url}\n      models:\n        default: [fixture-model]\n        fetch: false\n      titleConvo: false\n      modelDisplayLabel: Fixture\n`,
     );
+    const ledger = resolve(temporary, 'calls.jsonl');
+    if (extended) {
+      await writeFile(ledger, '');
+      await writeFile(
+        config,
+        agentConfig(await readFile(config, 'utf8'), ledger),
+      );
+    }
     const runtime = process.execPath;
     const env = {
       // Do not forward provider keys, database URLs or application secrets.
@@ -120,7 +131,7 @@ async function createAdapter() {
       DOMAIN_SERVER: baseUrl,
       MONGO_URI: mongo.getUri('streamtrust'),
       CONFIG_PATH: config,
-      ENDPOINTS: 'custom',
+      ENDPOINTS: extended ? 'agents,custom' : 'custom',
       OPENAI_API_KEY: '',
       SEARCH: 'false',
       NO_INDEX: 'true',
@@ -185,6 +196,15 @@ async function createAdapter() {
       password = `Fixture-${randomBytes(12).toString('hex')}!`;
     const registration = await browser.newContext();
     const page = await registration.newPage();
+    let authorization;
+    if (extended)
+      page.on('request', (req) => {
+        if (
+          req.url().startsWith(baseUrl + '/api/') &&
+          req.headers().authorization
+        )
+          authorization = req.headers().authorization;
+      });
     await page.goto(`${baseUrl}/register`);
     await page.getByLabel('Full name').fill('StreamTrust Verifier');
     await page.getByLabel('Email', { exact: true }).fill(email);
@@ -253,7 +273,7 @@ async function createAdapter() {
     }
     return {
       name: 'LibreChat',
-      scenarios: ['persistence', 'cancellation', 'regeneration', 'error-retry'],
+      scenarios,
       async metadata() {
         return {
           evidencePolicy: 'summary-only-v1',
@@ -269,11 +289,27 @@ async function createAdapter() {
           lockSha256: createHash('sha256')
             .update(await readFile(resolve(root, 'package-lock.json')))
             .digest('hex'),
-          scope:
-            'Real native UI, authentication, application routes, generation jobs and MongoDB. Only external OpenAI-compatible provider responses are synthetic. Single server, in-memory stream store; no Redis, worker-kill, database-crash or multi-replica coverage. Regeneration is a branch, not overwriting history. No coordinator installed.',
+          scope: extended
+            ? 'Local LibreChat, browser, MongoDB, scripted model and synthetic stdio MCP tools. Single process; no external side effects.'
+            : 'Real native UI, authentication, application routes, generation jobs and MongoDB. Only external OpenAI-compatible provider responses are synthetic. Single server, in-memory stream store; no Redis, worker-kill, database-crash or multi-replica coverage. Regeneration is a branch, not overwriting history. No coordinator installed.',
         };
       },
       async run(scenario, { repetition }) {
+        if (/^(agent|mcp)\./.test(scenario))
+          return runAgent({
+            scenario,
+            registration,
+            authorization,
+            baseUrl,
+            ledger,
+            provider,
+            db,
+            messages,
+            textOf,
+            until,
+            visible,
+            observed,
+          });
         const context = registration;
         const p = await context.newPage();
         const network = [];
