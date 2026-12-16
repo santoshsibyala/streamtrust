@@ -2,6 +2,9 @@
 
 ## 0.7.0 (unreleased)
 
+- LibreChat agent requests now track refreshed browser credentials and retry once on HTTP 401. Missing login authorization and agent API status errors are reported without revealing tokens.
+- Added v0.8.9 negative controls for duplicate tickets, dropped instructions and a quote executed after Stop. The Stop scenario checks tool execution separately from final answer visibility.
+
 - LibreChat: opt in to four agent checks and four MCP checks with `STREAMTRUST_LIBRECHAT_SUITES=agents,mcp`. The original four chat checks remain the default. Generate a new preset folder to get the additional helpers. No new npm dependencies.
 - The duplicate operation check covers a browser reconnect during one pending turn, not manual resubmission or exactly-once guarantees.
 

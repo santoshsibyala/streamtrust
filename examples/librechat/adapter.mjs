@@ -11,7 +11,7 @@ import { createHash, randomBytes } from 'node:crypto';
 
 import { chromium } from 'playwright';
 import { startProvider } from './provider.mjs';
-import { agentConfig, selectedScenarios, runAgent } from './agent-checks.mjs';
+import { agentConfig, selectedScenarios, runAgent, AgentSetupError } from './agent-checks.mjs';
 import { ensureFixtureModel } from './model-selection.mjs';
 
 const PIN = 'a378657583567310c841d652b0f6b00c83e2bd6b';
@@ -198,10 +198,10 @@ async function createAdapter() {
     const page = await registration.newPage();
     let authorization;
     if (extended)
-      page.on('request', (req) => {
+      registration.on('request', (req) => {
         if (
           req.url().startsWith(baseUrl + '/api/') &&
-          req.headers().authorization
+          /^Bearer\s+\S+$/i.test(req.headers().authorization ?? '')
         )
           authorization = req.headers().authorization;
       });
@@ -218,6 +218,8 @@ async function createAdapter() {
     await page
       .getByRole('textbox', { name: 'Message input' })
       .waitFor({ timeout: 30000 });
+    if (extended && !authorization)
+      throw new AgentSetupError('LibreChat auth token not captured after login');
     await page.close();
     async function messages(id) {
       return db
@@ -289,9 +291,11 @@ async function createAdapter() {
           lockSha256: createHash('sha256')
             .update(await readFile(resolve(root, 'package-lock.json')))
             .digest('hex'),
-          scope: extended
-            ? 'Local LibreChat, browser, MongoDB, scripted model and synthetic stdio MCP tools. Single process; no external side effects.'
-            : 'Real native UI, authentication, application routes, generation jobs and MongoDB. Only external OpenAI-compatible provider responses are synthetic. Single server, in-memory stream store; no Redis, worker-kill, database-crash or multi-replica coverage. Regeneration is a branch, not overwriting history. No coordinator installed.',
+          scope: [
+            scenarios.includes('persistence') && 'Real native UI, authentication, application routes, generation jobs and MongoDB. Only external OpenAI-compatible provider responses are synthetic. Single server, in-memory stream store; no Redis, worker-kill, database-crash or multi-replica coverage. Regeneration is a branch, not overwriting history. No coordinator installed.',
+            extended && 'Local LibreChat, browser, MongoDB, scripted model and synthetic stdio MCP tools. Single process; no external side effects.',
+            extended && process.env.STREAMTRUST_FIXTURE_FAULT && 'Negative control: synthetic fault enabled.',
+          ].filter(Boolean).join(' '),
         };
       },
       async run(scenario, { repetition }) {
@@ -299,7 +303,7 @@ async function createAdapter() {
           return runAgent({
             scenario,
             registration,
-            authorization,
+            getAuthorization: () => authorization,
             baseUrl,
             ledger,
             provider,
@@ -513,7 +517,8 @@ export default async function safeFactory(context) {
     adapter.run = async (...args) => {
       try {
         return await run(...args);
-      } catch {
+      } catch (error) {
+        if (error instanceof AgentSetupError) throw error;
         throw new Error(
           'LibreChat scenario could not complete (details withheld by summary-only policy)',
         );
@@ -528,7 +533,8 @@ export default async function safeFactory(context) {
       }
     };
     return adapter;
-  } catch {
+  } catch (error) {
+    if (error instanceof AgentSetupError) throw error;
     throw new Error(
       `LibreChat setup failed during ${phase}. Check Node 24+, optional dependencies, built clean checkout without .env files, expected commit, and port. Raw details withheld.`,
     );

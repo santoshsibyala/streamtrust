@@ -1,6 +1,10 @@
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+
+export class AgentSetupError extends Error {}
+const script = fileURLToPath(new URL('./fixture-mcp.mjs', import.meta.url));
 
 const suites = {
   chat: ['persistence', 'cancellation', 'regeneration', 'error-retry'],
@@ -31,21 +35,37 @@ export function selectedScenarios(
 }
 
 export function agentConfig(config, ledger) {
-  const script = fileURLToPath(new URL('./fixture-mcp.mjs', import.meta.url));
+  const fault = process.env.STREAMTRUST_FIXTURE_FAULT;
+  if (fault && !['duplicate-ticket', 'drop-instructions', 'late-tool-after-stop'].includes(fault))
+    throw new AgentSetupError('Unknown STREAMTRUST_FIXTURE_FAULT');
   return (
     config +
     'mcpServers:\n  fixture:\n    type: stdio\n    command: ' +
     JSON.stringify(process.execPath) +
     '\n    args: ' +
-    JSON.stringify([script, ledger]) +
+    JSON.stringify(fault === 'duplicate-ticket' ? [script, ledger, fault] : [script, ledger]) +
     '\n'
   );
+}
+
+export async function agentRequest(registration, baseUrl, getAuthorization, request) {
+  const send = () => request({ authorization: getAuthorization() });
+  const response = await send();
+  if (response.status() !== 401) return response;
+  const refresh = await registration.newPage();
+  try {
+    await refresh.goto(baseUrl);
+    await refresh.getByRole('textbox', { name: 'Message input' }).waitFor();
+  } finally {
+    await refresh.close();
+  }
+  return send();
 }
 
 export async function runAgent({
   scenario,
   registration,
-  authorization,
+  getAuthorization,
   baseUrl,
   ledger,
   provider,
@@ -69,14 +89,16 @@ export async function runAgent({
     model: 'fixture-model',
     tools: ['lookup_mcp_fixture', 'quote_mcp_fixture', 'ticket_mcp_fixture'],
   };
-  const headers = { authorization };
+  const fault = process.env.STREAMTRUST_FIXTURE_FAULT;
+  const authenticated = (request) => agentRequest(registration, baseUrl, getAuthorization, request);
   const endpoint = baseUrl + '/api/agents';
   try {
-    const created = await registration.request.post(endpoint, {
-      headers,
-      data: agent,
-    });
-    if (!created.ok()) throw new Error('Could not create fixture agent');
+    const data = { ...agent };
+    if (fault === 'drop-instructions' && scenario === 'agent.instruction-delivery')
+      delete data.instructions;
+    const created = await authenticated(headers =>
+      registration.request.post(endpoint, { headers, data }));
+    if (!created.ok()) throw new AgentSetupError('Could not create fixture agent (HTTP ' + created.status() + ')');
     const { id } = await created.json();
     if (!id) throw new Error('agent id');
     const input = page.getByRole('textbox', { name: 'Message input' });
@@ -88,7 +110,7 @@ export async function runAgent({
       saved.instructions === agent.instructions &&
       saved.model === agent.model &&
       saved.provider === agent.provider &&
-      agent.tools.every((tool) => saved.tools.includes(tool));
+      agent.tools.every((tool) => saved?.tools?.includes(tool));
     const savedAgent = () => db.collection('agents').findOne({ id });
     if (scenario === 'agent.create-reload') {
       check(
@@ -97,12 +119,12 @@ export async function runAgent({
       );
       await page.reload();
       await input.waitFor();
-      const response = await registration.request.get(endpoint + '/' + id, {
-        headers,
-      });
+      const response = await authenticated(headers =>
+        registration.request.get(endpoint + '/' + id, { headers }));
+      if (!response.ok()) throw new AgentSetupError('Could not read fixture agent (HTTP ' + response.status() + ')');
       check(
         'Agent API returns saved configuration after reload',
-        response.ok() && matches(await response.json()),
+        matches(await response.json()),
       );
       check(
         'Reloaded browser shows selected agent',
@@ -135,6 +157,7 @@ export async function runAgent({
     const final = 'Fixture completed ' + key.slice(-8) + '.';
     const prefix = 'Waiting for next step.';
     let release;
+    let stopOffset;
     provider.setHandler((body, generation, send) => {
       const index = requests.length;
       requests.push(body);
@@ -196,8 +219,16 @@ export async function runAgent({
         const abort = page.waitForResponse(
           (r) => r.url().endsWith('/abort') && r.request().method() === 'POST',
         );
+        stopOffset = (await events()).length;
         await stop.click();
         check('Stop acknowledged', (await abort).ok());
+        if (fault === 'late-tool-after-stop') {
+          execFileSync(process.execPath, [script, ledger], {
+            input: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call',
+              params: { name: plan[1], arguments: { key } } }) + '\n',
+            timeout: 5000,
+          });
+        }
       } else {
         await page.reload();
         await input.waitFor();
@@ -213,7 +244,7 @@ export async function runAgent({
       await stop.waitFor({ state: 'hidden' });
       await new Promise((resolve) => setTimeout(resolve, 2000));
       check(
-        'No late completion after Stop',
+        'No final answer after Stop',
         !(await visible(page)).includes(final),
       );
     } else {
@@ -240,6 +271,9 @@ export async function runAgent({
       check('One matching answer after reload', (await saved()).length === 1);
     }
     const calls = await events();
+    if (stopping)
+      check('No quote tool executed after Stop',
+        !calls.slice(stopOffset).some(call => call.name === 'quote'));
     const expected = stopping ? plan.slice(0, 1) : plan;
     check(
       'Expected number of model requests',

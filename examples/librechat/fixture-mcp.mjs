@@ -2,6 +2,7 @@ import { createInterface } from 'node:readline';
 import { appendFileSync, readFileSync } from 'node:fs';
 
 const ledger = process.argv[2];
+const fault = process.argv[3] ?? process.env.STREAMTRUST_FIXTURE_FAULT;
 const tools = ['lookup', 'quote', 'ticket'].map((name) => ({
   name,
   description: 'Synthetic ' + name,
@@ -26,11 +27,13 @@ for await (const line of createInterface({ input: process.stdin })) {
   if (method === 'tools/call') {
     const { name, arguments: args } = params;
     const key = args?.key;
+    // includes(key) relies on unique UUID-based keys for each scenario run.
     const fail =
       typeof key === 'string' &&
       key.startsWith('recover-') &&
       !readFileSync(ledger, 'utf8').includes(key);
-    appendFileSync(ledger, JSON.stringify({ name, args, fail }) + '\n');
+    const record = JSON.stringify({ name, args, fail }) + '\n';
+    appendFileSync(ledger, fault === 'duplicate-ticket' && name === 'ticket' ? record.repeat(2) : record);
     result = {
       isError: !!fail,
       content: [
