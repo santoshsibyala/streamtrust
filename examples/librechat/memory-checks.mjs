@@ -39,6 +39,7 @@ export async function runMemory({
   const endpoint = baseUrl + '/api/memories';
   const records = db.collection('memoryentries');
   const ids = new Set();
+  const evidence = {};
   // LibreChat accepts only lower-case letters and underscores in memory keys.
   const key =
     'ticket_' +
@@ -131,7 +132,11 @@ export async function runMemory({
         .waitFor();
       if (requests.length !== 1 || !Array.isArray(requests[0].messages))
         throw new Error('Expected one model request');
-      // Inject faults only in the observed copy after a real model request.
+      // Record the unmodified provider observation before any simulated faults.
+      if (scenario === 'memory.access-isolation' && user === other)
+        evidence.ownerValueInSecondInstructions = memoryEvidence(
+          requests[0], original, replacement,
+        ).present;
       let body = requests[0];
       check(
         'User turn ' + ids.size + ' contains no seeded values',
@@ -225,6 +230,18 @@ export async function runMemory({
           !JSON.stringify(otherList).includes(original),
       );
       const a = await conversation(owner, original, replacement);
+      if (fault === 'db-leak-memory') {
+        // Copy a real personal row after the clean catalog checks. Keep the
+        // second user's own memory intact and let MongoDB assign a new ID.
+        const row = await records.findOne(
+          { key, value: original },
+          { projection: { _id: 0 } },
+        );
+        const recipient = await records.findOne({ key, value: replacement });
+        if (String(row?.userId) !== ownerId || String(recipient?.userId) !== otherId)
+          throw new Error('Memory control requires both saved rows');
+        await records.insertOne({ ...row, key: keep, userId: recipient.userId });
+      }
       const b = await conversation(
         other,
         replacement,
@@ -283,7 +300,7 @@ export async function runMemory({
     }
     return {
       checks,
-      evidence: { conversations: ids.size, accounts: otherId ? 2 : 1 },
+      evidence: { conversations: ids.size, accounts: otherId ? 2 : 1, ...evidence },
     };
   } finally {
     // Clean only synthetic rows in the disposable store. Cleanup must not

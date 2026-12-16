@@ -309,7 +309,9 @@ async function createAdapter() {
             memory && 'Manual personal memories in disposable MongoDB, native API, Chromium and scripted provider. No automatic extraction or semantic ranking.',
             prompts && 'Native private prompts, API writes, browser reload, production version and local provider. Access checks use a separate synthetic account.',
             extended && 'Local LibreChat, browser, MongoDB, scripted model and synthetic stdio MCP tools. Single process; no external side effects.',
-            process.env.STREAMTRUST_FIXTURE_FAULT && 'Negative control: synthetic fault enabled.',
+            process.env.STREAMTRUST_FIXTURE_FAULT === 'db-leak-memory'
+              ? 'Negative control: synthetic memory inserted in disposable MongoDB.'
+              : process.env.STREAMTRUST_FIXTURE_FAULT && 'Negative control: synthetic fault enabled.',
           ].filter(Boolean).join(' '),
         };
       },

@@ -24,6 +24,8 @@ test('memory is opt-in and each fixture fault requires its target', () => {
   );
   assert.equal(selectedScenarios('chat,memory').length, 9);
   assert.throws(() => selectedScenarios('memory,memory'));
+  validateFault(['memory.access-isolation'], 'db-leak-memory');
+  assert.throws(() => validateFault(['memory.update'], 'db-leak-memory'));
   [
     'lost-memory',
     'missing-memory',

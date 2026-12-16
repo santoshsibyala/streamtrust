@@ -37,7 +37,11 @@ Use the fresh candidate adapter and v0.8.9 checkout above. Set `STREAMTRUST_LIBR
 
 These checks cover manually saved personal memories in a disposable database. They do not measure automatic extraction, semantic relevance ranking, agent-specific memory, model recall quality or deletion from prior chat history. Reports include check outcomes and counts, never the seeded values or account IDs.
 
-The v0.8.9 CI job also tests five simulated observation faults. For a local negative control, prefix the verify command with `STREAMTRUST_FIXTURE_FAULT=stale-memory` alongside the memory suite selection. Expect exit 1 with only `memory.update` failing. Other controls are `lost-memory`, `missing-memory`, `deleted-memory` and `leak-private-memory`. Leave the variable unset for normal verification.
+The v0.8.9 memory job tests five simulated observation faults. For a local negative control, prefix the verify command with `STREAMTRUST_FIXTURE_FAULT=stale-memory` alongside the memory suite selection. Expect exit 1 with only `memory.update` failing. Other controls are `lost-memory`, `missing-memory`, `deleted-memory` and `leak-private-memory`. Leave the variable unset for normal verification.
+
+**Application-state control.** Set `STREAMTRUST_FIXTURE_FAULT=db-leak-memory` with `STREAMTRUST_LIBRECHAT_SUITES=memory`. After both synthetic users save their own values and the catalog checks pass, the fixture copies the owner's memory to a separate key for the second user in disposable MongoDB. LibreChat builds the next request from that state. The control requires `ownerValueInSecondInstructions: true` in the unmodified provider observation and a failure of “Neither request contains the other user memory” alone. The simulated `leak-private-memory` control requires the same failure with that flag false. The database control deliberately seeds incorrect state and does not establish a LibreChat vulnerability.
+
+Ubuntu CI runs chat on both pins. Separate v0.8.9 jobs run agents and MCP together (three controls), prompts (three) and memory (six). Each job has a 45-minute limit and separate reports.
 
 ## Prompt checks
 

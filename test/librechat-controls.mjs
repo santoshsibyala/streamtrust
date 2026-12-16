@@ -3,13 +3,14 @@ import { spawnSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-const [cli, adapter] = process.argv.slice(2);
+const [cli, adapter, suites = 'all'] = process.argv.slice(2);
 const controls = [
   ['lost-memory', 'memory', 'memory.create-reload', 'Memory visible after reload'],
   ['missing-memory', 'memory', 'memory.cross-conversation', 'New conversation receives saved memory'],
   ['stale-memory', 'memory', 'memory.update', 'Outdated value absent from request'],
   ['deleted-memory', 'memory', 'memory.delete', 'Deleted value absent from request'],
   ['leak-private-memory', 'memory', 'memory.access-isolation', 'Neither request contains the other user memory'],
+  ['db-leak-memory', 'memory', 'memory.access-isolation', 'Neither request contains the other user memory'],
   ['duplicate-ticket', 'mcp', 'mcp.duplicate-execution', 'Exact tool count and order'],
   ['drop-instructions', 'agents', 'agent.instruction-delivery', 'Agent instructions delivered'],
   ['late-tool-after-stop', 'agents', 'agent.stop-between-steps', 'No quote tool executed after Stop'],
@@ -18,7 +19,9 @@ const controls = [
   ['leak-private-prompt', 'prompts', 'prompt.access-isolation', 'Other user denied private version'],
 ];
 
-for (const [fault, suite, target, assertion] of controls) {
+const selected = controls.filter(([, suite]) => suites === 'all' || suites.split(',').includes(suite));
+assert.ok(selected.length, 'No controls matched the requested suites');
+for (const [fault, suite, target, assertion] of selected) {
   const output = join('reports', 'controls', fault);
   const child = spawnSync(process.execPath, [
     cli, 'verify', '--adapter', adapter, '--output', output,
@@ -35,6 +38,10 @@ for (const [fault, suite, target, assertion] of controls) {
   const row = report.results.find(result => result.scenario === target);
   assert.equal(row?.classification, 'FAIL', fault);
   assert.ok(row.checks.some(check => check.name === assertion && check.passed === false), assertion);
+  if (fault === 'db-leak-memory' || fault === 'leak-private-memory') {
+    assert.equal(row.evidence.ownerValueInSecondInstructions, fault === 'db-leak-memory', fault);
+    assert.deepEqual(row.checks.filter(c => !c.passed).map(c => c.name), [assertion]);
+  }
   assert.ok(report.results.filter(result => result !== row).every(result => result.classification === 'PASS'));
   console.log('Confirmed negative control:', fault, target, assertion);
 }

@@ -12,6 +12,7 @@ permissions:
   contents: read
 jobs:
   librechat:
+    name: LibreChat ${{ matrix.target }} (${{ matrix.suites }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -19,8 +20,19 @@ jobs:
       matrix:
         include:
           - target: default-pin
+            suites: 'chat'
             commit: a378657583567310c841d652b0f6b00c83e2bd6b
           - target: v0.8.9
+            suites: 'chat'
+            commit: d4e85d2205c78413ee27d631d7e3b7313556f21d
+          - target: v0.8.9
+            suites: 'agents,mcp'
+            commit: d4e85d2205c78413ee27d631d7e3b7313556f21d
+          - target: v0.8.9
+            suites: 'prompts'
+            commit: d4e85d2205c78413ee27d631d7e3b7313556f21d
+          - target: v0.8.9
+            suites: 'memory'
             commit: d4e85d2205c78413ee27d631d7e3b7313556f21d
     env:
       STREAMTRUST_LIBRECHAT_COMMIT: ${{ matrix.commit }}
@@ -49,22 +61,23 @@ jobs:
         run: node streamtrust-librechat/setup.mjs
         env:
           STREAMTRUST_LIBRECHAT_ROOT: ${{ runner.temp }}/librechat
-      - name: Verify chat on both pins and Agent/MCP/prompts/memory on v0.8.9
+      - name: Verify selected LibreChat suites
         working-directory: ${{ runner.temp }}/consumer
         run: npx --no-install streamtrust verify --adapter streamtrust-librechat/adapter.mjs --output reports/librechat --repetitions 3 --timeout-ms 600000
         env:
-          STREAMTRUST_LIBRECHAT_SUITES: ${{ matrix.target == 'v0.8.9' && 'all' || 'chat' }}
+          STREAMTRUST_LIBRECHAT_SUITES: ${{ matrix.suites }}
           STREAMTRUST_LIBRECHAT_ROOT: ${{ runner.temp }}/librechat
-      - name: Require the expected failures for all eleven LibreChat controls
-        if: matrix.target == 'v0.8.9'
+      - name: Require the expected failures for the selected suites
+        if: matrix.suites != 'chat'
         working-directory: ${{ runner.temp }}/consumer
         env:
           STREAMTRUST_LIBRECHAT_ROOT: ${{ runner.temp }}/librechat
-        run: node "$GITHUB_WORKSPACE/test/librechat-controls.mjs" node_modules/streamtrust/bin/streamtrust.js streamtrust-librechat/adapter.mjs
+          CONTROL_SUITES: ${{ matrix.suites }}
+        run: node "$GITHUB_WORKSPACE/test/librechat-controls.mjs" node_modules/streamtrust/bin/streamtrust.js streamtrust-librechat/adapter.mjs "$CONTROL_SUITES"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
-          name: librechat-safe-reports-${{ matrix.target }}
+          name: librechat-safe-reports-${{ matrix.target }}-${{ matrix.suites }}
           path: |
             ${{ runner.temp }}/consumer/reports/librechat/report.json
             ${{ runner.temp }}/consumer/reports/librechat/report.md

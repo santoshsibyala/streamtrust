@@ -4,7 +4,7 @@
 
 - Add five opt-in LibreChat v0.8.9 checks for personal memory after reload, delivery across chats, updates, deletion and isolation between two synthetic users.
 - Generate a fresh adapter and set `STREAMTRUST_LIBRECHAT_SUITES=memory`. Chat remains the default. The combined suite now runs 21 scenarios.
-- Add five negative controls for missing, stale, deleted and cross-user memory observations. No new runtime dependencies.
+- Add five simulated memory controls and a sixth that verifies cross-user delivery from deliberately seeded MongoDB state. Split LibreChat CI into suite jobs. No new runtime dependencies.
 
 ## 0.8.0
 

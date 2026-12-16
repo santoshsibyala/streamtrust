@@ -55,6 +55,7 @@ export function validateFault(scenarios, fault) {
     'stale-memory': 'memory.update',
     'deleted-memory': 'memory.delete',
     'leak-private-memory': 'memory.access-isolation',
+    'db-leak-memory': 'memory.access-isolation',
     'duplicate-ticket': 'mcp.duplicate-execution',
     'drop-instructions': 'agent.instruction-delivery',
     'late-tool-after-stop': 'agent.stop-between-steps',
