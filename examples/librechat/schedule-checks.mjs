@@ -34,6 +34,73 @@ export function erased(row) {
   );
 }
 
+export const deletedStatus = (status) => status === 200 || status === 204;
+
+// Keep cleanup failures count-only. Always attempt the agent, even if a schedule cannot be removed.
+export async function cleanupFixtures(request, paths, evidence) {
+  for (const path of paths) {
+    try {
+      const response = await request('DELETE', path);
+      if (!deletedStatus(response.status())) evidence.cleanup++;
+    } catch {
+      evidence.cleanup++;
+    }
+  }
+}
+
+export function singleSchedule(id, replayId, listed, records) {
+  return (
+    replayId === id &&
+    [listed, records].every((rows) => rows.length === 1 && rows[0].id === id)
+  );
+}
+
+export function evaluateRuns(id, responses, rows, answers, calls) {
+  const accepted = responses.filter((r) => r.status === 200);
+  const ids = accepted.map((r) => r.body.conversationId);
+  const conflicts = responses.filter(
+    (r) =>
+      r.status === 409 &&
+      (r.body.skipped === 'overlap' ||
+        r.body.error === 'A run for this schedule is already in progress'),
+  );
+  const valid =
+    responses.length === 2 &&
+    accepted.length > 0 &&
+    accepted.length + conflicts.length === 2 &&
+    accepted.every(
+      ({ body }) =>
+        body.scheduleId === id &&
+        body.status === 'started' &&
+        typeof body.conversationId === 'string' &&
+        body.conversationId.length > 0,
+    ) &&
+    new Set(ids).size === ids.length;
+  // An overlap may leave a bookkeeping row. It is not a second execution.
+  const executed = rows.filter((row) => row.status !== 'skipped_overlap');
+  return {
+    valid,
+    linked:
+      valid &&
+      rows.length - executed.length <= conflicts.length &&
+      executed.length === ids.length &&
+      ids.every(
+        (cid) =>
+          executed.filter(
+            (r) => r.status === 'success' && r.conversationId === cid,
+          ).length === 1,
+      ),
+    saved:
+      valid &&
+      ids.every((cid) => {
+        const replies = answers.get(cid);
+        return replies?.length === 1 && replies[0] === true;
+      }),
+    delivered: valid && calls === ids.length,
+    accepted: ids.length,
+  };
+}
+
 export async function runSchedule({
   scenario,
   owner,
@@ -92,25 +159,27 @@ export async function runSchedule({
       minute: 0,
     },
   };
-  const { id } = await api('POST', 'schedules', config);
-  if (!id) throw new AgentSetupError('Missing schedule ID');
-  const path = 'schedules/' + id;
-  const stored = () => db.collection('schedules').findOne({ id });
-  const runs = () =>
-    db.collection('scheduleruns').find({ scheduleId: id }).toArray();
-  const answer = 'Result ' + randomUUID();
-  let calls = 0;
-  const checks = [],
-    evidence = {};
-  const check = (name, passed) =>
-    checks.push({ name, passed: Boolean(passed) });
-  const fault = process.env.STREAMTRUST_FIXTURE_FAULT;
-  let deleted = false;
-  provider.setHandler((input, g, send) => {
-    if (JSON.stringify(input.messages ?? []).includes(config.prompt)) calls++;
-    send({ content: answer }, 'stop');
-  });
+  const pending = new Set();
+  const evidence = { cleanup: 0 };
   try {
+    const { id } = await api('POST', 'schedules', config);
+    if (!id) throw new AgentSetupError('Missing schedule ID');
+    const path = 'schedules/' + id;
+    pending.add(path);
+    const stored = () => db.collection('schedules').findOne({ id });
+    const runs = () =>
+      db.collection('scheduleruns').find({ scheduleId: id }).toArray();
+    const answer = 'Result ' + randomUUID();
+    let calls = 0;
+    const checks = [];
+    const check = (name, passed) =>
+      checks.push({ name, passed: Boolean(passed) });
+    const fault = process.env.STREAMTRUST_FIXTURE_FAULT;
+
+    provider.setHandler((input, g, send) => {
+      if (JSON.stringify(input.messages ?? []).includes(config.prompt)) calls++;
+      send({ content: answer }, 'stop');
+    });
     if (scenario === 'schedule.create-reload') {
       const page = await registration.newPage();
       try {
@@ -144,11 +213,84 @@ export async function runSchedule({
           matchesSchedule(await stored(), expected),
         );
       } finally {
-        await page.close();
+        try {
+          await page.close();
+        } catch {
+          evidence.cleanup++;
+        }
       }
+    } else if (scenario === 'schedule.duplicate-execution') {
+      const replay = await request('POST', 'schedules', config);
+      const second = replay.ok() ? await replay.json() : {};
+      if (second.id) pending.add('schedules/' + second.id);
+      const listed = (await api('GET', 'schedules')).schedules.filter(
+        (s) => s.name === config.name || s.id === id,
+      );
+      const records = await db
+        .collection('schedules')
+        .find({ clientRequestId: config.clientRequestId })
+        .toArray();
+      evidence.listedSchedules = listed.length;
+      evidence.storedSchedules = records.length;
+      check(
+        'One schedule for repeated create',
+        singleSchedule(id, second.id, listed, records),
+      );
+      const trigger = async () => {
+        const response = await request('POST', path + '/run');
+        const status = response.status();
+        if ([401, 403, 503].includes(status))
+          throw new AgentSetupError(
+            'Run Now unavailable (HTTP ' + status + ')',
+          );
+        return {
+          status,
+          body: [200, 409].includes(status) ? await response.json() : {},
+        };
+      };
+      const responses = await Promise.all([trigger(), trigger()]);
+      const ids = responses
+        .filter((r) => r.status === 200 && r.body.conversationId)
+        .map((r) => r.body.conversationId);
+      if (ids.length)
+        await observed(async () => {
+          const rows = await runs();
+          return ids.every((cid) =>
+            rows.some(
+              (r) => r.status === 'success' && r.conversationId === cid,
+            ),
+          );
+        });
+      await wait(1500);
+      const rows = await runs();
+      const successful = rows.find((r) => r.status === 'success');
+      if (fault === 'duplicate-schedule-run' && successful)
+        rows.push(successful);
+      const answers = new Map();
+      for (const cid of new Set(ids)) {
+        const replies = (await messages(cid)).filter((m) => !m.isCreatedByUser);
+        answers.set(
+          cid,
+          replies.map(
+            (m) => !m.error && !m.unfinished && textOf(m).trim() === answer,
+          ),
+        );
+      }
+      const outcome = evaluateRuns(id, responses, rows, answers, calls);
+      evidence.accepted = outcome.accepted;
+      evidence.runs = rows.filter((r) => r.status !== 'skipped_overlap').length;
+      evidence.answers = [...answers.values()].flat().length;
+      check(
+        'Distinct starts or one start and one overlap rejection',
+        outcome.valid,
+      );
+      check('One run per accepted request', outcome.linked);
+      check('One provider request per accepted request', outcome.delivered);
+      check('One completed answer per accepted conversation', outcome.saved);
     } else if (scenario === 'schedule.delete') {
       const removal = await request('DELETE', path);
-      deleted = removal.status() === 200;
+      const deleted = deletedStatus(removal.status());
+      if (deleted) pending.delete(path);
       check('Delete acknowledged', deleted);
       const read = await request('GET', path);
       const remaining = fault === 'retained-schedule' ? config : await stored();
@@ -198,14 +340,7 @@ export async function runSchedule({
             (r) => r.conversationId === conversation && r.status === 'success',
           ),
         );
-      if (scenario === 'schedule.duplicate-execution') await wait(1500);
       const rows = await runs();
-      if (
-        scenario === 'schedule.duplicate-execution' &&
-        fault === 'duplicate-schedule-run' &&
-        rows.length
-      )
-        rows.push(rows[0]);
       evidence.runs = rows.length;
       check(
         'Successful run linked to conversation',
@@ -241,15 +376,20 @@ export async function runSchedule({
           matchesSchedule(resumed, expected) &&
             matchesSchedule(await stored(), expected),
         );
-      } else if (scenario === 'schedule.duplicate-execution') {
-        check('One run recorded', rows.length === 1);
-        check('One provider request', calls === 1);
-        check('One saved answer', replies.length === 1);
       }
     }
-    return { checks, evidence: { ...evidence, providerCalls: calls } };
+    evidence.providerCalls = calls;
+    return { checks, evidence };
   } finally {
-    provider.setHandler(null);
-    if (!deleted) await api('DELETE', path);
+    try {
+      provider.setHandler(null);
+    } catch {
+      evidence.cleanup++;
+    }
+    await cleanupFixtures(
+      request,
+      [...pending, 'agents/' + agent.id],
+      evidence,
+    );
   }
 }

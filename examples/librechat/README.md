@@ -33,9 +33,11 @@ Set `STREAMTRUST_LIBRECHAT_SUITES=schedules` on the v0.8.9 checkout above. The p
 | `schedule.execute` | Run Now starts a conversation. The provider receives the prompt, the linked run succeeds and the exact completed answer is saved in MongoDB. |
 | `schedule.pause-resume` | Pause disables automatic eligibility in the API and database. Manual execution succeeds while paused and leaves it disabled. Resume restores the configuration with a future run. |
 | `schedule.delete` | Deletion succeeds. Read and Run Now return 404. Storage is empty or contains only an inert erasure record for duplicate-create protection. No run or matching provider call appears within 1.5 seconds. |
-| `schedule.duplicate-execution` | One Run Now request yields one run record, one matching streaming request and one saved reply when checked 1.5 seconds after success. |
+| `schedule.duplicate-execution` | Two creates with the same clientRequestId yield one schedule in the API and MongoDB. Two concurrent Run Now requests must start distinct conversations or return one start and one overlap conflict. After 1.5 seconds, each accepted request must have one successful run and one saved answer, with matching total provider calls. A skipped overlap is bookkeeping. |
 
 [Run Now is allowed while paused](https://www.librechat.ai/docs/features/scheduled_chats). These checks cover manual dispatch and persisted eligibility only. They do not exercise a timer deadline, automatic suppression while paused, late retries beyond the observation window, worker restarts, Redis or multi-replica coordination. The API tests do not exercise the schedule editor or Run Now button itself.
+
+Cleanup accepts HTTP 200 or 204. The count in `evidence.cleanup` records best-effort cleanup failures without changing the test result.
 
 The five CI controls simulate bad observations. Set `STREAMTRUST_FIXTURE_FAULT` to one of `changed-schedule`, `missing-scheduled-answer`, `pause-ignored`, `retained-schedule` or `duplicate-schedule-run` to expect a failure in the corresponding row above. Leave it unset for normal verification.
 

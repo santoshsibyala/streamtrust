@@ -9,7 +9,7 @@ const controls = [
   ['missing-scheduled-answer', 'schedules', 'schedule.execute', 'Completed answer saved'],
   ['pause-ignored', 'schedules', 'schedule.pause-resume', 'Pause disables automatic eligibility'],
   ['retained-schedule', 'schedules', 'schedule.delete', 'Schedule absent after deletion'],
-  ['duplicate-schedule-run', 'schedules', 'schedule.duplicate-execution', 'One run recorded'],
+  ['duplicate-schedule-run', 'schedules', 'schedule.duplicate-execution', 'One run per accepted request'],
   ['lost-memory', 'memory', 'memory.create-reload', 'Memory visible after reload'],
   ['missing-memory', 'memory', 'memory.cross-conversation', 'New conversation receives saved memory'],
   ['stale-memory', 'memory', 'memory.update', 'Outdated value absent from request'],

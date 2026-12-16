@@ -2,6 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   erased,
+  singleSchedule,
+  cleanupFixtures,
+  deletedStatus,
+  evaluateRuns,
   matchesSchedule,
 } from '../examples/librechat/schedule-checks.mjs';
 import {
@@ -71,4 +75,95 @@ test('deletion allows only absence or an inert erased tombstone', () => {
     { cadence: {} },
   ])
     assert.equal(erased({ ...tombstone, ...change }), false);
+});
+
+test('cleanup accepts 200 and 204 and continues after HTTP and transport failures', async () => {
+  assert.ok(deletedStatus(200) && deletedStatus(204) && !deletedStatus(202));
+  const evidence = { cleanup: 0 },
+    attempts = [];
+  await cleanupFixtures(
+    async (method, path) => {
+      attempts.push([method, path]);
+      if (path === 'broken') throw Error('private details');
+      return { status: () => Number(path) };
+    },
+    ['200', 'broken', '503', '204'],
+    evidence,
+  );
+  assert.deepEqual(evidence, { cleanup: 2 });
+  assert.deepEqual(
+    attempts.map((x) => x[1]),
+    ['200', 'broken', '503', '204'],
+  );
+  assert.ok(attempts.every(([method]) => method === 'DELETE'));
+});
+
+test('concurrent manual runs require one successful run and saved reply per distinct start', () => {
+  const start = (conversationId) => ({
+    status: 200,
+    body: { scheduleId: 's', status: 'started', conversationId },
+  });
+  const row = (conversationId) => ({ status: 'success', conversationId });
+  const conflict = {
+    status: 409,
+    body: { error: 'A run for this schedule is already in progress' },
+  };
+  const pair = [start('a'), start('b')],
+    rows = [row('a'), row('b')];
+  const evaluate = (responses = pair, runs = rows, first = [true], calls = 2) =>
+    evaluateRuns(
+      's',
+      responses,
+      runs,
+      new Map([
+        ['a', first],
+        ['b', [true]],
+      ]),
+      calls,
+    );
+  assert.deepEqual(evaluate(), {
+    valid: true,
+    linked: true,
+    saved: true,
+    delivered: true,
+    accepted: 2,
+  });
+  assert.equal(
+    evaluate([conflict, start('a')], [row('a')], [true], 1).linked,
+    true,
+  );
+  assert.equal(
+    evaluate(
+      [start('a'), { status: 409, body: { skipped: 'overlap' } }],
+      [row('a'), { status: 'skipped_overlap' }],
+      [true],
+      1,
+    ).linked,
+    true,
+  );
+  for (const rejected of [
+    conflict,
+    { status: 409, body: {} },
+    { status: 429, body: {} },
+    start('a'),
+  ]) {
+    const responses =
+      rejected === conflict ? [conflict, conflict] : [start('a'), rejected];
+    assert.equal(evaluate(responses).valid, false);
+  }
+  assert.equal(evaluate(pair, [row('a'), row('a')]).linked, false);
+  assert.equal(evaluate(pair, [...rows, row('b')]).linked, false);
+  for (const first of [[], [false], [true, true]])
+    assert.equal(evaluate(pair, rows, first).saved, false);
+  assert.equal(evaluate(pair, rows, [true], 3).delivered, false);
+});
+
+test('create replay must return the original ID and exactly one matching row in both stores', () => {
+  const one = [{ id: 's' }];
+  assert.ok(singleSchedule('s', 's', one, one));
+  assert.equal(singleSchedule('s', 'other', one, one), false);
+  for (const bad of [[], [...one, ...one], [{ id: 'other' }]]) {
+    assert.equal(singleSchedule('s', 's', one, bad), false);
+    assert.equal(singleSchedule('s', 's', bad, one), false);
+  }
 });
