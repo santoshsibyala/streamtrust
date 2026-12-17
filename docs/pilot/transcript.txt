@@ -48,11 +48,12 @@ Start in an empty directory. The adapter knows how to drive LibreChat and read i
 1:12   Install the browser
 
 cd integration
+npm pkg set dependencies.streamtrust=0.10.0
 npm install
 npx playwright install --with-deps chromium
 cd ..
 
-The generated folder declares Playwright and database dependencies. Keep it outside the application checkout.
+Install StreamTrust here too. The adapter imports shared checks from this package. Keep the folder outside the application checkout.
 
 1:24   Build the baseline
 

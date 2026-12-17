@@ -16,13 +16,14 @@ The workflow builds app/ with npm ci and npm run frontend. It generates integrat
 
 ## Option B • Run locally
 
-Use a fresh directory on Ubuntu or macOS, Node 24 and npm 11. Allow downloads for Chromium, MongoDB and the frontend build. Use only reviewed, disposable checkouts without .env, .env.local or .env.production. Never point this at a live deployment. Run one verifier per checkout. No paid model keys or production database are needed.
+The adapter imports streamtrust/checks, so install the CLI package in the generated folder even when using npx. Use a fresh directory on Ubuntu or macOS, Node 24 and npm 11. Allow downloads for Chromium, MongoDB and the frontend build. Use only reviewed, disposable checkouts without .env, .env.local or .env.production. Never point this at a live deployment. Run one verifier per checkout. No paid model keys or production database are needed.
 
 From an empty directory in Bash or zsh, run the reference baseline below. For a patched baseline use the candidate pattern with the baseline path and reports/baseline instead.
 
 ```sh
 unset STREAMTRUST_FIXTURE_FAULT
 npx --yes streamtrust@0.10.0 init integration --preset librechat
+(cd integration && npm pkg set dependencies.streamtrust=0.10.0)
 (cd integration && npm install && npx playwright install --with-deps chromium)
 export STREAMTRUST_LIBRECHAT_ROOT="$PWD/LibreChat-baseline"
 export STREAMTRUST_LIBRECHAT_COMMIT=d4e85d2205c78413ee27d631d7e3b7313556f21d

@@ -27,7 +27,9 @@ jobs:
         with:
           node-version: '24'
       - name: Generate adapter outside the application
-        run: npx --yes streamtrust@0.10.0 init integration --preset librechat
+        run: |
+          npx --yes streamtrust@0.10.0 init integration --preset librechat
+          (cd integration && npm pkg set dependencies.streamtrust=0.10.0)
       - name: Install and build the selected LibreChat revision
         run: |
           git -C app rev-parse HEAD

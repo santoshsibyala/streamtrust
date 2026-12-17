@@ -7,10 +7,11 @@
 <p>In GitHub Actions choose <strong>LibreChat pilot → Run workflow</strong>. Select the baseline branch and chat. Repeat on the candidate with the same suite. In each run, open the summary and download the librechat-chat artifact. Extract it and open index.html. Compare metadata.commit in report.json with the SHA printed in the build step. The workflow runs only on manual dispatch. It does not deploy or enforce branch protection. A failed check marks that run red.</p>
 <p>The workflow builds app/ with npm ci and npm run frontend. It generates integration/ alongside app/ and uses Action v1.1.2 to install browser dependencies. Forks with different build commands need a matching build step. Allow up to 45 minutes per job, including 15 minutes for verification. These are limits, not timing estimates.</p>
 <h2>Option B • Run locally</h2>
-<p>Use a fresh directory on Ubuntu or macOS, Node 24 and npm 11. Allow downloads for Chromium, MongoDB and the frontend build. Use only reviewed, disposable checkouts without .env, .env.local or .env.production. Never point this at a live deployment. Run one verifier per checkout. No paid model keys or production database are needed.</p>
+<p>The adapter imports streamtrust/checks, so install the CLI package in the generated folder even when using npx. Use a fresh directory on Ubuntu or macOS, Node 24 and npm 11. Allow downloads for Chromium, MongoDB and the frontend build. Use only reviewed, disposable checkouts without .env, .env.local or .env.production. Never point this at a live deployment. Run one verifier per checkout. No paid model keys or production database are needed.</p>
 <p>From an empty directory in Bash or zsh, run the reference baseline below. For a patched baseline use the candidate pattern with the baseline path and reports/baseline instead.</p>
 <pre><code class="language-sh">unset STREAMTRUST_FIXTURE_FAULT
 npx --yes streamtrust@0.10.0 init integration --preset librechat
+(cd integration &amp;&amp; npm pkg set dependencies.streamtrust=0.10.0)
 (cd integration &amp;&amp; npm install &amp;&amp; npx playwright install --with-deps chromium)
 export STREAMTRUST_LIBRECHAT_ROOT=&quot;$PWD/LibreChat-baseline&quot;
 export STREAMTRUST_LIBRECHAT_COMMIT=d4e85d2205c78413ee27d631d7e3b7313556f21d
