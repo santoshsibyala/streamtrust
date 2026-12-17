@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Run the demo | StreamTrust</title><link rel="stylesheet" href="portal.css"><script defer src="portal.js"></script></head>
+<body><nav><a class="brand" href="index.html"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#096c58"/><path d="M8 12h14M8 18h8M8 24h5M18 22l4 4 7-10" fill="none" stroke="#aef6d8" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>StreamTrust</a><div class="row"><a class="wide" href="index.html#start">Get started</a><a href="help.html">Help</a><a href="https://github.com/santoshsibyala/streamtrust">GitHub ↗</a></div></nav>
+<main><div class="doc"><a href="index.html#start">← All paths</a><article><h1>Get your first report</h1>
+<p>Use <strong>Node.js 22 or newer</strong> with npm and internet access for the first download. Open an empty folder in your terminal. Leave STREAMTRUST_BASE_URL, STREAMTRUST_API_TOKEN and STREAMTRUST_DEMO_FAULT unset so the example stays local.</p>
+<pre><code class="language-sh">npx --yes streamtrust@0.10.0 init
+npx --yes streamtrust@0.10.0 verify --adapter ./streamtrust/adapter.mjs --repetitions 1
+</code></pre>
+<p>The first command creates the streamtrust folder. The second starts a temporary HTTP server and checks persistence, cancellation and retry. No separate server startup is needed.</p>
+<h2>Open the report</h2>
+<p>Open <strong>reports/streamtrust/index.html</strong> in your file browser. Expect <strong>3 PASS, exit 0</strong>. Expand cancellation.http-sse to see whether the saved partial matches the first chunk. <a href="reports/http/index.html">Preview the same report</a>.</p>
+<p>The two commands took 1.81 seconds in one fresh-cache run on macOS with Node 22.22.3. Downloads and machine speed vary. This tests a synthetic application. Use a fresh output path for subsequent runs, for example:</p>
+<pre><code class="language-sh">npx --yes streamtrust@0.10.0 verify --adapter ./streamtrust/adapter.mjs --repetitions 1 --output reports/second
+</code></pre>
+<p><a href="adapter.html">Connect your application</a> · <a href="guide.html">Test LibreChat</a> · <a href="help.html">Fix setup problems</a></p>
+</article></div></main>
+<footer><span>StreamTrust 0.10.0 · MIT license</span><a href="feedback.html">Private feedback form</a><a href="https://github.com/santoshsibyala/streamtrust/issues">GitHub Issues ↗</a></footer></body></html>

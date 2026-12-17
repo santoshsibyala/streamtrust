@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connect your app | StreamTrust</title><link rel="stylesheet" href="portal.css"><script defer src="portal.js"></script></head>
+<body><nav><a class="brand" href="index.html"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#096c58"/><path d="M8 12h14M8 18h8M8 24h5M18 22l4 4 7-10" fill="none" stroke="#aef6d8" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>StreamTrust</a><div class="row"><a class="wide" href="index.html#start">Get started</a><a href="help.html">Help</a><a href="https://github.com/santoshsibyala/streamtrust">GitHub ↗</a></div></nav>
+<main><div class="doc"><a href="index.html#start">← All paths</a><article><h1>Connect your application</h1>
+<p>An adapter is a JavaScript file that tells StreamTrust how to perform a user action and check its effect. Start with one question. If a user clicks Stop, should the partial reply remain in the saved chat?</p>
+<h2>1. Run a working example</h2>
+<p><a href="quickstart.html">Run the quick start</a> first. <a download href="starter/adapter.mjs">Download adapter.mjs</a> and save it beside the generated streamtrust folder, not inside it. The example uses the generated local fixture. It requires no additional libraries.</p>
+<pre><code class="language-sh">npx --yes streamtrust@0.10.0 verify --adapter ./adapter.mjs --repetitions 1 --output reports/partial
+</code></pre>
+<p>Expect <strong>1 PASS</strong>. Next, in Bash or zsh, deliberately skip saving the cancellation in the bundled fixture.</p>
+<pre><code class="language-sh">STREAMTRUST_DEMO_FAULT=drop-save npx --yes streamtrust@0.10.0 verify --adapter ./adapter.mjs --repetitions 1 --output reports/dropped
+</code></pre>
+<p>Expect <strong>1 FAIL, exit 1</strong>. <a href="reports/dropped/index.html">Inspect the failed check</a>. The server accepted Stop but the stored status did not change. Keep this fault out of normal runs.</p>
+<h2>2. Replace the fixture one operation at a time</h2>
+<table>
+<thead>
+<tr>
+<th>Example operation</th>
+<th>Your application</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>startDemo()</td>
+<td>Start a disposable test service or connect to a trusted test instance.</td>
+</tr>
+<tr>
+<td>POST /runs</td>
+<td>Submit a synthetic message through your API or Playwright.</td>
+</tr>
+<tr>
+<td>GET /runs/:id/events</td>
+<td>Observe a real partial reply. Hold the provider before completion.</td>
+</tr>
+<tr>
+<td>POST /runs/:id/cancel</td>
+<td>Invoke Stop. Check acknowledgment separately from provider abort.</td>
+</tr>
+<tr>
+<td>GET /runs/:id</td>
+<td>Read the saved record independently, then reload and check the visible reply.</td>
+</tr>
+<tr>
+<td>close()</td>
+<td>Shut down only the resources your adapter started.</td>
+</tr>
+</tbody></table>
+<p>Changing a URL alone cannot map a different API. The example expects one data line per SSE frame. Replace its parser for other protocols. Bound waits for asynchronous saves and use the abort signal. Only compare against behavior your product promises.</p>
+<details><summary>View or copy the complete starter</summary>
+
+<pre><code class="language-js">// Save next to the streamtrust/ folder created by &quot;streamtrust init&quot;.
+// Replace the fixture import with your own app driver once this passes.
+import { startDemo } from &#39;./streamtrust/demo-app.mjs&#39;;
+
+export default async function createAdapter({ signal }) {
+  const app = await startDemo();
+  const request = async (route, method = &#39;GET&#39;) =&gt; {
+    const res = await fetch(new URL(route, app.baseUrl), { method, signal });
+    if (!res.ok || !res.body) throw new Error(&#39;Test request failed: &#39; + res.status);
+    return res;
+  };
+  return {
+    name: &#39;Saved partial example&#39;,
+    scenarios: [&#39;cancellation.saved-partial&#39;],
+    async metadata() { return { target: &#39;local teaching fixture&#39; }; },
+    async run() {
+      // 1. Start a synthetic turn. Keep its identity private.
+      const { id } = await (await request(&#39;/runs&#39;, &#39;POST&#39;)).json();
+      const path = &#39;/runs/&#39; + encodeURIComponent(id);
+      // 2. Observe the first complete SSE frame. This fixture uses one data line.
+      const response = await request(path + &#39;/events&#39;);
+      const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+      try {
+        let buffer = &#39;&#39;;
+        while (!buffer.includes(&#39;\n\n&#39;)) {
+          const { done, value } = await reader.read();
+          if (done) throw new Error(&#39;Stream ended before the first event&#39;);
+          buffer += value;
+        }
+        const first = JSON.parse(buffer.split(&#39;\n\n&#39;)[0].replace(/^data: /, &#39;&#39;));
+        if (typeof first.content !== &#39;string&#39; || !first.content.trim())
+          throw new Error(&#39;No partial text to compare&#39;);
+        // 3. Use the app&#39;s Stop operation, then read independently stored state.
+        const stop = await (await request(path + &#39;/cancel&#39;, &#39;POST&#39;)).json();
+        const saved = await (await request(path)).json();
+        return {
+          checks: [
+            { name: &#39;Stop accepted&#39;, passed: stop.accepted === true },
+            { name: &#39;Saved cancellation&#39;, passed: saved.status === &#39;cancelled&#39; },
+            { name: &#39;Saved partial matches&#39;, passed: first.content === saved.content }
+          ],
+          evidence: { partialMatches: first.content === saved.content }
+        };
+      } finally { await reader.cancel(); }
+    },
+    async close() { await app.close(); }
+  };
+}
+</code></pre>
+</details>
+
+<h2>3. Add Retry and protect the report</h2>
+<p>Read the saved turn <strong>before</strong> clicking Retry. For branching history, verify the original and the active sibling. For replacement, verify that the new answer takes the old one&#39;s place. Name the check after that behavior.</p>
+<p>Return fixed check names and boolean or numeric evidence only. Never return chat text, tokens, IDs, or raw errors. For an unsupported capability return an explicit unsupported reason. Let setup errors surface as harness errors. The CLI runs trusted JavaScript and cannot sanitize arbitrary custom evidence.</p>
+<p><a href="https://github.com/santoshsibyala/streamtrust/blob/v0.10.0/examples/http.adapter.mjs">Complete HTTP/SSE implementation</a> · <a href="https://github.com/santoshsibyala/streamtrust/blob/v0.10.0/examples/librechat/adapter.mjs">Browser and MongoDB adapter</a> · <a href="https://github.com/santoshsibyala/streamtrust/tree/v0.10.0#adapter-contract">Adapter interface</a></p>
+</article></div></main>
+<footer><span>StreamTrust 0.10.0 · MIT license</span><a href="feedback.html">Private feedback form</a><a href="https://github.com/santoshsibyala/streamtrust/issues">GitHub Issues ↗</a></footer></body></html>

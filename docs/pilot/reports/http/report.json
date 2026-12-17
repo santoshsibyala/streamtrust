@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "version": "0.10.0",
+  "runId": "215a2006-2fca-436b-9957-d624b7e31b49",
+  "adapter": "Local HTTP/SSE demonstration",
+  "generatedAt": "2026-12-17T05:18:01.402Z",
+  "repetitions": 1,
+  "scenarios": [
+    "persistence.http-sse",
+    "cancellation.http-sse",
+    "retry.http-sse"
+  ],
+  "metadata": {
+    "mode": "synthetic local fixture",
+    "contract": "examples/http.adapter.mjs",
+    "scope": "HTTP/SSE observations and authoritative GET; no browser, database crash, billing, or production coverage"
+  },
+  "metadataAfter": {
+    "mode": "synthetic local fixture",
+    "contract": "examples/http.adapter.mjs",
+    "scope": "HTTP/SSE observations and authoritative GET; no browser, database crash, billing, or production coverage"
+  },
+  "counts": {
+    "PASS": 3
+  },
+  "results": [
+    {
+      "scenario": "persistence.http-sse",
+      "repetition": 1,
+      "classification": "PASS",
+      "durationMs": 18,
+      "checks": [
+        {
+          "name": "Terminal event indicates completed answer",
+          "passed": true
+        },
+        {
+          "name": "Read after completion matches streamed result",
+          "passed": true
+        },
+        {
+          "name": "Partial text is extended on completion",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "first": {
+          "type": "text",
+          "content": "The answer begins."
+        },
+        "terminal": {
+          "type": "terminal",
+          "status": "completed",
+          "content": "The answer begins. The answer is complete."
+        },
+        "durable": {
+          "id": "d029cf3d-66b5-4a6f-85ad-e5e4dee52912",
+          "parentId": null,
+          "status": "completed",
+          "content": "The answer begins. The answer is complete."
+        }
+      }
+    },
+    {
+      "scenario": "cancellation.http-sse",
+      "repetition": 1,
+      "classification": "PASS",
+      "durationMs": 12,
+      "checks": [
+        {
+          "name": "Server accepts cancellation",
+          "passed": true
+        },
+        {
+          "name": "Terminal event and durable state agree on cancellation",
+          "passed": true
+        },
+        {
+          "name": "Partial content remains authoritative",
+          "passed": true
+        },
+        {
+          "name": "Late completion is rejected",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "first": {
+          "type": "text",
+          "content": "The answer begins."
+        },
+        "terminal": {
+          "type": "terminal",
+          "status": "cancelled",
+          "content": "The answer begins."
+        },
+        "durable": {
+          "id": "06ab0209-551d-43a9-9b67-3e8cae0ab46f",
+          "parentId": null,
+          "status": "cancelled",
+          "content": "The answer begins."
+        },
+        "late": {
+          "accepted": false
+        }
+      }
+    },
+    {
+      "scenario": "retry.http-sse",
+      "repetition": 1,
+      "classification": "PASS",
+      "durationMs": 6,
+      "checks": [
+        {
+          "name": "Retry has a distinct identity linked to the original",
+          "passed": true
+        },
+        {
+          "name": "Original result is unchanged",
+          "passed": true
+        },
+        {
+          "name": "Retried result is durably complete",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "original": {
+          "id": "09061340-ff56-4a32-bfb0-358b4ec65986",
+          "parentId": null,
+          "status": "completed",
+          "content": "The answer begins. The answer is complete."
+        },
+        "retry": {
+          "id": "d96cc3fa-7841-4b4e-8849-5aa45ac1514c",
+          "parentId": "09061340-ff56-4a32-bfb0-358b4ec65986",
+          "status": "completed",
+          "content": "The answer begins. The answer is complete."
+        }
+      }
+    }
+  ],
+  "suiteErrors": [],
+  "complete": true,
+  "exitCode": 0
+}

@@ -1,50 +1,22 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StreamTrust · LibreChat pilot</title><style>*{box-sizing:border-box}body{margin:0;background:#f1f5f6;color:#102c3c;font:17px/1.55 system-ui}main{max-width:1010px;padding:24px;margin:auto}nav{display:flex;justify-content:space-between;align-items:center;font-weight:650;margin:10px 0 24px}small{font:600 13px monospace;letter-spacing:1px}section,article{padding:clamp(18px,4vw,40px);background:white;border-radius:16px;margin:18px 0;border:1px solid #d7e2e4}section{background:#0b2031;color:white}section small,section a{color:#70efc9}h1{font-size:clamp(32px,5vw,54px);letter-spacing:-.04em;line-height:1.1;margin:14px 0}h2{line-height:1.2;margin:16px 0}a{color:#006964;text-underline-offset:4px}video{width:100%;display:block;margin:22px 0;border-radius:8px}div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px}div a{display:block;border:1px solid #cae0dd;border-radius:10px;padding:18px;text-decoration:none;background:#effaf7}div a:hover{outline:2px solid teal}div a:last-child{background:#fff2e8;color:#923816}strong{font-weight:650}pre{font:15px/1.55 monospace;overflow:auto;background:#102c3c;color:white;padding:18px;border-radius:10px}textarea{width:100%;border:1px solid #90aaa9;border-radius:7px;padding:10px;font:inherit;margin:6px 0 16px}button{background:#00665f;color:white;border:none;border-radius:8px;padding:12px 16px;cursor:pointer;font:bold 16px system-ui}table{width:100%;border-collapse:collapse}td,th{border:1px solid #b1c7cd;padding:6px}p,li,td,th{overflow-wrap:anywhere}summary{cursor:pointer;font-weight:650}li{margin:9px 0}label{display:block}input{accent-color:#00665f}article>h2:not(:first-child){margin-top:34px}@media(max-width:550px){main{padding:10px}nav{font-size:14px}small{font-size:11px}}@media print{nav,button,video{display:none}article{border:none;padding:0}body{font-size:12px;background:white}}</style><main><nav><a href="index.html">StreamTrust / Pilot</a><small>LIBRECHAT · CLI 0.10.0</small></nav><section><small>01 / FIVE-MINUTE WALKTHROUGH</small><h1>What survives Stop?</h1><p>Compare what a user sees with what LibreChat saved. Start with a real chat run, then inspect a deliberately simulated duplicate.</p><video controls playsinline preload="metadata" poster="cover.png" src="demo.mp4" aria-label="Silent pilot walkthrough with on-screen text"></video><a href="transcript.txt">Read the walkthrough</a> &nbsp; · &nbsp; <a href="guide.html">Skip to setup</a> &nbsp; · &nbsp; <a download href="StreamTrust-Pilot-0.10.0.zip">Download offline kit (2 MB)</a></section>
-<article><small>02 / OBSERVE</small><h2>Read the reports before installing anything</h2><p>These local examples use LibreChat v0.8.9 with synthetic conversations. Only the orange example has an injected fault.</p><div><a href="reports/chat/index.html"><strong>Chat · 12 passed</strong><br>4 scenarios × 3 runs</a><a href="reports/pass/index.html"><strong>Run Now · 5 passed</strong><br>1 accepted → 1 run</a><a href="reports/control/index.html"><strong>Control · 4 passed, 1 failed</strong><br>1 accepted → 2 simulated observations</a></div><p>Expand <b>schedule.duplicate-execution</b> in both schedule reports. Look for “One run per accepted request.” The control changes the observed count. It does not identify a LibreChat bug.</p></article>
-<article><small>03 / TRY IT</small><h2>Compare your own builds</h2><p>Read the <a href="guide.html">setup guide</a>. Choose local commands or copy the workflow into a trusted LibreChat fork. Allow extra time for the frontend build and browser downloads.</p><p><a href="librechat-pilot.yml" download>Download GitHub Actions YAML</a> &nbsp; · &nbsp; <a href="checklist.html">Upgrade checklist</a></p><details><summary>View and copy workflow</summary><pre>name: LibreChat pilot
-on:
-  workflow_dispatch:
-    inputs:
-      suite:
-        description: Choose one suite for this run
-        type: choice
-        options: [chat, agents, mcp, prompts, memory, schedules]
-        default: chat
-        required: true
-permissions:
-  contents: read
-jobs:
-  verify:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    env:
-      STREAMTRUST_LIBRECHAT_ROOT: ${{ github.workspace }}/app
-      STREAMTRUST_LIBRECHAT_COMMIT: current
-      STREAMTRUST_LIBRECHAT_SUITES: ${{ inputs.suite }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          path: app
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: '24'
-      - name: Generate adapter outside the application
-        run: |
-          npx --yes streamtrust@0.10.0 init integration --preset librechat
-          (cd integration &amp;&amp; npm pkg set dependencies.streamtrust=0.10.0)
-      - name: Install and build the selected LibreChat revision
-        run: |
-          git -C app rev-parse HEAD
-          node integration/setup.mjs
-      - name: Check LibreChat
-        uses: santoshsibyala/streamtrust-action@1826eeb964519731a1d7d290748fb9b5368f07a2 # v1.1.2
-        with:
-          adapter: ./integration/adapter.mjs
-          version: '0.10.0'
-          install-dependencies: 'true'
-          repetitions: '3'
-          timeout-ms: '900000'
-          fail-on: failures
-          artifact-name: librechat-${{ inputs.suite }}-${{ github.run_id }}-${{ github.run_attempt }}
-</pre></details></article>
-<article><small>04 / DECIDE</small><h2>Would you use it for the next release?</h2><p>Keep your evidence private until reviewed. A single trial does not establish ongoing use.</p><a href="feedback.html">Fill out the local feedback form</a> &nbsp; · &nbsp; <a href="case-study.html">Optional case study</a></article></main></html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test streaming chat | StreamTrust</title><link rel="stylesheet" href="portal.css"><script defer src="portal.js"></script></head>
+<body><nav><a class="brand" href="index.html"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#096c58"/><path d="M8 12h14M8 18h8M8 24h5M18 22l4 4 7-10" fill="none" stroke="#aef6d8" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>StreamTrust</a><div class="row"><a class="wide" href="index.html#start">Get started</a><a href="help.html">Help</a><a href="https://github.com/santoshsibyala/streamtrust">GitHub ↗</a></div></nav>
+<main>
+<section class="hero">
+<div><span class="tag">Developer guide &nbsp; / &nbsp; v0.10.0</span><h1>What did your chat app <em>actually save?</em></h1>
+<p>Stop a reply, retry it, then reload. StreamTrust checks whether the conversation your users see matches what your app saved.</p>
+<div class="row"><a class="btn" href="quickstart.html">Run the demo →</a><a href="#watch">▷ Watch 72 seconds</a></div></div>
+<div class="screen"><div class="bar"><strong>Local HTTP/SSE demo</strong><small>3 / 3 passed</small></div><div class="rows">
+<div class="result"><span>PASS</span>Saved reply matches the stream</div><div class="result"><span>PASS</span>Stop keeps the partial reply</div><div class="result"><span>PASS</span>Retry preserves the original</div>
+</div><div class="end">Synthetic app · Exit 0<a href="reports/http/index.html">View real report ↗</a></div></div>
+</section>
+<section class="block" id="start"><h2>Where do you want to start?</h2>
+<div class="paths"><a class="path" href="quickstart.html"><div class="bar"><span class="icon"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l6 6-6 6M13 18h7"/></svg></span><span class="num">01</span></div><h3>Try the demo</h3><p>Run three checks locally with Node.js. No browser setup, database or model key required.</p><b>Get the commands →</b></a><a class="path" href="guide.html"><div class="bar"><span class="icon"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v12H9l-5 4zM8 10l3 3 5-5"/></svg></span><span class="num">02</span></div><h3>Test LibreChat</h3><p>Compare two revisions of your fork. Start with chat, then check agents, tools, prompts, memory or schedules.</p><b>Check an upgrade →</b></a><a class="path" href="adapter.html"><div class="bar"><span class="icon"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6l-5 6 5 6m10-12 5 6-5 6M14 3l-4 18"/></svg></span><span class="num">03</span></div><h3>Connect your app</h3><p>Start with a working adapter. Replace the demo calls with your own stream, Stop control and saved history.</p><b>Build an adapter →</b></a></div></section>
+<section class="block split" id="watch"><div><span class="tag">Watch a real browser run</span><h2>Does a stopped reply survive reload?</h2><p>Watch LibreChat handle a scripted response. Follow the partial reply from the browser to the saved conversation and the test report.</p><a href="short-demo.txt">Read transcript</a> · <a href="reports/walkthrough/index.html">Inspect this run</a><p><a href="demo.mp4">Full five-minute walkthrough</a> · <a href="transcript.txt">Text</a></p></div><video controls playsinline preload="metadata" poster="short-cover.png" src="short-demo.mp4" aria-label="Silent LibreChat Stop and reload demonstration"></video></section>
+<section class="block"><span class="tag">Evidence</span><h2>What a failure looks like</h2><div class="split">
+<article><small>Real behavior · Vercel Chatbot</small><h3>Stop disappeared mid-reply</h3><p>On the tested revision, Stop disappeared in all five attempts. With a community patch, it stayed usable in all five. The browser and the provider told different stories.</p><a href="vercel.html">See the comparison →</a></article>
+<article><small>Simulated fault · LibreChat</small><h3>One request, two recorded runs</h3><p>One scheduled run was accepted. We deliberately counted it twice to check that the verifier would flag the mismatch. This was a test of the verifier.</p><a href="reports/pass/index.html">Clean report</a> · <a href="reports/control/index.html">Expected failure</a></article></div></section>
+<section class="block call"><h2>Ready for the next upgrade?</h2><p>Run the checks on a schedule, a release tag or a trusted pull request. Start with an optional check while you learn what your team expects.</p><a href="ci.html">Set up recurring CI</a> · <a href="checklist.html">Upgrade checklist</a> · <a href="help.html">Troubleshoot setup</a></section>
+<p><a download href="StreamTrust-Pilot-0.10.0.zip">Download the offline kit</a> · <a href="case-study.html">Optional case study</a></p></main>
+<footer><span>StreamTrust 0.10.0 · MIT license</span><a href="feedback.html">Private feedback form</a><a href="https://github.com/santoshsibyala/streamtrust/issues">GitHub Issues ↗</a></footer></body></html>

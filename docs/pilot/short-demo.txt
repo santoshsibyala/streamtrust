@@ -1,0 +1,23 @@
+0:00  What does Stop save?
+A scripted provider sends one sentence and holds the next. Watch the square button in the lower right.
+
+0:09  Send a test message
+This is a real LibreChat v0.8.9 session with a disposable database. The model replies are scripted.
+
+0:18  Interrupt the reply
+The first sentence is visible. StreamTrust clicks Stop before the next sentence can arrive.
+
+0:27  Look for the partial answer
+The Stop button disappears. The first sentence stays on screen. Has the application saved it?
+
+0:36  Reload the conversation
+The browser reloads the chat. Look for the same partial reply under the user’s question.
+
+0:45  Compare what came back
+“Response 2 begins.” is still visible. The adapter compares it with the partial answer saved in MongoDB.
+
+0:54  Inspect the checks
+The cancellation report separates server acknowledgment, the provider connection and the saved reply.
+
+1:03  Try the same check
+Start with the local demo or run the LibreChat workflow on two trusted revisions. Keep the first failing report.

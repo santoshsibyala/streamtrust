@@ -1,0 +1,128 @@
+<!doctype html><meta charset="utf-8"><title>StreamTrust report</title><style>body{max-width:1000px;margin:40px auto;padding:20px;font:16px system-ui}pre{white-space:pre-wrap;overflow-wrap:anywhere}details{padding:12px;border:1px solid #ddd;margin:12px 0}</style><h1>Local HTTP/SSE demonstration</h1><pre># Local HTTP/SSE demonstration: external application verification
+
+Run: 215a2006-2fca-436b-9957-d624b7e31b49 · StreamTrust 0.10.0 · exit 0
+
+{&quot;PASS&quot;:3}
+
+| Scenario | Repetition | Result |
+|---|---:|---|
+| persistence.http-sse | 1 | PASS |
+| cancellation.http-sse | 1 | PASS |
+| retry.http-sse | 1 | PASS |
+
+
+
+PASS covers only the adapter&apos;s declared assertions. FAIL needs review before attribution to an upstream defect. UNSUPPORTED is not a pass. HARNESS_ERROR is inconclusive. See report.json for evidence and junit.xml for CI results.
+</pre><a href="report.json">JSON evidence</a> · <a href="junit.xml">JUnit</a><details><summary>persistence.http-sse #1: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;persistence.http-sse&quot;,
+  &quot;repetition&quot;: 1,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 18,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;Terminal event indicates completed answer&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Read after completion matches streamed result&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Partial text is extended on completion&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;first&quot;: {
+      &quot;type&quot;: &quot;text&quot;,
+      &quot;content&quot;: &quot;The answer begins.&quot;
+    },
+    &quot;terminal&quot;: {
+      &quot;type&quot;: &quot;terminal&quot;,
+      &quot;status&quot;: &quot;completed&quot;,
+      &quot;content&quot;: &quot;The answer begins. The answer is complete.&quot;
+    },
+    &quot;durable&quot;: {
+      &quot;id&quot;: &quot;d029cf3d-66b5-4a6f-85ad-e5e4dee52912&quot;,
+      &quot;parentId&quot;: null,
+      &quot;status&quot;: &quot;completed&quot;,
+      &quot;content&quot;: &quot;The answer begins. The answer is complete.&quot;
+    }
+  }
+}</pre></details><details><summary>cancellation.http-sse #1: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;cancellation.http-sse&quot;,
+  &quot;repetition&quot;: 1,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 12,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;Server accepts cancellation&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Terminal event and durable state agree on cancellation&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Partial content remains authoritative&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Late completion is rejected&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;first&quot;: {
+      &quot;type&quot;: &quot;text&quot;,
+      &quot;content&quot;: &quot;The answer begins.&quot;
+    },
+    &quot;terminal&quot;: {
+      &quot;type&quot;: &quot;terminal&quot;,
+      &quot;status&quot;: &quot;cancelled&quot;,
+      &quot;content&quot;: &quot;The answer begins.&quot;
+    },
+    &quot;durable&quot;: {
+      &quot;id&quot;: &quot;06ab0209-551d-43a9-9b67-3e8cae0ab46f&quot;,
+      &quot;parentId&quot;: null,
+      &quot;status&quot;: &quot;cancelled&quot;,
+      &quot;content&quot;: &quot;The answer begins.&quot;
+    },
+    &quot;late&quot;: {
+      &quot;accepted&quot;: false
+    }
+  }
+}</pre></details><details><summary>retry.http-sse #1: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;retry.http-sse&quot;,
+  &quot;repetition&quot;: 1,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 6,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;Retry has a distinct identity linked to the original&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Original result is unchanged&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Retried result is durably complete&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;original&quot;: {
+      &quot;id&quot;: &quot;09061340-ff56-4a32-bfb0-358b4ec65986&quot;,
+      &quot;parentId&quot;: null,
+      &quot;status&quot;: &quot;completed&quot;,
+      &quot;content&quot;: &quot;The answer begins. The answer is complete.&quot;
+    },
+    &quot;retry&quot;: {
+      &quot;id&quot;: &quot;d96cc3fa-7841-4b4e-8849-5aa45ac1514c&quot;,
+      &quot;parentId&quot;: &quot;09061340-ff56-4a32-bfb0-358b4ec65986&quot;,
+      &quot;status&quot;: &quot;completed&quot;,
+      &quot;content&quot;: &quot;The answer begins. The answer is complete.&quot;
+    }
+  }
+}</pre></details>

@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><title>StreamTrust report</title><style>body{max-width:1000px;margin:40px auto;padding:20px;font:16px system-ui}pre{white-space:pre-wrap;overflow-wrap:anywhere}details{padding:12px;border:1px solid #ddd;margin:12px 0}</style><h1>Saved partial example</h1><pre># Saved partial example: external application verification
+
+Run: 54d163cd-f61b-45a7-bfb7-9aff5ff9b9a9 · StreamTrust 0.10.0 · exit 1
+
+{&quot;FAIL&quot;:1}
+
+| Scenario | Repetition | Result |
+|---|---:|---|
+| cancellation.saved-partial | 1 | FAIL |
+
+
+
+PASS covers only the adapter&apos;s declared assertions. FAIL needs review before attribution to an upstream defect. UNSUPPORTED is not a pass. HARNESS_ERROR is inconclusive. See report.json for evidence and junit.xml for CI results.
+</pre><a href="report.json">JSON evidence</a> · <a href="junit.xml">JUnit</a><details><summary>cancellation.saved-partial #1: FAIL</summary><pre>{
+  &quot;scenario&quot;: &quot;cancellation.saved-partial&quot;,
+  &quot;repetition&quot;: 1,
+  &quot;classification&quot;: &quot;FAIL&quot;,
+  &quot;durationMs&quot;: 14,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;Stop accepted&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Saved cancellation&quot;,
+      &quot;passed&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;Saved partial matches&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;partialMatches&quot;: true
+  }
+}</pre></details>
