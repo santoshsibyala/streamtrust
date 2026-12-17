@@ -1,11 +1,115 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StreamTrust · LibreChat pilot</title><style>*{box-sizing:border-box}body{margin:0;background:#f1f5f6;color:#102c3c;font:17px/1.55 system-ui}main{max-width:1010px;padding:24px;margin:auto}nav{display:flex;justify-content:space-between;align-items:center;font-weight:650;margin:10px 0 24px}small{font:600 13px monospace;letter-spacing:1px}section,article{padding:clamp(18px,4vw,40px);background:white;border-radius:16px;margin:18px 0;border:1px solid #d7e2e4}section{background:#0b2031;color:white}section small,section a{color:#70efc9}h1{font-size:clamp(32px,5vw,54px);letter-spacing:-.04em;line-height:1.1;margin:14px 0}h2{line-height:1.2;margin:16px 0}a{color:#006964;text-underline-offset:4px}video{width:100%;display:block;margin:22px 0;border-radius:8px}div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px}div a{display:block;border:1px solid #cae0dd;border-radius:10px;padding:18px;text-decoration:none;background:#effaf7}div a:hover{outline:2px solid teal}div a:last-child{background:#fff2e8;color:#923816}strong{font-weight:650}pre{font:15px/1.55 monospace;overflow:auto;background:#102c3c;color:white;padding:18px;border-radius:10px}textarea{width:100%;border:1px solid #90aaa9;border-radius:7px;padding:10px;font:inherit;margin:6px 0 16px}button{background:#00665f;color:white;border:none;border-radius:8px;padding:12px 16px;cursor:pointer;font:bold 16px system-ui}table{width:100%;border-collapse:collapse}td,th{border:1px solid #b1c7cd;padding:6px}p,li,td,th{overflow-wrap:anywhere}summary{cursor:pointer;font-weight:650}li{margin:9px 0}label{display:block}input{accent-color:#00665f}article>h2:not(:first-child){margin-top:34px}@media(max-width:550px){main{padding:10px}nav{font-size:14px}small{font-size:11px}}@media print{nav,button,video{display:none}article{border:none;padding:0}body{font-size:12px;background:white}}</style><main><nav><a href="index.html">StreamTrust / Pilot</a><small>LIBRECHAT · CLI 0.10.0</small></nav><article><h1>StreamTrust pilot for LibreChat</h1>
-<p>For offline use, extract the ZIP and open <strong>START.html</strong>. Watch the <a href="demo.mp4">five-minute silent walkthrough</a> or <a href="transcript.txt">read the transcript</a>. The five minutes cover the walkthrough. Installing and building LibreChat takes additional time.</p>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Check a LibreChat upgrade | StreamTrust</title><link rel="stylesheet" href="portal.css"><script defer src="portal.js"></script></head>
+<body><nav><a class="brand" href="index.html"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#096c58"/><path d="M8 12h14M8 18h8M8 24h5M18 22l4 4 7-10" fill="none" stroke="#aef6d8" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>StreamTrust</a><div class="row"><a class="wide" href="index.html#start">Get started</a><a href="help.html">Help</a><a href="https://github.com/santoshsibyala/streamtrust">GitHub ↗</a></div></nav>
+<main><div class="doc"><a href="index.html#start">← All paths</a><article><h1>Will your LibreChat patches survive the upgrade?</h1>
+<p>Open the <a href="index.html">developer guide</a> or extract the ZIP and open <strong>START.html</strong> locally. Watch the <a href="demo.mp4">five-minute silent walkthrough</a> or <a href="transcript.txt">read the transcript</a>. The five minutes cover the walkthrough. Installing and building LibreChat takes additional time.</p>
 <h2>First decision</h2>
 <p>Does your team expect a partial reply to survive Stop and reload? Write that expectation down. <a href="reports/chat/index.html">Inspect the chat example</a>, then run the same test on the release you trust and your proposed upgrade. Record both commit SHAs. The samples use LibreChat v0.8.9, not your deployment.</p>
+<h2>Choose your suite</h2>
+<table>
+<thead>
+<tr>
+<th>Suite</th>
+<th align="right">Checks</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>chat</td>
+<td align="right">4</td>
+<td>Does the stopped partial survive reload?</td>
+</tr>
+<tr>
+<td>agents</td>
+<td align="right">4</td>
+<td>Can Stop prevent the next tool step?</td>
+</tr>
+<tr>
+<td>mcp</td>
+<td align="right">4</td>
+<td>Does a mock ticket call repeat after reload?</td>
+</tr>
+<tr>
+<td>prompts</td>
+<td align="right">4</td>
+<td>Is the promoted version used?</td>
+</tr>
+<tr>
+<td>memory</td>
+<td align="right">5</td>
+<td>Is a deleted value still sent?</td>
+</tr>
+<tr>
+<td>schedules</td>
+<td align="right">5</td>
+<td>Does each accepted Run Now request produce one run?</td>
+</tr>
+</tbody></table>
+<p>These 26 scenarios use synthetic data. Run Now covers manual dispatch, not timer firing, distributed workers or restarts. A fresh database cannot test existing-data migrations.</p>
 <h2>Option A • Run in your LibreChat fork</h2>
-<p>Copy <a href="librechat-pilot.yml">librechat-pilot.yml</a> to .github/workflows/librechat-pilot.yml on the default branch of a trusted LibreChat fork. Include the workflow on both branches or tags you want to test. To compare historical builds without adding a workflow commit, use Option B. Review the build scripts first. Use a disposable Ubuntu runner without application credentials or production data.</p>
-<p>In GitHub Actions choose <strong>LibreChat pilot → Run workflow</strong>. Select the baseline branch and chat. Repeat on the candidate with the same suite. In each run, open the summary and download the librechat-chat artifact. Extract it and open index.html. Compare metadata.commit in report.json with the SHA printed in the build step. The workflow runs only on manual dispatch. It does not deploy or enforce branch protection. A failed check marks that run red.</p>
+<p>Copy <a download href="librechat-pilot.yml">librechat-pilot.yml</a> to .github/workflows/librechat-pilot.yml on the default branch of a trusted LibreChat fork. The application revisions you test do not need to contain this file. Review the build scripts first. Use a disposable Ubuntu runner without application credentials or production data.</p>
+<p>In GitHub Actions choose <strong>LibreChat pilot → Run workflow</strong>. Keep “Use workflow from” on the default branch. In the separate ref field, enter a trusted branch, tag such as v0.8.9, or a full commit SHA from your fork. Blank selects the workflow commit. Choose chat, then repeat with the candidate ref and the same suite. In each run, open the summary and download the librechat-chat artifact. Extract it and open index.html. Compare metadata.commit in report.json with the SHA printed in the build step. The workflow runs only on manual dispatch. It does not deploy or enforce branch protection. A failed check marks that run red.</p>
+<p>One <a href="https://github.com/santoshsibyala/streamtrust/actions/runs/49980792718">hosted Ubuntu reference job</a> took 2 minutes 21 seconds using the earlier pinned checkout and four chat scenarios repeated three times. This is a single measurement. Your build may take longer.</p>
 <p>The workflow builds app/ with npm ci and npm run frontend. It generates integration/ alongside app/ and uses Action v1.1.2 to install browser dependencies. Forks with different build commands need a matching build step. Allow up to 45 minutes per job, including 15 minutes for verification. These are limits, not timing estimates.</p>
+<details><summary>View or copy the manual workflow</summary>
+
+<pre><code class="language-yaml">name: LibreChat pilot
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Trusted branch, tag or full commit SHA (blank uses the workflow revision)
+        type: string
+        required: false
+        default: &#39;&#39;
+      suite:
+        description: Choose one suite for this run
+        type: choice
+        options: [chat, agents, mcp, prompts, memory, schedules]
+        default: chat
+        required: true
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      STREAMTRUST_LIBRECHAT_ROOT: ${{ github.workspace }}/app
+      STREAMTRUST_LIBRECHAT_COMMIT: current
+      STREAMTRUST_LIBRECHAT_SUITES: ${{ inputs.suite }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          path: app
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: &#39;24&#39;
+      - name: Generate adapter outside the application
+        run: |
+          npx --yes streamtrust@0.10.0 init integration --preset librechat
+          (cd integration &amp;&amp; npm pkg set dependencies.streamtrust=0.10.0)
+      - name: Install and build the selected LibreChat revision
+        run: |
+          git -C app rev-parse HEAD
+          node integration/setup.mjs
+      - name: Check LibreChat
+        uses: santoshsibyala/streamtrust-action@1826eeb964519731a1d7d290748fb9b5368f07a2 # v1.1.2
+        with:
+          adapter: ./integration/adapter.mjs
+          version: &#39;0.10.0&#39;
+          install-dependencies: &#39;true&#39;
+          repetitions: &#39;3&#39;
+          timeout-ms: &#39;900000&#39;
+          fail-on: failures
+          artifact-name: librechat-${{ inputs.suite }}-${{ github.run_id }}-${{ github.run_attempt }}
+</code></pre>
+</details>
+
+<p><a href="ci.html">Recurring workflows</a> · <a href="help.html">Troubleshoot setup</a></p>
 <h2>Option B • Run locally</h2>
 <p>The adapter imports streamtrust/checks, so install the CLI package in the generated folder even when using npx. Use a fresh directory on Ubuntu or macOS, Node 24 and npm 11. Allow downloads for Chromium, MongoDB and the frontend build. Use only reviewed, disposable checkouts without .env, .env.local or .env.production. Never point this at a live deployment. Run one verifier per checkout. No paid model keys or production database are needed.</p>
 <p>From an empty directory in Bash or zsh, run the reference baseline below. For a patched baseline use the candidate pattern with the baseline path and reports/baseline instead.</p>
@@ -47,4 +151,5 @@ STREAMTRUST_LIBRECHAT_SUITES=schedules STREAMTRUST_FIXTURE_FAULT=duplicate-sched
 </ul>
 <p>Use the <a href="checklist.html">checklist</a>, <a href="feedback.html">feedback form</a> and optional <a href="case-study.html">case study</a>. Review any report before sharing. Build logs can contain sensitive details. Nothing in this kit sends feedback automatically.</p>
 <p><a href="https://github.com/santoshsibyala/streamtrust/tree/v0.10.0/examples/librechat">Preset contracts</a> • <a href="https://github.com/santoshsibyala/streamtrust-action/tree/v1.1.2">Action</a> • <a href="https://github.com/santoshsibyala/streamtrust">StreamTrust</a></p>
-<button onclick="window.print()">Print or save PDF</button></article></main></html>
+</article></div></main>
+<footer><span>StreamTrust 0.10.0 · MIT license</span><a href="feedback.html">Private feedback form</a><a href="https://github.com/santoshsibyala/streamtrust/issues">GitHub Issues ↗</a></footer></body></html>

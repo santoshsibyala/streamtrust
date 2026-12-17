@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "version": "0.10.0",
+  "runId": "54d163cd-f61b-45a7-bfb7-9aff5ff9b9a9",
+  "adapter": "Saved partial example",
+  "generatedAt": "2026-12-17T05:20:04.075Z",
+  "repetitions": 1,
+  "scenarios": [
+    "cancellation.saved-partial"
+  ],
+  "metadata": {
+    "target": "local teaching fixture"
+  },
+  "metadataAfter": {
+    "target": "local teaching fixture"
+  },
+  "counts": {
+    "FAIL": 1
+  },
+  "results": [
+    {
+      "scenario": "cancellation.saved-partial",
+      "repetition": 1,
+      "classification": "FAIL",
+      "durationMs": 14,
+      "checks": [
+        {
+          "name": "Stop accepted",
+          "passed": true
+        },
+        {
+          "name": "Saved cancellation",
+          "passed": false
+        },
+        {
+          "name": "Saved partial matches",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "partialMatches": true
+      }
+    }
+  ],
+  "suiteErrors": [],
+  "complete": true,
+  "exitCode": 1
+}

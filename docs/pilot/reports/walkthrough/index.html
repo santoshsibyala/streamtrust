@@ -1,0 +1,209 @@
+<!doctype html><meta charset="utf-8"><title>StreamTrust report</title><style>body{max-width:1000px;margin:40px auto;padding:20px;font:16px system-ui}pre{white-space:pre-wrap;overflow-wrap:anywhere}details{padding:12px;border:1px solid #ddd;margin:12px 0}</style><h1>LibreChat</h1><pre># LibreChat: external application verification
+
+Run: 5e4c56b7-bf34-43d8-b85c-5969fa2e8cb5 · StreamTrust 0.10.0 · exit 0
+
+{&quot;PASS&quot;:4}
+
+| Scenario | Repetition | Result |
+|---|---:|---|
+| persistence | 1 | PASS |
+| cancellation | 1 | PASS |
+| regeneration | 1 | PASS |
+| error-retry | 1 | PASS |
+
+
+
+PASS covers only the adapter&apos;s declared assertions. FAIL needs review before attribution to an upstream defect. UNSUPPORTED is not a pass. HARNESS_ERROR is inconclusive. See report.json for evidence and junit.xml for CI results.
+</pre><a href="report.json">JSON evidence</a> · <a href="junit.xml">JUnit</a><details><summary>persistence #1: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;persistence&quot;,
+  &quot;repetition&quot;: 1,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 1910,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;saved.answer-present&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;saved.single-matching-answer&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;ui.answer-visible&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;saved.lifecycle-state&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;reload.answer-preserved&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;reload.no-new-generation&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;policy&quot;: &quot;summary-only-v1&quot;,
+    &quot;checkVersion&quot;: 1,
+    &quot;savedMessageCount&quot;: 1,
+    &quot;matchingAnswerCount&quot;: 1,
+    &quot;providerCallsBeforeReload&quot;: 1,
+    &quot;providerCallsAfterReload&quot;: 1
+  }
+}</pre></details><details><summary>cancellation #1: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;cancellation&quot;,
+  &quot;repetition&quot;: 1,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 1920,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;saved.answer-present&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;saved.single-matching-answer&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;ui.answer-visible&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;saved.lifecycle-state&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;reload.answer-preserved&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;reload.no-new-generation&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;cancel.server-acknowledged&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;cancel.provider-aborted&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;cancel.late-completion-rejected&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;policy&quot;: &quot;summary-only-v1&quot;,
+    &quot;checkVersion&quot;: 1,
+    &quot;savedMessageCount&quot;: 1,
+    &quot;matchingAnswerCount&quot;: 1,
+    &quot;providerCallsBeforeReload&quot;: 2,
+    &quot;providerCallsAfterReload&quot;: 2
+  }
+}</pre></details><details><summary>regeneration #1: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;regeneration&quot;,
+  &quot;repetition&quot;: 1,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 1750,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;saved.answer-present&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;saved.single-matching-answer&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;ui.answer-visible&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;saved.lifecycle-state&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;reload.answer-preserved&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;reload.no-new-generation&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;retry.original-branch-preserved&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;retry.distinct-sibling&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;retry.previous-answer-not-active&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;policy&quot;: &quot;summary-only-v1&quot;,
+    &quot;checkVersion&quot;: 1,
+    &quot;savedMessageCount&quot;: 2,
+    &quot;matchingAnswerCount&quot;: 1,
+    &quot;providerCallsBeforeReload&quot;: 4,
+    &quot;providerCallsAfterReload&quot;: 4
+  }
+}</pre></details><details><summary>error-retry #1: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;error-retry&quot;,
+  &quot;repetition&quot;: 1,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 1981,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;saved.answer-present&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;saved.single-matching-answer&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;ui.answer-visible&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;saved.lifecycle-state&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;reload.answer-preserved&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;reload.no-new-generation&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;error.saved-before-retry&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;error.visible-after-reload&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;retry.previous-answer-not-active&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;policy&quot;: &quot;summary-only-v1&quot;,
+    &quot;checkVersion&quot;: 1,
+    &quot;savedMessageCount&quot;: 2,
+    &quot;matchingAnswerCount&quot;: 1,
+    &quot;providerCallsBeforeReload&quot;: 6,
+    &quot;providerCallsAfterReload&quot;: 6
+  }
+}</pre></details>

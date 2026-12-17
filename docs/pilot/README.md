@@ -1,6 +1,6 @@
-# StreamTrust pilot for LibreChat
+# Will your LibreChat patches survive the upgrade?
 
-Open the [online kit](https://santoshsibyala.github.io/streamtrust/pilot/) or extract the ZIP and open **START.html** locally. Watch the [five-minute silent walkthrough](demo.mp4) or [read the transcript](transcript.txt). The five minutes cover the walkthrough. Installing and building LibreChat takes additional time.
+Extract the ZIP and open **START.html** locally. Choose [the HTTP demo](quickstart.html), [your own adapter](adapter.html) or the LibreChat instructions below. Watch the [five-minute silent walkthrough](demo.mp4) or [read the transcript](transcript.txt). The five minutes cover the walkthrough. Installing and building LibreChat takes additional time.
 
 ## First decision
 
@@ -8,9 +8,11 @@ Does your team expect a partial reply to survive Stop and reload? Write that exp
 
 ## Option A • Run in your LibreChat fork
 
-Copy [librechat-pilot.yml](librechat-pilot.yml) to .github/workflows/librechat-pilot.yml on the default branch of a trusted LibreChat fork. Include the workflow on both branches or tags you want to test. To compare historical builds without adding a workflow commit, use Option B. Review the build scripts first. Use a disposable Ubuntu runner without application credentials or production data.
+Copy [librechat-pilot.yml](librechat-pilot.yml) to .github/workflows/librechat-pilot.yml on the default branch of a trusted LibreChat fork. The application revisions you test do not need to contain this file. Review the build scripts first. Use a disposable Ubuntu runner without application credentials or production data.
 
-In GitHub Actions choose **LibreChat pilot → Run workflow**. Select the baseline branch and chat. Repeat on the candidate with the same suite. In each run, open the summary and download the librechat-chat artifact. Extract it and open index.html. Compare metadata.commit in report.json with the SHA printed in the build step. The workflow runs only on manual dispatch. It does not deploy or enforce branch protection. A failed check marks that run red.
+In GitHub Actions choose **LibreChat pilot → Run workflow**. Keep “Use workflow from” on the default branch. In the separate ref field, enter a trusted branch, tag such as v0.8.9, or a full commit SHA from your fork. Blank selects the workflow commit. Choose chat, then repeat with the candidate ref and the same suite. In each run, open the summary and download the librechat-chat artifact. Extract it and open index.html. Compare metadata.commit in report.json with the SHA printed in the build step. The workflow runs only on manual dispatch. It does not deploy or enforce branch protection. A failed check marks that run red.
+
+One [hosted Ubuntu reference job](https://github.com/santoshsibyala/streamtrust/actions/runs/49980792718) took 2 minutes 21 seconds using the earlier pinned checkout and four chat scenarios repeated three times. This is a single measurement. Your build may take longer.
 
 The workflow builds app/ with npm ci and npm run frontend. It generates integration/ alongside app/ and uses Action v1.1.2 to install browser dependencies. Forks with different build commands need a matching build step. Allow up to 45 minutes per job, including 15 minutes for verification. These are limits, not timing estimates.
 

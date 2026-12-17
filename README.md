@@ -2,7 +2,7 @@
 
 [![npm version](https://img.shields.io/npm/v/streamtrust.svg)](https://www.npmjs.com/package/streamtrust) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![CI status](https://img.shields.io/github/actions/workflow/status/santoshsibyala/streamtrust/ci.yml?branch=main&label=CI)](https://github.com/santoshsibyala/streamtrust/actions/workflows/ci.yml) [![GitHub Marketplace: StreamTrust CI Verifier](https://img.shields.io/badge/GitHub%20Marketplace-StreamTrust%20CI%20Verifier-blue)](https://github.com/marketplace/actions/streamtrust-ci-verifier)
 
-**[Try StreamTrust](https://santoshsibyala.github.io/streamtrust/pilot/)** — Watch the five-minute demo, compare passing and failing reports, or run the LibreChat pilot in your own CI.
+**[Try StreamTrust](https://santoshsibyala.github.io/streamtrust/pilot/)** — Run a local demo, test a LibreChat upgrade, or connect your own app with a working adapter.
 
 ## About
 
