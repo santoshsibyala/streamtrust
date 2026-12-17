@@ -16,15 +16,17 @@ StreamTrust is a CI check for streaming applications such as AI chat. Its reusab
 - **Repeated runs.** Each scenario runs N times and the report shows every repetition, because cancellation and retry bugs are often intermittent.
 - **Your contract, written down.** An adapter implements your app's start, stream, cancel, retry and saved-state operations; StreamTrust invokes the adapter scenarios and writes JSON, JUnit, Markdown and HTML reports.
 
-**Published baseline:** `0.9.0`, an early 0.x release for independent teams. APIs and report formats may change before 1.0. The CLI is dependency-free, ESM, and requires Node.js 22+. MIT licensed. Browser and database libraries belong to your adapter and are not installed by StreamTrust.
+**Published baseline:** `0.10.0`, an early 0.x release for independent teams. APIs and report formats may change before 1.0. The CLI is dependency-free, ESM, and requires Node.js 22+. MIT licensed. Browser and database libraries belong to your adapter and are not installed by StreamTrust.
 
-## Watch the 66-second demo
+## Check a LibreChat upgrade
 
-[![Open the narrated StreamTrust demo: persistence, cancellation, retry, and CI diagnostics](docs/media/streamtrust-demo-poster.png)](https://santoshsibyala.github.io/streamtrust/)
+[Read the upgrade guide](docs/librechat-upgrade.md) · [Share pilot feedback](docs/pilot-feedback.md)
 
-**[Watch the narrated demo in your browser](https://santoshsibyala.github.io/streamtrust/)** · [Read the transcript](docs/media/streamtrust-demo-transcript.txt) · [Download subtitles](docs/media/streamtrust-demo-0.1.1-brian.srt) · [Silent version](https://raw.githubusercontent.com/santoshsibyala/streamtrust/main/docs/media/streamtrust-demo-0.1.1.mp4)
+[![Watch the 69-second LibreChat upgrade walkthrough](docs/media/librechat-upgrade-0.10.0.png)](https://santoshsibyala.github.io/streamtrust/)
 
-A 66-second walkthrough narrated with ElevenLabs’ Brian voice (synthetic English narration), on-screen captions, and an optional English subtitle track: install StreamTrust, run the example checks, inspect the diagnostic report, and see a deliberate save failure return a nonzero CI exit code. Recorded with version 0.1.1. The bundled application and injected failure are demonstrations; connect an adapter to your own application to verify its behavior. The browser player includes playback controls, captions, and an MP4 download option.
+[Watch the 69-second demo](https://santoshsibyala.github.io/streamtrust/) · [Download MP4](docs/media/librechat-upgrade-0.10.0.mp4) · [Read the transcript](docs/media/librechat-upgrade-0.10.0.txt)
+
+The silent walkthrough includes on-screen instructions and results from StreamTrust 0.10.0 on LibreChat v0.8.9. It includes a deliberately simulated duplicate run. The [older narrated demo](docs/media/streamtrust-demo-0.1.1-brian.mp4) covers the 0.1.1 HTTP/SSE example.
 
 ## Install
 
@@ -43,7 +45,7 @@ npx streamtrust init nextchat
 
 Follow the remaining app setup and verify commands printed by init. Keep the CLI installed in the verification project for presets that import `streamtrust/checks`. Commit the adapter lockfile for reproducible CI and use `npm ci` in that folder. In a Yarn or pnpm workspace, you can instead register the generated folder as a workspace and install with the project’s package manager. An existing manifest is preserved. Chromium and its system dependencies require a separate install on the runner.
 
-For reproducible CI, pin `streamtrust@0.9.0` and commit your lockfile. The generated adapter initially exercises the bundled demonstration; map it to your application before using its results as application evidence.
+For reproducible CI, pin `streamtrust@0.10.0` and commit your lockfile. The generated adapter initially exercises the bundled demonstration; map it to your application before using its results as application evidence.
 
 ## GitHub Action
 
@@ -71,13 +73,13 @@ This run checks the bundled HTTP/SSE teaching demo. The existing CLI, LibreChat,
 
 ## LibreChat integration
 
-The 0.10.0 candidate adds [five Scheduled Chats checks](examples/librechat/README.md#scheduled-chats-checks) on LibreChat v0.8.9. Generate a fresh adapter and set `STREAMTRUST_LIBRECHAT_SUITES=schedules` to check reload, Run Now, pause and resume state, deletion and duplicate execution. Timer firing and distributed scheduling remain outside this suite.
+StreamTrust 0.10.0 adds [five Scheduled Chats checks](examples/librechat/README.md#scheduled-chats-checks) on LibreChat v0.8.9. Generate a fresh adapter and set `STREAMTRUST_LIBRECHAT_SUITES=schedules` to check reload, Run Now, pause and resume state, deletion and duplicate execution. Timer firing and distributed scheduling remain outside this suite.
 
 StreamTrust 0.9.0 added [five personal memory checks](examples/librechat/README.md#memory-checks) on LibreChat v0.8.9. Generate a fresh adapter and set `STREAMTRUST_LIBRECHAT_SUITES=memory` to check reload, delivery across conversations, updates, deletion and user isolation.
 
 StreamTrust 0.8.0 added four [LibreChat prompt checks](examples/librechat/README.md#prompt-checks) for reload, variable substitution, version promotion and private access. Generate a fresh adapter and set `STREAMTRUST_LIBRECHAT_SUITES=prompts`. Chat remains the default.
 
-StreamTrust 0.7.0 added optional [Agent and MCP checks](examples/librechat/README.md#agent-and-mcp-checks) on LibreChat v0.8.9. Set `STREAMTRUST_LIBRECHAT_SUITES=agents,mcp` for those eight checks or `all` for all 26 scenarios in the candidate.
+StreamTrust 0.7.0 added optional [Agent and MCP checks](examples/librechat/README.md#agent-and-mcp-checks) on LibreChat v0.8.9. Set `STREAMTRUST_LIBRECHAT_SUITES=agents,mcp` for those eight checks or `all` for all 26 scenarios in 0.10.0.
 
 A LibreChat preset now exercises persistence, native Stop, regeneration and error-retry through its browser UI and disposable MongoDB. It uses reusable `streamtrust/checks` assertions and summary-only evidence; no chat text, screenshots or application logs are included in its reports.
 
@@ -211,7 +213,7 @@ Add StreamTrust as a test step in your existing CI. For GitHub Actions, follow t
 1. Install StreamTrust and create the starting adapter:
 
    ```sh
-   npm install --save-dev --save-exact streamtrust@0.9.0
+   npm install --save-dev --save-exact streamtrust@0.10.0
    npx streamtrust init
    ```
 
@@ -302,7 +304,7 @@ Local preparation: `npm pack` in this package directory runs the package tests a
 
 The published StreamTrust CLI has zero runtime dependencies: its package metadata declares no runtime dependencies. Browser presets install dependencies separately in their generated adapter folders:
 
-| Package | Declared version (as of 0.9.0) | License | Used by |
+| Package | Declared version (as of 0.10.0) | License | Used by |
 |---|---|---|---|
 | [Playwright](https://github.com/microsoft/playwright) | 1.64.1 | Apache-2.0 | All browser presets |
 | [MongoDB Node.js driver](https://github.com/mongodb/node-mongodb-native) (`mongodb`) | 6.20.0 | Apache-2.0 | LibreChat preset |

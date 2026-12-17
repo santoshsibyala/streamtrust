@@ -17,7 +17,7 @@ jobs:
           node-version: '22'
           package-manager-cache: false
       - name: Initialize published HTTP/SSE example
-        run: npx --yes streamtrust@0.6.2 init published-example
+        run: npx --yes streamtrust@0.10.0 init published-example
         env:
           npm_config_ignore_scripts: 'true'
           npm_config_audit: 'false'
@@ -26,7 +26,7 @@ jobs:
         uses: santoshsibyala/streamtrust-action@0c3b8de1aa94d5ccc23c60addfeb43f2352a5c5e # v1.1.1
         with:
           adapter: published-example/adapter.mjs
-          version: '0.6.2'
+          version: '0.10.0'
           node-version: '22'
           output: reports/published-action
           repetitions: '3'
