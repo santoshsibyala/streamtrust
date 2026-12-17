@@ -1,0 +1,12 @@
+name: Verify portal on Ubuntu
+on:
+  push:
+    branches: [verify/portal-ref-0100]
+permissions:
+  contents: read
+jobs:
+  pilot:
+    uses: ./.github/workflows/librechat-pilot.yml
+    with:
+      ref: 'v0.8.9'
+      suite: chat
