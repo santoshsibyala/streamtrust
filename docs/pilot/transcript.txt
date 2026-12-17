@@ -1,0 +1,213 @@
+0:00   What survives Stop?
+
+01   Start a reply.
+02   Click Stop halfway through.
+03   Reload the conversation.
+
+If the partial answer disappears, the user loses work. Let’s check what LibreChat saved.
+
+0:12   Choose the expected behavior
+
+Before Stop      First sentence visible
+After Stop       No second sentence
+After reload     First sentence still visible
+
+Write this down before testing. If your fork intentionally discards partial answers, investigate the difference before filing a bug.
+
+0:24   Follow the same reply
+
+Chromium         What the user sees
+Local provider   What was sent and stopped
+MongoDB          What the application stored
+
+StreamTrust compares these observations. A stopped animation alone cannot tell you whether generation ended.
+
+0:36   Choose two revisions
+
+Baseline      The build you trust
+Candidate     The proposed upgrade
+Keep fixed    Adapter, suite and repetitions
+
+Use separate clean checkouts. The reports in this walkthrough use one reference revision, LibreChat v0.8.9.
+
+0:48   Keep the trial isolated
+
+Node 24   /   npm 11   /   Chromium
+Disposable MongoDB   /   Scripted replies
+No production data or live model keys
+
+Use a disposable machine. Leave production environment files where they are and test a clean clone.
+
+1:00   Generate the adapter
+
+npx --yes streamtrust@0.10.0 init integration \
+  --preset librechat
+
+Start in an empty directory. The adapter knows how to drive LibreChat and read its saved messages. Copy commands from the guide.
+
+1:12   Install the browser
+
+cd integration
+npm install
+npx playwright install --with-deps chromium
+cd ..
+
+The generated folder declares Playwright and database dependencies. Keep it outside the application checkout.
+
+1:24   Build the baseline
+
+STREAMTRUST_LIBRECHAT_ROOT
+  → path to the baseline checkout
+STREAMTRUST_LIBRECHAT_COMMIT
+  → full commit SHA, or current for a local fork
+
+Export both variables as shown in the guide. Run node integration/setup.mjs to install dependencies and build the frontend.
+
+1:36   Run the chat suite
+
+STREAMTRUST_LIBRECHAT_SUITES=chat \
+  npx --yes streamtrust@0.10.0 verify \
+  --adapter integration/adapter.mjs \
+  --repetitions 3 --timeout-ms 900000 \
+  --output reports/baseline
+
+Run one verifier per checkout. The adapter starts the local test services. Setup and build time are separate from this walkthrough.
+
+1:48   Read the chat result
+
+persistence             3 / 3   PASS
+cancellation            3 / 3   PASS
+regeneration            3 / 3   PASS
+error-retry             3 / 3   PASS
+
+Open reports/chat/index.html in this kit. The reference run completed 12 scenario executions with exit code 0.
+
+2:00   Did reload start a new reply?
+
+PASS   reload.answer-preserved
+PASS   reload.no-new-generation
+
+Expand persistence, repetition 1. The saved reply survived reload, and the reload did not trigger another generation.
+
+2:12   Did Stop reach the provider?
+
+PASS   cancel.server-acknowledged
+PASS   cancel.provider-aborted
+PASS   cancel.late-completion-rejected
+
+The server acknowledged Stop. The local provider observed an abort. The held completion did not appear.
+
+2:24   Was the partial reply saved?
+
+PASS   saved.answer-present
+PASS   saved.single-matching-answer
+PASS   saved.lifecycle-state
+PASS   reload.answer-preserved
+PASS   reload.no-new-generation
+
+The adapter also compares the partial text after reload. This is a separate question from whether the provider stopped.
+
+2:36   What did regeneration keep?
+
+PASS   retry.original-branch-preserved
+PASS   retry.distinct-sibling
+PASS   retry.previous-answer-not-active
+
+LibreChat keeps the original answer and creates a sibling. A product designed to replace the turn would need a different check.
+
+2:48   What happened before Retry?
+
+PASS   error.saved-before-retry
+PASS   error.visible-after-reload
+PASS   retry.previous-answer-not-active
+
+The test checks for a saved error after reload, then retries. A successful second answer alone cannot prove the first error was saved.
+
+3:00   Now inspect Run Now
+
+reports/pass/index.html
+
+5 PASS     0 FAIL     Exit 0
+
+The schedule example uses manual dispatch. It checks saved configuration and execution without waiting for a timer.
+
+3:12   Count accepted requests
+
+accepted              1
+runs                  1
+answers               1
+providerCalls         1
+
+Two requests race. Here, one was accepted. One successful run, one provider call and one saved answer match that request.
+
+3:24   Introduce a simulated duplicate
+
+STREAMTRUST_FIXTURE_FAULT=duplicate-schedule-run
+
+reports/control/index.html
+4 PASS     1 FAIL     Exit 1
+
+The fixture deliberately counts an extra run. This tests the verifier. It does not show a defect in LibreChat.
+
+3:36   Find the failing assertion
+
+accepted              1
+runs                  2
+answers               1
+providerCalls         1
+FAIL   One run per accepted request
+
+Open schedule.duplicate-execution in the control report. Only the run count changed. The provider still received one call.
+
+3:48   Choose the next action
+
+PASS            Review scope
+FAIL            Preserve and reproduce
+UNSUPPORTED     Identify the coverage gap
+HARNESS_ERROR   Repair the test environment
+
+A harness error is inconclusive. For a failure, keep the original report even if a later attempt passes.
+
+4:00   Compare a real candidate
+
+01   Switch the root to the candidate clone.
+02   Set the revision to current and rebuild.
+03   Repeat chat with output reports/candidate.
+
+Check metadata.commit in each report. Compare the same assertion across builds and reproduce any candidate-only failure manually.
+
+4:12   Choose one extra suite
+
+agents     Stop between tool steps
+mcp        Duplicate ticket calls
+prompts    Promoted template delivery
+memory     Deleted preference still supplied
+schedules  Manual Run Now execution
+
+Choose the area your patches touch. Run it on both builds. Fresh test data cannot establish that production data migrated correctly.
+
+4:24   Run it on demand
+
+Copy librechat-pilot.yml into .github/workflows/
+
+Actions → LibreChat pilot → Run workflow
+Select a trusted branch and the chat suite.
+
+Install the workflow on the default branch and the refs you test. The included job is manual and uses read-only repository permissions.
+
+4:36   Save the evidence
+
+index.html      Read the scenario outcomes
+report.json     Compare assertions and SHAs
+junit.xml       Import into your CI viewer
+report.md       Share a concise summary
+
+Download the artifact for each build. Check reports for sensitive information before sharing. Keep raw logs private.
+
+4:48   Would you run it again?
+
+01   Which check changed a decision?
+02   What slowed down setup?
+03   What should the next check cover?
+
+Open the feedback form in START.html. It prepares a local response for you to review. Nothing is submitted automatically.

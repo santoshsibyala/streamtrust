@@ -1,0 +1,44 @@
+name: LibreChat pilot
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: Choose one suite for this run
+        type: choice
+        options: [chat, agents, mcp, prompts, memory, schedules]
+        default: chat
+        required: true
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      STREAMTRUST_LIBRECHAT_ROOT: ${{ github.workspace }}/app
+      STREAMTRUST_LIBRECHAT_COMMIT: current
+      STREAMTRUST_LIBRECHAT_SUITES: ${{ inputs.suite }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: app
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Generate adapter outside the application
+        run: npx --yes streamtrust@0.10.0 init integration --preset librechat
+      - name: Install and build the selected LibreChat revision
+        run: |
+          git -C app rev-parse HEAD
+          node integration/setup.mjs
+      - name: Check LibreChat
+        uses: santoshsibyala/streamtrust-action@1826eeb964519731a1d7d290748fb9b5368f07a2 # v1.1.2
+        with:
+          adapter: ./integration/adapter.mjs
+          version: '0.10.0'
+          install-dependencies: 'true'
+          repetitions: '3'
+          timeout-ms: '900000'
+          fail-on: failures
+          artifact-name: librechat-${{ inputs.suite }}-${{ github.run_id }}-${{ github.run_attempt }}

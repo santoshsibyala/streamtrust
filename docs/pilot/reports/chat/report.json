@@ -1,0 +1,634 @@
+{
+  "schemaVersion": 1,
+  "version": "0.10.0",
+  "runId": "daaa60b2-1e1a-4f09-82b5-52c6d8867364",
+  "adapter": "LibreChat",
+  "generatedAt": "2026-12-17T04:56:39.231Z",
+  "repetitions": 3,
+  "scenarios": [
+    "persistence",
+    "cancellation",
+    "regeneration",
+    "error-retry"
+  ],
+  "metadata": {
+    "evidencePolicy": "summary-only-v1",
+    "checkVersion": 1,
+    "mongodb": "8.2.6",
+    "upstream": "https://github.com/LibreChat-AI/LibreChat",
+    "commit": "d4e85d2205c78413ee27d631d7e3b7313556f21d",
+    "trackedSourceModified": false,
+    "node": "v24.22.1",
+    "browser": "156.0.8078.4",
+    "lockSha256": "896a75acf791e4a70203a0bc7ee31f865fd3ade85621cf0249fa7b52f6c419da",
+    "scope": "Real native UI, authentication, application routes, generation jobs and MongoDB. Only external OpenAI-compatible provider responses are synthetic. Single server, in-memory stream store; no Redis, worker-kill, database-crash or multi-replica coverage. Regeneration is a branch, not overwriting history. No coordinator installed."
+  },
+  "metadataAfter": {
+    "evidencePolicy": "summary-only-v1",
+    "checkVersion": 1,
+    "mongodb": "8.2.6",
+    "upstream": "https://github.com/LibreChat-AI/LibreChat",
+    "commit": "d4e85d2205c78413ee27d631d7e3b7313556f21d",
+    "trackedSourceModified": false,
+    "node": "v24.22.1",
+    "browser": "156.0.8078.4",
+    "lockSha256": "896a75acf791e4a70203a0bc7ee31f865fd3ade85621cf0249fa7b52f6c419da",
+    "scope": "Real native UI, authentication, application routes, generation jobs and MongoDB. Only external OpenAI-compatible provider responses are synthetic. Single server, in-memory stream store; no Redis, worker-kill, database-crash or multi-replica coverage. Regeneration is a branch, not overwriting history. No coordinator installed."
+  },
+  "counts": {
+    "PASS": 12
+  },
+  "results": [
+    {
+      "scenario": "persistence",
+      "repetition": 1,
+      "classification": "PASS",
+      "durationMs": 1977,
+      "checks": [
+        {
+          "name": "saved.answer-present",
+          "passed": true
+        },
+        {
+          "name": "saved.single-matching-answer",
+          "passed": true
+        },
+        {
+          "name": "ui.answer-visible",
+          "passed": true
+        },
+        {
+          "name": "saved.lifecycle-state",
+          "passed": true
+        },
+        {
+          "name": "reload.answer-preserved",
+          "passed": true
+        },
+        {
+          "name": "reload.no-new-generation",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "policy": "summary-only-v1",
+        "checkVersion": 1,
+        "savedMessageCount": 1,
+        "matchingAnswerCount": 1,
+        "providerCallsBeforeReload": 1,
+        "providerCallsAfterReload": 1
+      }
+    },
+    {
+      "scenario": "cancellation",
+      "repetition": 1,
+      "classification": "PASS",
+      "durationMs": 1774,
+      "checks": [
+        {
+          "name": "saved.answer-present",
+          "passed": true
+        },
+        {
+          "name": "saved.single-matching-answer",
+          "passed": true
+        },
+        {
+          "name": "ui.answer-visible",
+          "passed": true
+        },
+        {
+          "name": "saved.lifecycle-state",
+          "passed": true
+        },
+        {
+          "name": "reload.answer-preserved",
+          "passed": true
+        },
+        {
+          "name": "reload.no-new-generation",
+          "passed": true
+        },
+        {
+          "name": "cancel.server-acknowledged",
+          "passed": true
+        },
+        {
+          "name": "cancel.provider-aborted",
+          "passed": true
+        },
+        {
+          "name": "cancel.late-completion-rejected",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "policy": "summary-only-v1",
+        "checkVersion": 1,
+        "savedMessageCount": 1,
+        "matchingAnswerCount": 1,
+        "providerCallsBeforeReload": 2,
+        "providerCallsAfterReload": 2
+      }
+    },
+    {
+      "scenario": "regeneration",
+      "repetition": 1,
+      "classification": "PASS",
+      "durationMs": 1751,
+      "checks": [
+        {
+          "name": "saved.answer-present",
+          "passed": true
+        },
+        {
+          "name": "saved.single-matching-answer",
+          "passed": true
+        },
+        {
+          "name": "ui.answer-visible",
+          "passed": true
+        },
+        {
+          "name": "saved.lifecycle-state",
+          "passed": true
+        },
+        {
+          "name": "reload.answer-preserved",
+          "passed": true
+        },
+        {
+          "name": "reload.no-new-generation",
+          "passed": true
+        },
+        {
+          "name": "retry.original-branch-preserved",
+          "passed": true
+        },
+        {
+          "name": "retry.distinct-sibling",
+          "passed": true
+        },
+        {
+          "name": "retry.previous-answer-not-active",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "policy": "summary-only-v1",
+        "checkVersion": 1,
+        "savedMessageCount": 2,
+        "matchingAnswerCount": 1,
+        "providerCallsBeforeReload": 4,
+        "providerCallsAfterReload": 4
+      }
+    },
+    {
+      "scenario": "error-retry",
+      "repetition": 1,
+      "classification": "PASS",
+      "durationMs": 2065,
+      "checks": [
+        {
+          "name": "saved.answer-present",
+          "passed": true
+        },
+        {
+          "name": "saved.single-matching-answer",
+          "passed": true
+        },
+        {
+          "name": "ui.answer-visible",
+          "passed": true
+        },
+        {
+          "name": "saved.lifecycle-state",
+          "passed": true
+        },
+        {
+          "name": "reload.answer-preserved",
+          "passed": true
+        },
+        {
+          "name": "reload.no-new-generation",
+          "passed": true
+        },
+        {
+          "name": "error.saved-before-retry",
+          "passed": true
+        },
+        {
+          "name": "error.visible-after-reload",
+          "passed": true
+        },
+        {
+          "name": "retry.previous-answer-not-active",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "policy": "summary-only-v1",
+        "checkVersion": 1,
+        "savedMessageCount": 2,
+        "matchingAnswerCount": 1,
+        "providerCallsBeforeReload": 6,
+        "providerCallsAfterReload": 6
+      }
+    },
+    {
+      "scenario": "persistence",
+      "repetition": 2,
+      "classification": "PASS",
+      "durationMs": 1479,
+      "checks": [
+        {
+          "name": "saved.answer-present",
+          "passed": true
+        },
+        {
+          "name": "saved.single-matching-answer",
+          "passed": true
+        },
+        {
+          "name": "ui.answer-visible",
+          "passed": true
+        },
+        {
+          "name": "saved.lifecycle-state",
+          "passed": true
+        },
+        {
+          "name": "reload.answer-preserved",
+          "passed": true
+        },
+        {
+          "name": "reload.no-new-generation",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "policy": "summary-only-v1",
+        "checkVersion": 1,
+        "savedMessageCount": 1,
+        "matchingAnswerCount": 1,
+        "providerCallsBeforeReload": 7,
+        "providerCallsAfterReload": 7
+      }
+    },
+    {
+      "scenario": "cancellation",
+      "repetition": 2,
+      "classification": "PASS",
+      "durationMs": 1750,
+      "checks": [
+        {
+          "name": "saved.answer-present",
+          "passed": true
+        },
+        {
+          "name": "saved.single-matching-answer",
+          "passed": true
+        },
+        {
+          "name": "ui.answer-visible",
+          "passed": true
+        },
+        {
+          "name": "saved.lifecycle-state",
+          "passed": true
+        },
+        {
+          "name": "reload.answer-preserved",
+          "passed": true
+        },
+        {
+          "name": "reload.no-new-generation",
+          "passed": true
+        },
+        {
+          "name": "cancel.server-acknowledged",
+          "passed": true
+        },
+        {
+          "name": "cancel.provider-aborted",
+          "passed": true
+        },
+        {
+          "name": "cancel.late-completion-rejected",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "policy": "summary-only-v1",
+        "checkVersion": 1,
+        "savedMessageCount": 1,
+        "matchingAnswerCount": 1,
+        "providerCallsBeforeReload": 8,
+        "providerCallsAfterReload": 8
+      }
+    },
+    {
+      "scenario": "regeneration",
+      "repetition": 2,
+      "classification": "PASS",
+      "durationMs": 1764,
+      "checks": [
+        {
+          "name": "saved.answer-present",
+          "passed": true
+        },
+        {
+          "name": "saved.single-matching-answer",
+          "passed": true
+        },
+        {
+          "name": "ui.answer-visible",
+          "passed": true
+        },
+        {
+          "name": "saved.lifecycle-state",
+          "passed": true
+        },
+        {
+          "name": "reload.answer-preserved",
+          "passed": true
+        },
+        {
+          "name": "reload.no-new-generation",
+          "passed": true
+        },
+        {
+          "name": "retry.original-branch-preserved",
+          "passed": true
+        },
+        {
+          "name": "retry.distinct-sibling",
+          "passed": true
+        },
+        {
+          "name": "retry.previous-answer-not-active",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "policy": "summary-only-v1",
+        "checkVersion": 1,
+        "savedMessageCount": 2,
+        "matchingAnswerCount": 1,
+        "providerCallsBeforeReload": 10,
+        "providerCallsAfterReload": 10
+      }
+    },
+    {
+      "scenario": "error-retry",
+      "repetition": 2,
+      "classification": "PASS",
+      "durationMs": 2045,
+      "checks": [
+        {
+          "name": "saved.answer-present",
+          "passed": true
+        },
+        {
+          "name": "saved.single-matching-answer",
+          "passed": true
+        },
+        {
+          "name": "ui.answer-visible",
+          "passed": true
+        },
+        {
+          "name": "saved.lifecycle-state",
+          "passed": true
+        },
+        {
+          "name": "reload.answer-preserved",
+          "passed": true
+        },
+        {
+          "name": "reload.no-new-generation",
+          "passed": true
+        },
+        {
+          "name": "error.saved-before-retry",
+          "passed": true
+        },
+        {
+          "name": "error.visible-after-reload",
+          "passed": true
+        },
+        {
+          "name": "retry.previous-answer-not-active",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "policy": "summary-only-v1",
+        "checkVersion": 1,
+        "savedMessageCount": 2,
+        "matchingAnswerCount": 1,
+        "providerCallsBeforeReload": 12,
+        "providerCallsAfterReload": 12
+      }
+    },
+    {
+      "scenario": "persistence",
+      "repetition": 3,
+      "classification": "PASS",
+      "durationMs": 1515,
+      "checks": [
+        {
+          "name": "saved.answer-present",
+          "passed": true
+        },
+        {
+          "name": "saved.single-matching-answer",
+          "passed": true
+        },
+        {
+          "name": "ui.answer-visible",
+          "passed": true
+        },
+        {
+          "name": "saved.lifecycle-state",
+          "passed": true
+        },
+        {
+          "name": "reload.answer-preserved",
+          "passed": true
+        },
+        {
+          "name": "reload.no-new-generation",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "policy": "summary-only-v1",
+        "checkVersion": 1,
+        "savedMessageCount": 1,
+        "matchingAnswerCount": 1,
+        "providerCallsBeforeReload": 13,
+        "providerCallsAfterReload": 13
+      }
+    },
+    {
+      "scenario": "cancellation",
+      "repetition": 3,
+      "classification": "PASS",
+      "durationMs": 1778,
+      "checks": [
+        {
+          "name": "saved.answer-present",
+          "passed": true
+        },
+        {
+          "name": "saved.single-matching-answer",
+          "passed": true
+        },
+        {
+          "name": "ui.answer-visible",
+          "passed": true
+        },
+        {
+          "name": "saved.lifecycle-state",
+          "passed": true
+        },
+        {
+          "name": "reload.answer-preserved",
+          "passed": true
+        },
+        {
+          "name": "reload.no-new-generation",
+          "passed": true
+        },
+        {
+          "name": "cancel.server-acknowledged",
+          "passed": true
+        },
+        {
+          "name": "cancel.provider-aborted",
+          "passed": true
+        },
+        {
+          "name": "cancel.late-completion-rejected",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "policy": "summary-only-v1",
+        "checkVersion": 1,
+        "savedMessageCount": 1,
+        "matchingAnswerCount": 1,
+        "providerCallsBeforeReload": 14,
+        "providerCallsAfterReload": 14
+      }
+    },
+    {
+      "scenario": "regeneration",
+      "repetition": 3,
+      "classification": "PASS",
+      "durationMs": 1777,
+      "checks": [
+        {
+          "name": "saved.answer-present",
+          "passed": true
+        },
+        {
+          "name": "saved.single-matching-answer",
+          "passed": true
+        },
+        {
+          "name": "ui.answer-visible",
+          "passed": true
+        },
+        {
+          "name": "saved.lifecycle-state",
+          "passed": true
+        },
+        {
+          "name": "reload.answer-preserved",
+          "passed": true
+        },
+        {
+          "name": "reload.no-new-generation",
+          "passed": true
+        },
+        {
+          "name": "retry.original-branch-preserved",
+          "passed": true
+        },
+        {
+          "name": "retry.distinct-sibling",
+          "passed": true
+        },
+        {
+          "name": "retry.previous-answer-not-active",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "policy": "summary-only-v1",
+        "checkVersion": 1,
+        "savedMessageCount": 2,
+        "matchingAnswerCount": 1,
+        "providerCallsBeforeReload": 16,
+        "providerCallsAfterReload": 16
+      }
+    },
+    {
+      "scenario": "error-retry",
+      "repetition": 3,
+      "classification": "PASS",
+      "durationMs": 2072,
+      "checks": [
+        {
+          "name": "saved.answer-present",
+          "passed": true
+        },
+        {
+          "name": "saved.single-matching-answer",
+          "passed": true
+        },
+        {
+          "name": "ui.answer-visible",
+          "passed": true
+        },
+        {
+          "name": "saved.lifecycle-state",
+          "passed": true
+        },
+        {
+          "name": "reload.answer-preserved",
+          "passed": true
+        },
+        {
+          "name": "reload.no-new-generation",
+          "passed": true
+        },
+        {
+          "name": "error.saved-before-retry",
+          "passed": true
+        },
+        {
+          "name": "error.visible-after-reload",
+          "passed": true
+        },
+        {
+          "name": "retry.previous-answer-not-active",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "policy": "summary-only-v1",
+        "checkVersion": 1,
+        "savedMessageCount": 2,
+        "matchingAnswerCount": 1,
+        "providerCallsBeforeReload": 18,
+        "providerCallsAfterReload": 18
+      }
+    }
+  ],
+  "suiteErrors": [],
+  "complete": true,
+  "exitCode": 0
+}

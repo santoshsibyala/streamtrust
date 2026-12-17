@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "version": "0.10.0",
+  "runId": "4bff6c0f-9e14-4741-8182-b3340fde96ea",
+  "adapter": "LibreChat",
+  "generatedAt": "2026-12-17T04:57:06.764Z",
+  "repetitions": 1,
+  "scenarios": [
+    "schedule.create-reload",
+    "schedule.execute",
+    "schedule.pause-resume",
+    "schedule.delete",
+    "schedule.duplicate-execution"
+  ],
+  "metadata": {
+    "evidencePolicy": "summary-only-v1",
+    "checkVersion": 1,
+    "mongodb": "8.2.6",
+    "upstream": "https://github.com/LibreChat-AI/LibreChat",
+    "commit": "d4e85d2205c78413ee27d631d7e3b7313556f21d",
+    "trackedSourceModified": false,
+    "node": "v24.22.1",
+    "browser": "156.0.8078.4",
+    "lockSha256": "896a75acf791e4a70203a0bc7ee31f865fd3ade85621cf0249fa7b52f6c419da",
+    "scope": "Scheduled Chats via native Run Now API, saved state and one local process. Pause checks eligibility only. No timer, restart or distributed claims. Negative control: synthetic fault enabled."
+  },
+  "metadataAfter": {
+    "evidencePolicy": "summary-only-v1",
+    "checkVersion": 1,
+    "mongodb": "8.2.6",
+    "upstream": "https://github.com/LibreChat-AI/LibreChat",
+    "commit": "d4e85d2205c78413ee27d631d7e3b7313556f21d",
+    "trackedSourceModified": false,
+    "node": "v24.22.1",
+    "browser": "156.0.8078.4",
+    "lockSha256": "896a75acf791e4a70203a0bc7ee31f865fd3ade85621cf0249fa7b52f6c419da",
+    "scope": "Scheduled Chats via native Run Now API, saved state and one local process. Pause checks eligibility only. No timer, restart or distributed claims. Negative control: synthetic fault enabled."
+  },
+  "counts": {
+    "PASS": 4,
+    "FAIL": 1
+  },
+  "results": [
+    {
+      "scenario": "schedule.create-reload",
+      "repetition": 1,
+      "classification": "PASS",
+      "durationMs": 1135,
+      "checks": [
+        {
+          "name": "Schedule visible before reload",
+          "passed": true
+        },
+        {
+          "name": "Schedule visible after reload",
+          "passed": true
+        },
+        {
+          "name": "Configuration survives reload",
+          "passed": true
+        },
+        {
+          "name": "Configuration stored in MongoDB",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "cleanup": 0,
+        "providerCalls": 0
+      }
+    },
+    {
+      "scenario": "schedule.execute",
+      "repetition": 1,
+      "classification": "PASS",
+      "durationMs": 458,
+      "checks": [
+        {
+          "name": "Run Now starts a conversation",
+          "passed": true
+        },
+        {
+          "name": "Successful run linked to conversation",
+          "passed": true
+        },
+        {
+          "name": "Scheduled prompt reached provider",
+          "passed": true
+        },
+        {
+          "name": "Completed answer saved",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "cleanup": 0,
+        "runs": 1,
+        "answers": 1,
+        "providerCalls": 1
+      }
+    },
+    {
+      "scenario": "schedule.pause-resume",
+      "repetition": 1,
+      "classification": "PASS",
+      "durationMs": 156,
+      "checks": [
+        {
+          "name": "Pause disables automatic eligibility",
+          "passed": true
+        },
+        {
+          "name": "No run before manual trigger",
+          "passed": true
+        },
+        {
+          "name": "Run Now starts a conversation",
+          "passed": true
+        },
+        {
+          "name": "Successful run linked to conversation",
+          "passed": true
+        },
+        {
+          "name": "Scheduled prompt reached provider",
+          "passed": true
+        },
+        {
+          "name": "Completed answer saved",
+          "passed": true
+        },
+        {
+          "name": "Manual run leaves schedule paused",
+          "passed": true
+        },
+        {
+          "name": "Resume restores future eligibility",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "cleanup": 0,
+        "runs": 1,
+        "answers": 1,
+        "providerCalls": 1
+      }
+    },
+    {
+      "scenario": "schedule.delete",
+      "repetition": 1,
+      "classification": "PASS",
+      "durationMs": 1541,
+      "checks": [
+        {
+          "name": "Delete acknowledged",
+          "passed": true
+        },
+        {
+          "name": "Schedule absent after deletion",
+          "passed": true
+        },
+        {
+          "name": "Run Now rejects deleted schedule",
+          "passed": true
+        },
+        {
+          "name": "No execution after deletion",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "cleanup": 0,
+        "runs": 0,
+        "providerCalls": 0
+      }
+    },
+    {
+      "scenario": "schedule.duplicate-execution",
+      "repetition": 1,
+      "classification": "FAIL",
+      "durationMs": 1689,
+      "checks": [
+        {
+          "name": "One schedule for repeated create",
+          "passed": true
+        },
+        {
+          "name": "Distinct starts or one start and one overlap rejection",
+          "passed": true
+        },
+        {
+          "name": "One run per accepted request",
+          "passed": false
+        },
+        {
+          "name": "One provider request per accepted request",
+          "passed": true
+        },
+        {
+          "name": "One completed answer per accepted conversation",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "cleanup": 0,
+        "listedSchedules": 1,
+        "storedSchedules": 1,
+        "accepted": 1,
+        "runs": 2,
+        "answers": 1,
+        "providerCalls": 1
+      }
+    }
+  ],
+  "suiteErrors": [],
+  "complete": true,
+  "exitCode": 1
+}
