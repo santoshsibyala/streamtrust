@@ -1,0 +1,84 @@
+0s — Before you upgrade LibreChat
+Does Stop save the partial reply?
+LibreChat v0.8.9
+Chromium + disposable MongoDB
+Scripted replies • no live model keys
+
+Run the same checks on the build you trust and the one you plan to ship.
+
+8s — Start with a clean checkout
+Generate the LibreChat adapter
+npx --yes streamtrust@0.10.0 init integration --preset librechat
+cd integration && npm install
+npx playwright install --with-deps chromium
+cd ..
+
+Use Node 24. Install the browser dependencies in the generated folder.
+
+16s — Point at your built test checkout
+Run the four chat checks
+export STREAMTRUST_LIBRECHAT_ROOT=/absolute/path/to/LibreChat
+export STREAMTRUST_LIBRECHAT_COMMIT=current
+npx --yes streamtrust@0.10.0 verify \ \
+  --adapter ./integration/adapter.mjs
+  --repetitions 3 --timeout-ms 900000
+
+Use a clean, committed build without .env files. Run one verifier at a time.
+
+24s — Published CLI  /  local run
+Four checks, three repetitions
+{"PASS":12}
+
+| Scenario | Repetition | Result |
+|---|---:|---|
+| persistence | 1 | PASS |
+| cancellation | 1 | PASS |
+| regeneration | 1 | PASS |
+| error-retry | 1 | PASS |
+
+Open report.json to see which assertions passed for each repetition.
+
+32s — Ubuntu  /  PR #19
+What else could an upgrade break?
+chat              4 scenarios      12 / 12 passed
+agents,mcp        8 scenarios      24 / 24 passed
+prompts           4 scenarios      12 / 12 passed
+memory            5 scenarios      15 / 15 passed
+schedules         5 scenarios      15 / 15 passed
+
+Choose a suite with STREAMTRUST_LIBRECHAT_SUITES. Use all for all 26 scenarios.
+
+40s — Run Now  /  real observations
+Two requests, one accepted
+Trial 1     1 accepted     1 run     1 answer
+Trial 2     1 accepted     1 run     1 answer
+Trial 3     1 accepted     1 run     1 answer
+
+Run Now works while paused. These checks do not cover timer firing.
+
+48s — Simulated fault  /  Ubuntu
+Would a duplicate be caught?
+schedule.duplicate-execution
+One run per accepted request     FAIL
+1 accepted     2 observed runs     1 answer
+CLI exit 1
+
+The control adds a second observed run. This is an intentional failure, not a LibreChat bug.
+
+56s — Review the evidence
+Compare before you deploy
+PASS          Expected behavior observed
+FAIL          Inspect the failed assertion
+UNSUPPORTED   No verdict for this capability
+HARNESS_ERROR Check the test setup first
+
+Keep both reports. Investigate changes before making this a required CI check.
+
+64s — Try StreamTrust
+Check your next LibreChat upgrade
+npm install --save-dev streamtrust@0.10.0
+npx streamtrust init integration --preset librechat
+
+github.com/santoshsibyala/streamtrust
+
+Start with chat. Add the suites that cover your patches.
