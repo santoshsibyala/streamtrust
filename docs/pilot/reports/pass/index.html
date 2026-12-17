@@ -1,0 +1,183 @@
+<!doctype html><meta charset="utf-8"><title>StreamTrust report</title><style>body{max-width:1000px;margin:40px auto;padding:20px;font:16px system-ui}pre{white-space:pre-wrap;overflow-wrap:anywhere}details{padding:12px;border:1px solid #ddd;margin:12px 0}</style><h1>LibreChat</h1><pre># LibreChat: external application verification
+
+Run: 6be80cbb-7fd8-44d2-88d9-7738af239116 · StreamTrust 0.10.0 · exit 0
+
+{&quot;PASS&quot;:5}
+
+| Scenario | Repetition | Result |
+|---|---:|---|
+| schedule.create-reload | 1 | PASS |
+| schedule.execute | 1 | PASS |
+| schedule.pause-resume | 1 | PASS |
+| schedule.delete | 1 | PASS |
+| schedule.duplicate-execution | 1 | PASS |
+
+
+
+PASS covers only the adapter&apos;s declared assertions. FAIL needs review before attribution to an upstream defect. UNSUPPORTED is not a pass. HARNESS_ERROR is inconclusive. See report.json for evidence and junit.xml for CI results.
+</pre><a href="report.json">JSON evidence</a> · <a href="junit.xml">JUnit</a><details><summary>schedule.create-reload #1: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;schedule.create-reload&quot;,
+  &quot;repetition&quot;: 1,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 1157,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;Schedule visible before reload&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Schedule visible after reload&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Configuration survives reload&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Configuration stored in MongoDB&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;cleanup&quot;: 0,
+    &quot;providerCalls&quot;: 0
+  }
+}</pre></details><details><summary>schedule.execute #1: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;schedule.execute&quot;,
+  &quot;repetition&quot;: 1,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 345,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;Run Now starts a conversation&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Successful run linked to conversation&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Scheduled prompt reached provider&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Completed answer saved&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;cleanup&quot;: 0,
+    &quot;runs&quot;: 1,
+    &quot;answers&quot;: 1,
+    &quot;providerCalls&quot;: 1
+  }
+}</pre></details><details><summary>schedule.pause-resume #1: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;schedule.pause-resume&quot;,
+  &quot;repetition&quot;: 1,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 157,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;Pause disables automatic eligibility&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;No run before manual trigger&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Run Now starts a conversation&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Successful run linked to conversation&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Scheduled prompt reached provider&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Completed answer saved&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Manual run leaves schedule paused&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Resume restores future eligibility&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;cleanup&quot;: 0,
+    &quot;runs&quot;: 1,
+    &quot;answers&quot;: 1,
+    &quot;providerCalls&quot;: 1
+  }
+}</pre></details><details><summary>schedule.delete #1: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;schedule.delete&quot;,
+  &quot;repetition&quot;: 1,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 1543,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;Delete acknowledged&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Schedule absent after deletion&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Run Now rejects deleted schedule&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;No execution after deletion&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;cleanup&quot;: 0,
+    &quot;runs&quot;: 0,
+    &quot;providerCalls&quot;: 0
+  }
+}</pre></details><details><summary>schedule.duplicate-execution #1: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;schedule.duplicate-execution&quot;,
+  &quot;repetition&quot;: 1,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 1683,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;One schedule for repeated create&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Distinct starts or one start and one overlap rejection&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One run per accepted request&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One provider request per accepted request&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One completed answer per accepted conversation&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;cleanup&quot;: 0,
+    &quot;listedSchedules&quot;: 1,
+    &quot;storedSchedules&quot;: 1,
+    &quot;accepted&quot;: 1,
+    &quot;runs&quot;: 1,
+    &quot;answers&quot;: 1,
+    &quot;providerCalls&quot;: 1
+  }
+}</pre></details>
