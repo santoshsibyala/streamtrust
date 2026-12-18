@@ -27,6 +27,12 @@ for await (const line of createInterface({ input: process.stdin })) {
   if (method === 'tools/call') {
     const { name, arguments: args } = params;
     const key = args?.key;
+    if (name === 'ticket' && key?.startsWith('mcp.')) {
+      const { executeTicket } = await import('./effect-store.mjs');
+      const ticket = await executeTicket(ledger, key, fault);
+      if (ticket) console.log(JSON.stringify({ jsonrpc: '2.0', id, result: ticket }));
+      continue;
+    }
     // includes(key) relies on unique UUID-based keys for each scenario run.
     const fail =
       typeof key === 'string' &&

@@ -50,7 +50,7 @@ test('duplicate-ticket records two tickets for one request but does not duplicat
 
 test('LibreChat selects only requested suites and rejects ambiguous selections', () => {
   assert.deepEqual(selectedScenarios('chat'), ['persistence', 'cancellation', 'regeneration', 'error-retry']);
-  assert.equal(new Set(selectedScenarios('all')).size, 26);
+  assert.equal(new Set(selectedScenarios('all')).size, 31);
   assert.equal(selectedScenarios('agents,mcp').length, 8);
   assert.ok(selectedScenarios('mcp').every(name => name.startsWith('mcp.')));
   for (const bad of ['', 'agents,agents', 'all,mcp', 'unknown', 'constructor'])

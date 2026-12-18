@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.10.0 (unreleased)
+## 0.11.0 (unreleased)
+
+- Add five opt-in MCP side-effect checks for LibreChat v0.8.9. Generate a fresh adapter and select `STREAMTRUST_LIBRECHAT_SUITES=effects`. Chat remains the default. The combined suite contains 31 scenarios.
+- Track browser disconnection, tool dispatches, handler entries and committed synthetic tickets separately. Test reconnecting during execution, completion while away, lost acknowledgment, same-key Regenerate and a stdio process exit after commit.
+- Report recovery separately from duplicate prevention. The local ticket fixture provides idempotency. A closed transport can leave one ticket without recovering.
+- Add five duplicate-ticket negative controls and a dedicated Ubuntu workflow matrix entry. No new package dependencies.
+
+## 0.10.0
 
 - Add five opt-in LibreChat v0.8.9 Scheduled Chats checks for configuration after reload, saved Run Now results, pause and resume eligibility, deletion and duplicate creates and concurrent manual runs.
 - Generate a fresh adapter and set `STREAMTRUST_LIBRECHAT_SUITES=schedules`. Chat remains the default. The combined suite has 26 scenarios.

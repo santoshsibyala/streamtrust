@@ -33,6 +33,7 @@ async function createAdapter() {
   const schedules = scenarios.some((name) => name.startsWith('schedule.'));
   const memory = scenarios.some((name) => name.startsWith('memory.'));
   const prompts = scenarios.some((name) => name.startsWith('prompt.'));
+  const effects = selectedScenarios('effects').some(s => scenarios.includes(s));
   const extended = scenarios.some((name) => /^(agent|mcp)\./.test(name));
   if (!process.env.STREAMTRUST_LIBRECHAT_ROOT)
     throw new Error(
@@ -121,9 +122,10 @@ async function createAdapter() {
     const ledger = resolve(temporary, 'calls.jsonl');
     if (extended) {
       await writeFile(ledger, '');
+      if (effects) await writeFile(ledger + '.events', '');
       await writeFile(
         config,
-        agentConfig(await readFile(config, 'utf8'), ledger),
+        agentConfig(await readFile(config, 'utf8'), ledger, effects),
       );
     }
     const runtime = process.execPath;
@@ -160,7 +162,9 @@ async function createAdapter() {
       LOGIN_MAX: '100',
     };
     phase = 'application startup';
-    const app = spawn(runtime, ['api/server/index.js'], {
+    const preload = effects ? ['--import', new URL('./effect-observer.mjs', import.meta.url).href] : [];
+    if (effects) env.STREAMTRUST_EFFECT_LEDGER = ledger;
+    const app = spawn(runtime, [...preload, 'api/server/index.js'], {
       cwd: root,
       env,
       stdio: ['ignore', 'ignore', 'ignore'],
@@ -313,6 +317,7 @@ async function createAdapter() {
             schedules && 'Scheduled Chats via native Run Now API, saved state and one local process. Pause checks eligibility only. No timer, restart or distributed claims.',
             memory && 'Manual personal memories in disposable MongoDB, native API, Chromium and scripted provider. No automatic extraction or semantic ranking.',
             prompts && 'Native private prompts, API writes, browser reload, production version and local provider. Access checks use a separate synthetic account.',
+            effects && 'Synthetic ticket commits in temporary SQLite. Regenerate reuses a scripted operation key. Crash safety allows an explicit closed transport without recovery. Three-second observation before retry.',
             extended && 'Local LibreChat, browser, MongoDB, scripted model and synthetic stdio MCP tools. Single process; no external side effects.',
             process.env.STREAMTRUST_FIXTURE_FAULT === 'db-leak-memory'
               ? 'Negative control: synthetic memory inserted in disposable MongoDB.'
@@ -540,11 +545,18 @@ async function createAdapter() {
 export default async function safeFactory(context) {
   try {
     phase = 'preflight';
-    const adapter = await createAdapter();
-    const run = adapter.run.bind(adapter);
+    let current = await createAdapter();
+    const adapter = { ...current, close: () => current.close() };
+    let restart = false;
     adapter.run = async (...args) => {
       try {
-        return await run(...args);
+        // A dead stdio connection can be cached by LibreChat. Isolate the next run.
+        if (restart) {
+          await current.close();
+          current = await createAdapter();
+        }
+        restart = args[0] === 'mcp.crash-after-commit';
+        return await current.run(...args);
       } catch (error) {
         if (error instanceof AgentSetupError) throw error;
         throw new Error(
@@ -552,10 +564,9 @@ export default async function safeFactory(context) {
         );
       }
     };
-    const metadata = adapter.metadata.bind(adapter);
     adapter.metadata = async () => {
       try {
-        return await metadata();
+        return await current.metadata();
       } catch {
         throw new Error('LibreChat metadata unavailable (details withheld)');
       }
