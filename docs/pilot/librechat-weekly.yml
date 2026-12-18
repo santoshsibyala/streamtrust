@@ -14,7 +14,7 @@ on:
       suite:
         description: Choose one suite for this run
         type: choice
-        options: [chat, agents, mcp, prompts, memory, schedules]
+        options: [chat, agents, mcp, prompts, memory, schedules, effects]
         default: chat
         required: true
 permissions:
@@ -38,8 +38,8 @@ jobs:
           node-version: '24'
       - name: Generate adapter outside the application
         run: |
-          npx --yes streamtrust@0.10.0 init integration --preset librechat
-          (cd integration && npm pkg set dependencies.streamtrust=0.10.0)
+          npx --yes streamtrust@0.11.0 init integration --preset librechat
+          (cd integration && npm pkg set dependencies.streamtrust=0.11.0)
       - name: Install and build the selected LibreChat revision
         run: |
           git -C app rev-parse HEAD
@@ -48,7 +48,7 @@ jobs:
         uses: santoshsibyala/streamtrust-action@1826eeb964519731a1d7d290748fb9b5368f07a2 # v1.1.2
         with:
           adapter: ./integration/adapter.mjs
-          version: '0.10.0'
+          version: '0.11.0'
           install-dependencies: 'true'
           repetitions: '3'
           timeout-ms: '900000'
