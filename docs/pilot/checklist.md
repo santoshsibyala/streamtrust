@@ -6,7 +6,7 @@ Release owner __________  Date __________  Expected behavior after Stop ________
 - [ ] Choose one patched workflow and write what should survive a reload.
 - [ ] Record baseline and candidate commit SHAs. Use separate clean builds without application credentials. Review build scripts.
 - [ ] Hold CLI, browser, suite and repetitions constant. Unset STREAMTRUST_FIXTURE_FAULT.
-- [ ] Choose chat first. Add agents, mcp, prompts, memory or schedules on both builds as needed.
+- [ ] Choose chat first. Add agents, mcp, prompts, memory, schedules or effects on both builds as needed.
 
 ## Compare
 - [ ] Run three repetitions per scenario on each build. Keep separate reports. Check metadata.commit against each selected SHA.

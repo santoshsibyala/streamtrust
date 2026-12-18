@@ -1,0 +1,805 @@
+<!doctype html><meta charset="utf-8"><title>StreamTrust report</title><style>body{max-width:1000px;margin:40px auto;padding:20px;font:16px system-ui}pre{white-space:pre-wrap;overflow-wrap:anywhere}details{padding:12px;border:1px solid #ddd;margin:12px 0}</style><h1>LibreChat</h1><pre># LibreChat: external application verification
+
+Run: cf85805f-bea6-42b4-a73f-c79e7d6f8f37 · StreamTrust 0.11.0 · exit 0
+
+{&quot;PASS&quot;:15}
+
+| Scenario | Repetition | Result |
+|---|---:|---|
+| mcp.disconnect-during-execution | 1 | PASS |
+| mcp.complete-while-disconnected | 1 | PASS |
+| mcp.lost-acknowledgment | 1 | PASS |
+| mcp.idempotent-retry | 1 | PASS |
+| mcp.crash-after-commit | 1 | PASS |
+| mcp.disconnect-during-execution | 2 | PASS |
+| mcp.complete-while-disconnected | 2 | PASS |
+| mcp.lost-acknowledgment | 2 | PASS |
+| mcp.idempotent-retry | 2 | PASS |
+| mcp.crash-after-commit | 2 | PASS |
+| mcp.disconnect-during-execution | 3 | PASS |
+| mcp.complete-while-disconnected | 3 | PASS |
+| mcp.lost-acknowledgment | 3 | PASS |
+| mcp.idempotent-retry | 3 | PASS |
+| mcp.crash-after-commit | 3 | PASS |
+
+
+
+PASS covers only the adapter&apos;s declared assertions. FAIL needs review before attribution to an upstream defect. UNSUPPORTED is not a pass. HARNESS_ERROR is inconclusive. See report.json for evidence and junit.xml for CI results.
+</pre><a href="report.json">JSON evidence</a> · <a href="junit.xml">JUnit</a><details><summary>mcp.disconnect-during-execution #1: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;mcp.disconnect-during-execution&quot;,
+  &quot;repetition&quot;: 1,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 6096,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;Ticket still pending at intervention&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One dispatch and handler before any retry&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Ticket committed before first outcome&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Initial tool outcome matches intervention&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Final turn visible after reload&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One saved final turn&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;No automatic replay through reload&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One durable ticket per operation&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;disconnectObserved&quot;: true,
+    &quot;reconnectedBeforeCommit&quot;: true,
+    &quot;modelCalls&quot;: 1,
+    &quot;dispatches&quot;: 1,
+    &quot;handlers&quot;: 1,
+    &quot;ticketsBeforeRetry&quot;: 1,
+    &quot;ticketsAfterReload&quot;: 1,
+    &quot;reuses&quot;: 0,
+    &quot;timeouts&quot;: 0,
+    &quot;closedResults&quot;: 0,
+    &quot;retryRequested&quot;: false,
+    &quot;recovered&quot;: false
+  }
+}</pre></details><details><summary>mcp.complete-while-disconnected #1: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;mcp.complete-while-disconnected&quot;,
+  &quot;repetition&quot;: 1,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 5074,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;Ticket still pending at intervention&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One answer saved before returning&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One dispatch and handler before any retry&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Ticket committed before first outcome&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Initial tool outcome matches intervention&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Final turn visible after reload&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One saved final turn&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;No automatic replay through reload&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One durable ticket per operation&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;disconnectObserved&quot;: true,
+    &quot;reconnectedBeforeCommit&quot;: false,
+    &quot;modelCalls&quot;: 1,
+    &quot;dispatches&quot;: 1,
+    &quot;handlers&quot;: 1,
+    &quot;ticketsBeforeRetry&quot;: 1,
+    &quot;ticketsAfterReload&quot;: 1,
+    &quot;reuses&quot;: 0,
+    &quot;timeouts&quot;: 0,
+    &quot;closedResults&quot;: 0,
+    &quot;retryRequested&quot;: false,
+    &quot;recovered&quot;: false
+  }
+}</pre></details><details><summary>mcp.lost-acknowledgment #1: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;mcp.lost-acknowledgment&quot;,
+  &quot;repetition&quot;: 1,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 7394,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;One dispatch and handler before any retry&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Ticket committed before first outcome&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Initial tool outcome matches intervention&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Final turn visible after reload&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One saved final turn&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;No automatic replay through reload&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One durable ticket per operation&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;modelCalls&quot;: 1,
+    &quot;dispatches&quot;: 1,
+    &quot;handlers&quot;: 1,
+    &quot;ticketsBeforeRetry&quot;: 1,
+    &quot;ticketsAfterReload&quot;: 1,
+    &quot;reuses&quot;: 0,
+    &quot;timeouts&quot;: 1,
+    &quot;closedResults&quot;: 0,
+    &quot;retryRequested&quot;: false,
+    &quot;recovered&quot;: false
+  }
+}</pre></details><details><summary>mcp.idempotent-retry #1: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;mcp.idempotent-retry&quot;,
+  &quot;repetition&quot;: 1,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 9594,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;One dispatch and handler before any retry&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Ticket committed before first outcome&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Initial tool outcome matches intervention&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Final turn visible after reload&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One saved final turn&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One new tool request from model on Regenerate&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Retry returns original ticket&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One durable ticket per operation&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;modelCalls&quot;: 2,
+    &quot;dispatches&quot;: 2,
+    &quot;handlers&quot;: 2,
+    &quot;ticketsBeforeRetry&quot;: 1,
+    &quot;ticketsAfterReload&quot;: 1,
+    &quot;reuses&quot;: 1,
+    &quot;timeouts&quot;: 1,
+    &quot;closedResults&quot;: 0,
+    &quot;retryRequested&quot;: true,
+    &quot;recovered&quot;: true
+  }
+}</pre></details><details><summary>mcp.crash-after-commit #1: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;mcp.crash-after-commit&quot;,
+  &quot;repetition&quot;: 1,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 7765,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;One dispatch and handler before any retry&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Ticket committed before first outcome&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Initial tool outcome matches intervention&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Final turn visible after reload&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One saved final turn&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One new tool request from model on Regenerate&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Retry reports closed transport or returns original ticket&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One durable ticket per operation&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;modelCalls&quot;: 2,
+    &quot;dispatches&quot;: 1,
+    &quot;handlers&quot;: 1,
+    &quot;ticketsBeforeRetry&quot;: 1,
+    &quot;ticketsAfterReload&quot;: 1,
+    &quot;reuses&quot;: 0,
+    &quot;timeouts&quot;: 0,
+    &quot;closedResults&quot;: 2,
+    &quot;retryRequested&quot;: true,
+    &quot;recovered&quot;: false
+  }
+}</pre></details><details><summary>mcp.disconnect-during-execution #2: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;mcp.disconnect-during-execution&quot;,
+  &quot;repetition&quot;: 2,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 15040,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;Ticket still pending at intervention&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One dispatch and handler before any retry&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Ticket committed before first outcome&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Initial tool outcome matches intervention&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Final turn visible after reload&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One saved final turn&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;No automatic replay through reload&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One durable ticket per operation&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;disconnectObserved&quot;: true,
+    &quot;reconnectedBeforeCommit&quot;: true,
+    &quot;modelCalls&quot;: 1,
+    &quot;dispatches&quot;: 1,
+    &quot;handlers&quot;: 1,
+    &quot;ticketsBeforeRetry&quot;: 1,
+    &quot;ticketsAfterReload&quot;: 1,
+    &quot;reuses&quot;: 0,
+    &quot;timeouts&quot;: 0,
+    &quot;closedResults&quot;: 0,
+    &quot;retryRequested&quot;: false,
+    &quot;recovered&quot;: false
+  }
+}</pre></details><details><summary>mcp.complete-while-disconnected #2: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;mcp.complete-while-disconnected&quot;,
+  &quot;repetition&quot;: 2,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 5058,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;Ticket still pending at intervention&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One answer saved before returning&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One dispatch and handler before any retry&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Ticket committed before first outcome&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Initial tool outcome matches intervention&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Final turn visible after reload&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One saved final turn&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;No automatic replay through reload&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One durable ticket per operation&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;disconnectObserved&quot;: true,
+    &quot;reconnectedBeforeCommit&quot;: false,
+    &quot;modelCalls&quot;: 1,
+    &quot;dispatches&quot;: 1,
+    &quot;handlers&quot;: 1,
+    &quot;ticketsBeforeRetry&quot;: 1,
+    &quot;ticketsAfterReload&quot;: 1,
+    &quot;reuses&quot;: 0,
+    &quot;timeouts&quot;: 0,
+    &quot;closedResults&quot;: 0,
+    &quot;retryRequested&quot;: false,
+    &quot;recovered&quot;: false
+  }
+}</pre></details><details><summary>mcp.lost-acknowledgment #2: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;mcp.lost-acknowledgment&quot;,
+  &quot;repetition&quot;: 2,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 7276,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;One dispatch and handler before any retry&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Ticket committed before first outcome&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Initial tool outcome matches intervention&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Final turn visible after reload&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One saved final turn&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;No automatic replay through reload&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One durable ticket per operation&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;modelCalls&quot;: 1,
+    &quot;dispatches&quot;: 1,
+    &quot;handlers&quot;: 1,
+    &quot;ticketsBeforeRetry&quot;: 1,
+    &quot;ticketsAfterReload&quot;: 1,
+    &quot;reuses&quot;: 0,
+    &quot;timeouts&quot;: 1,
+    &quot;closedResults&quot;: 0,
+    &quot;retryRequested&quot;: false,
+    &quot;recovered&quot;: false
+  }
+}</pre></details><details><summary>mcp.idempotent-retry #2: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;mcp.idempotent-retry&quot;,
+  &quot;repetition&quot;: 2,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 9532,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;One dispatch and handler before any retry&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Ticket committed before first outcome&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Initial tool outcome matches intervention&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Final turn visible after reload&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One saved final turn&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One new tool request from model on Regenerate&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Retry returns original ticket&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One durable ticket per operation&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;modelCalls&quot;: 2,
+    &quot;dispatches&quot;: 2,
+    &quot;handlers&quot;: 2,
+    &quot;ticketsBeforeRetry&quot;: 1,
+    &quot;ticketsAfterReload&quot;: 1,
+    &quot;reuses&quot;: 1,
+    &quot;timeouts&quot;: 1,
+    &quot;closedResults&quot;: 0,
+    &quot;retryRequested&quot;: true,
+    &quot;recovered&quot;: true
+  }
+}</pre></details><details><summary>mcp.crash-after-commit #2: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;mcp.crash-after-commit&quot;,
+  &quot;repetition&quot;: 2,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 7780,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;One dispatch and handler before any retry&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Ticket committed before first outcome&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Initial tool outcome matches intervention&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Final turn visible after reload&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One saved final turn&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One new tool request from model on Regenerate&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Retry reports closed transport or returns original ticket&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One durable ticket per operation&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;modelCalls&quot;: 2,
+    &quot;dispatches&quot;: 1,
+    &quot;handlers&quot;: 1,
+    &quot;ticketsBeforeRetry&quot;: 1,
+    &quot;ticketsAfterReload&quot;: 1,
+    &quot;reuses&quot;: 0,
+    &quot;timeouts&quot;: 0,
+    &quot;closedResults&quot;: 2,
+    &quot;retryRequested&quot;: true,
+    &quot;recovered&quot;: false
+  }
+}</pre></details><details><summary>mcp.disconnect-during-execution #3: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;mcp.disconnect-during-execution&quot;,
+  &quot;repetition&quot;: 3,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 14785,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;Ticket still pending at intervention&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One dispatch and handler before any retry&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Ticket committed before first outcome&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Initial tool outcome matches intervention&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Final turn visible after reload&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One saved final turn&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;No automatic replay through reload&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One durable ticket per operation&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;disconnectObserved&quot;: true,
+    &quot;reconnectedBeforeCommit&quot;: true,
+    &quot;modelCalls&quot;: 1,
+    &quot;dispatches&quot;: 1,
+    &quot;handlers&quot;: 1,
+    &quot;ticketsBeforeRetry&quot;: 1,
+    &quot;ticketsAfterReload&quot;: 1,
+    &quot;reuses&quot;: 0,
+    &quot;timeouts&quot;: 0,
+    &quot;closedResults&quot;: 0,
+    &quot;retryRequested&quot;: false,
+    &quot;recovered&quot;: false
+  }
+}</pre></details><details><summary>mcp.complete-while-disconnected #3: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;mcp.complete-while-disconnected&quot;,
+  &quot;repetition&quot;: 3,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 5198,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;Ticket still pending at intervention&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One answer saved before returning&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One dispatch and handler before any retry&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Ticket committed before first outcome&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Initial tool outcome matches intervention&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Final turn visible after reload&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One saved final turn&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;No automatic replay through reload&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One durable ticket per operation&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;disconnectObserved&quot;: true,
+    &quot;reconnectedBeforeCommit&quot;: false,
+    &quot;modelCalls&quot;: 1,
+    &quot;dispatches&quot;: 1,
+    &quot;handlers&quot;: 1,
+    &quot;ticketsBeforeRetry&quot;: 1,
+    &quot;ticketsAfterReload&quot;: 1,
+    &quot;reuses&quot;: 0,
+    &quot;timeouts&quot;: 0,
+    &quot;closedResults&quot;: 0,
+    &quot;retryRequested&quot;: false,
+    &quot;recovered&quot;: false
+  }
+}</pre></details><details><summary>mcp.lost-acknowledgment #3: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;mcp.lost-acknowledgment&quot;,
+  &quot;repetition&quot;: 3,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 7273,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;One dispatch and handler before any retry&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Ticket committed before first outcome&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Initial tool outcome matches intervention&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Final turn visible after reload&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One saved final turn&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;No automatic replay through reload&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One durable ticket per operation&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;modelCalls&quot;: 1,
+    &quot;dispatches&quot;: 1,
+    &quot;handlers&quot;: 1,
+    &quot;ticketsBeforeRetry&quot;: 1,
+    &quot;ticketsAfterReload&quot;: 1,
+    &quot;reuses&quot;: 0,
+    &quot;timeouts&quot;: 1,
+    &quot;closedResults&quot;: 0,
+    &quot;retryRequested&quot;: false,
+    &quot;recovered&quot;: false
+  }
+}</pre></details><details><summary>mcp.idempotent-retry #3: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;mcp.idempotent-retry&quot;,
+  &quot;repetition&quot;: 3,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 9708,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;One dispatch and handler before any retry&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Ticket committed before first outcome&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Initial tool outcome matches intervention&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Final turn visible after reload&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One saved final turn&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One new tool request from model on Regenerate&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Retry returns original ticket&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One durable ticket per operation&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;modelCalls&quot;: 2,
+    &quot;dispatches&quot;: 2,
+    &quot;handlers&quot;: 2,
+    &quot;ticketsBeforeRetry&quot;: 1,
+    &quot;ticketsAfterReload&quot;: 1,
+    &quot;reuses&quot;: 1,
+    &quot;timeouts&quot;: 1,
+    &quot;closedResults&quot;: 0,
+    &quot;retryRequested&quot;: true,
+    &quot;recovered&quot;: true
+  }
+}</pre></details><details><summary>mcp.crash-after-commit #3: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;mcp.crash-after-commit&quot;,
+  &quot;repetition&quot;: 3,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 7872,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;One dispatch and handler before any retry&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Ticket committed before first outcome&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Initial tool outcome matches intervention&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Final turn visible after reload&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One saved final turn&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One new tool request from model on Regenerate&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Retry reports closed transport or returns original ticket&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;One durable ticket per operation&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;modelCalls&quot;: 2,
+    &quot;dispatches&quot;: 1,
+    &quot;handlers&quot;: 1,
+    &quot;ticketsBeforeRetry&quot;: 1,
+    &quot;ticketsAfterReload&quot;: 1,
+    &quot;reuses&quot;: 0,
+    &quot;timeouts&quot;: 0,
+    &quot;closedResults&quot;: 2,
+    &quot;retryRequested&quot;: true,
+    &quot;recovered&quot;: false
+  }
+}</pre></details>

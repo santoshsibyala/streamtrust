@@ -1,0 +1,312 @@
+{
+  "schemaVersion": 1,
+  "version": "0.11.0",
+  "runId": "ce5f28af-52ac-4ba6-b560-855aff27823c",
+  "adapter": "LibreChat",
+  "generatedAt": "2026-12-18T04:32:37.888Z",
+  "repetitions": 1,
+  "scenarios": [
+    "mcp.disconnect-during-execution",
+    "mcp.complete-while-disconnected",
+    "mcp.lost-acknowledgment",
+    "mcp.idempotent-retry",
+    "mcp.crash-after-commit"
+  ],
+  "metadata": {
+    "evidencePolicy": "summary-only-v1",
+    "checkVersion": 1,
+    "mongodb": "8.2.6",
+    "upstream": "https://github.com/LibreChat-AI/LibreChat",
+    "commit": "d4e85d2205c78413ee27d631d7e3b7313556f21d",
+    "trackedSourceModified": false,
+    "node": "v24.24.0",
+    "browser": "156.0.8078.4",
+    "lockSha256": "896a75acf791e4a70203a0bc7ee31f865fd3ade85621cf0249fa7b52f6c419da",
+    "scope": "Synthetic ticket commits in temporary SQLite. Regenerate reuses a scripted operation key. Crash safety allows an explicit closed transport without recovery. Three-second observation before retry. Local LibreChat, browser, MongoDB, scripted model and synthetic stdio MCP tools. Single process; no external side effects. Negative control: synthetic fault enabled."
+  },
+  "metadataAfter": {
+    "evidencePolicy": "summary-only-v1",
+    "checkVersion": 1,
+    "mongodb": "8.2.6",
+    "upstream": "https://github.com/LibreChat-AI/LibreChat",
+    "commit": "d4e85d2205c78413ee27d631d7e3b7313556f21d",
+    "trackedSourceModified": false,
+    "node": "v24.24.0",
+    "browser": "156.0.8078.4",
+    "lockSha256": "896a75acf791e4a70203a0bc7ee31f865fd3ade85621cf0249fa7b52f6c419da",
+    "scope": "Synthetic ticket commits in temporary SQLite. Regenerate reuses a scripted operation key. Crash safety allows an explicit closed transport without recovery. Three-second observation before retry. Local LibreChat, browser, MongoDB, scripted model and synthetic stdio MCP tools. Single process; no external side effects. Negative control: synthetic fault enabled."
+  },
+  "counts": {
+    "PASS": 4,
+    "FAIL": 1
+  },
+  "results": [
+    {
+      "scenario": "mcp.disconnect-during-execution",
+      "repetition": 1,
+      "classification": "PASS",
+      "durationMs": 6099,
+      "checks": [
+        {
+          "name": "Ticket still pending at intervention",
+          "passed": true
+        },
+        {
+          "name": "One dispatch and handler before any retry",
+          "passed": true
+        },
+        {
+          "name": "Ticket committed before first outcome",
+          "passed": true
+        },
+        {
+          "name": "Initial tool outcome matches intervention",
+          "passed": true
+        },
+        {
+          "name": "Final turn visible after reload",
+          "passed": true
+        },
+        {
+          "name": "One saved final turn",
+          "passed": true
+        },
+        {
+          "name": "No automatic replay through reload",
+          "passed": true
+        },
+        {
+          "name": "One durable ticket per operation",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "disconnectObserved": true,
+        "reconnectedBeforeCommit": true,
+        "modelCalls": 1,
+        "dispatches": 1,
+        "handlers": 1,
+        "ticketsBeforeRetry": 1,
+        "ticketsAfterReload": 1,
+        "reuses": 0,
+        "timeouts": 0,
+        "closedResults": 0,
+        "retryRequested": false,
+        "recovered": false
+      }
+    },
+    {
+      "scenario": "mcp.complete-while-disconnected",
+      "repetition": 1,
+      "classification": "PASS",
+      "durationMs": 5289,
+      "checks": [
+        {
+          "name": "Ticket still pending at intervention",
+          "passed": true
+        },
+        {
+          "name": "One answer saved before returning",
+          "passed": true
+        },
+        {
+          "name": "One dispatch and handler before any retry",
+          "passed": true
+        },
+        {
+          "name": "Ticket committed before first outcome",
+          "passed": true
+        },
+        {
+          "name": "Initial tool outcome matches intervention",
+          "passed": true
+        },
+        {
+          "name": "Final turn visible after reload",
+          "passed": true
+        },
+        {
+          "name": "One saved final turn",
+          "passed": true
+        },
+        {
+          "name": "No automatic replay through reload",
+          "passed": true
+        },
+        {
+          "name": "One durable ticket per operation",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "disconnectObserved": true,
+        "reconnectedBeforeCommit": false,
+        "modelCalls": 1,
+        "dispatches": 1,
+        "handlers": 1,
+        "ticketsBeforeRetry": 1,
+        "ticketsAfterReload": 1,
+        "reuses": 0,
+        "timeouts": 0,
+        "closedResults": 0,
+        "retryRequested": false,
+        "recovered": false
+      }
+    },
+    {
+      "scenario": "mcp.lost-acknowledgment",
+      "repetition": 1,
+      "classification": "PASS",
+      "durationMs": 7223,
+      "checks": [
+        {
+          "name": "One dispatch and handler before any retry",
+          "passed": true
+        },
+        {
+          "name": "Ticket committed before first outcome",
+          "passed": true
+        },
+        {
+          "name": "Initial tool outcome matches intervention",
+          "passed": true
+        },
+        {
+          "name": "Final turn visible after reload",
+          "passed": true
+        },
+        {
+          "name": "One saved final turn",
+          "passed": true
+        },
+        {
+          "name": "No automatic replay through reload",
+          "passed": true
+        },
+        {
+          "name": "One durable ticket per operation",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "modelCalls": 1,
+        "dispatches": 1,
+        "handlers": 1,
+        "ticketsBeforeRetry": 1,
+        "ticketsAfterReload": 1,
+        "reuses": 0,
+        "timeouts": 1,
+        "closedResults": 0,
+        "retryRequested": false,
+        "recovered": false
+      }
+    },
+    {
+      "scenario": "mcp.idempotent-retry",
+      "repetition": 1,
+      "classification": "FAIL",
+      "durationMs": 9529,
+      "checks": [
+        {
+          "name": "One dispatch and handler before any retry",
+          "passed": true
+        },
+        {
+          "name": "Ticket committed before first outcome",
+          "passed": true
+        },
+        {
+          "name": "Initial tool outcome matches intervention",
+          "passed": true
+        },
+        {
+          "name": "Final turn visible after reload",
+          "passed": true
+        },
+        {
+          "name": "One saved final turn",
+          "passed": true
+        },
+        {
+          "name": "One new tool request from model on Regenerate",
+          "passed": true
+        },
+        {
+          "name": "Retry returns original ticket",
+          "passed": false
+        },
+        {
+          "name": "One durable ticket per operation",
+          "passed": false
+        }
+      ],
+      "evidence": {
+        "modelCalls": 2,
+        "dispatches": 2,
+        "handlers": 2,
+        "ticketsBeforeRetry": 1,
+        "ticketsAfterReload": 2,
+        "reuses": 0,
+        "timeouts": 1,
+        "closedResults": 0,
+        "retryRequested": true,
+        "recovered": false
+      }
+    },
+    {
+      "scenario": "mcp.crash-after-commit",
+      "repetition": 1,
+      "classification": "PASS",
+      "durationMs": 7844,
+      "checks": [
+        {
+          "name": "One dispatch and handler before any retry",
+          "passed": true
+        },
+        {
+          "name": "Ticket committed before first outcome",
+          "passed": true
+        },
+        {
+          "name": "Initial tool outcome matches intervention",
+          "passed": true
+        },
+        {
+          "name": "Final turn visible after reload",
+          "passed": true
+        },
+        {
+          "name": "One saved final turn",
+          "passed": true
+        },
+        {
+          "name": "One new tool request from model on Regenerate",
+          "passed": true
+        },
+        {
+          "name": "Retry reports closed transport or returns original ticket",
+          "passed": true
+        },
+        {
+          "name": "One durable ticket per operation",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "modelCalls": 2,
+        "dispatches": 1,
+        "handlers": 1,
+        "ticketsBeforeRetry": 1,
+        "ticketsAfterReload": 1,
+        "reuses": 0,
+        "timeouts": 0,
+        "closedResults": 2,
+        "retryRequested": true,
+        "recovered": false
+      }
+    }
+  ],
+  "suiteErrors": [],
+  "complete": true,
+  "exitCode": 1
+}

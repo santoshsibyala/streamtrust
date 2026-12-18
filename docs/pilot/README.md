@@ -6,6 +6,10 @@ Extract the ZIP and open **START.html** locally. Choose [the HTTP demo](quicksta
 
 Does your team expect a partial reply to survive Stop and reload? Write that expectation down. [Inspect the chat example](reports/chat/index.html), then run the same test on the release you trust and your proposed upgrade. Record both commit SHAs. The samples use LibreChat v0.8.9, not your deployment.
 
+## MCP side effects
+
+Select `effects` in the manual workflow or set `STREAMTRUST_LIBRECHAT_SUITES=effects` for both local runs. Five checks cover reconnect, completion while away, lost acknowledgment, same-key retry and process exit after commit. The local tool deduplicates synthetic SQLite tickets. After a crash, check `recovered` separately from the ticket count. [Ubuntu results](reports/effects/index.html) · [Deliberately unsafe retry](reports/unsafe-retry/report.json)
+
 ## Option A • Run in your LibreChat fork
 
 Copy [librechat-pilot.yml](librechat-pilot.yml) to .github/workflows/librechat-pilot.yml on the default branch of a trusted LibreChat fork. The application revisions you test do not need to contain this file. Review the build scripts first. Use a disposable Ubuntu runner without application credentials or production data.
@@ -24,13 +28,13 @@ From an empty directory in Bash or zsh, run the reference baseline below. For a 
 
 ```sh
 unset STREAMTRUST_FIXTURE_FAULT
-npx --yes streamtrust@0.10.0 init integration --preset librechat
-(cd integration && npm pkg set dependencies.streamtrust=0.10.0)
+npx --yes streamtrust@0.11.0 init integration --preset librechat
+(cd integration && npm pkg set dependencies.streamtrust=0.11.0)
 (cd integration && npm install && npx playwright install --with-deps chromium)
 export STREAMTRUST_LIBRECHAT_ROOT="$PWD/LibreChat-baseline"
 export STREAMTRUST_LIBRECHAT_COMMIT=d4e85d2205c78413ee27d631d7e3b7313556f21d
 node integration/setup.mjs
-STREAMTRUST_LIBRECHAT_SUITES=chat npx --yes streamtrust@0.10.0 verify \
+STREAMTRUST_LIBRECHAT_SUITES=chat npx --yes streamtrust@0.11.0 verify \
   --adapter integration/adapter.mjs --repetitions 3 --timeout-ms 900000 --output reports/baseline
 ```
 
@@ -41,7 +45,7 @@ export STREAMTRUST_LIBRECHAT_ROOT="/absolute/path/to/LibreChat-candidate"
 export STREAMTRUST_LIBRECHAT_COMMIT=current
 git -C "$STREAMTRUST_LIBRECHAT_ROOT" rev-parse HEAD
 node integration/setup.mjs
-STREAMTRUST_LIBRECHAT_SUITES=chat npx --yes streamtrust@0.10.0 verify \
+STREAMTRUST_LIBRECHAT_SUITES=chat npx --yes streamtrust@0.11.0 verify \
   --adapter integration/adapter.mjs --repetitions 3 --timeout-ms 900000 --output reports/candidate
 ```
 
@@ -52,10 +56,10 @@ Use the built reference baseline in the original shell. These two runs change on
 ```sh
 export STREAMTRUST_LIBRECHAT_ROOT="$PWD/LibreChat-baseline"
 export STREAMTRUST_LIBRECHAT_COMMIT=d4e85d2205c78413ee27d631d7e3b7313556f21d
-STREAMTRUST_LIBRECHAT_SUITES=schedules npx --yes streamtrust@0.10.0 verify \
+STREAMTRUST_LIBRECHAT_SUITES=schedules npx --yes streamtrust@0.11.0 verify \
   --adapter integration/adapter.mjs --repetitions 1 --timeout-ms 900000 --output reports/clean-schedules
 STREAMTRUST_LIBRECHAT_SUITES=schedules STREAMTRUST_FIXTURE_FAULT=duplicate-schedule-run \
-  npx --yes streamtrust@0.10.0 verify --adapter integration/adapter.mjs \
+  npx --yes streamtrust@0.11.0 verify --adapter integration/adapter.mjs \
   --repetitions 1 --timeout-ms 900000 --output reports/simulated-duplicate
 ```
 
@@ -70,4 +74,4 @@ Compare [clean schedules](reports/pass/index.html) and the [simulated regression
 
 Use the [checklist](checklist.md), [feedback form](feedback.md) and optional [case study](case-study.md). Review any report before sharing. Build logs can contain sensitive details. Nothing in this kit sends feedback automatically.
 
-[Preset contracts](https://github.com/santoshsibyala/streamtrust/tree/v0.10.0/examples/librechat) • [Action](https://github.com/santoshsibyala/streamtrust-action/tree/v1.1.2) • [StreamTrust](https://github.com/santoshsibyala/streamtrust)
+[Preset contracts](https://github.com/santoshsibyala/streamtrust/tree/v0.11.0/examples/librechat) • [Action](https://github.com/santoshsibyala/streamtrust-action/tree/v1.1.2) • [StreamTrust](https://github.com/santoshsibyala/streamtrust)
