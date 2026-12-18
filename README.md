@@ -75,6 +75,8 @@ This run checks the bundled HTTP/SSE teaching demo. The existing CLI, LibreChat,
 
 ## LibreChat integration
 
+StreamTrust 0.11.0 adds [five opt-in MCP side-effect checks](examples/librechat/README.md#mcp-side-effect-checks) for LibreChat v0.8.9. Select `STREAMTRUST_LIBRECHAT_SUITES=effects` to count durable synthetic tickets across browser disconnects, lost acknowledgments, regeneration and tool process exit. The `all` selection now includes 31 scenarios. Chat remains the default.
+
 StreamTrust 0.10.0 adds [five Scheduled Chats checks](examples/librechat/README.md#scheduled-chats-checks) on LibreChat v0.8.9. Generate a fresh adapter and set `STREAMTRUST_LIBRECHAT_SUITES=schedules` to check reload, Run Now, pause and resume state, deletion and duplicate execution. Timer firing and distributed scheduling remain outside this suite.
 
 StreamTrust 0.9.0 added [five personal memory checks](examples/librechat/README.md#memory-checks) on LibreChat v0.8.9. Generate a fresh adapter and set `STREAMTRUST_LIBRECHAT_SUITES=memory` to check reload, delivery across conversations, updates, deletion and user isolation.

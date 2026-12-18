@@ -19,6 +19,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - target: v0.8.9
+            suites: 'effects'
+            commit: d4e85d2205c78413ee27d631d7e3b7313556f21d
           - target: default-pin
             suites: 'chat'
             commit: a378657583567310c841d652b0f6b00c83e2bd6b

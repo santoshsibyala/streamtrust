@@ -4,7 +4,10 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const [cli, adapter, suites = 'all'] = process.argv.slice(2);
+import { effectFaults } from '../examples/librechat/effect-store.mjs';
 const controls = [
+  ...Object.entries(effectFaults).map(([fault, target]) =>
+    [fault, 'effects', target, 'One durable ticket per operation']),
   ['changed-schedule', 'schedules', 'schedule.create-reload', 'Configuration survives reload'],
   ['missing-scheduled-answer', 'schedules', 'schedule.execute', 'Completed answer saved'],
   ['pause-ignored', 'schedules', 'schedule.pause-resume', 'Pause disables automatic eligibility'],
@@ -38,7 +41,7 @@ for (const [fault, suite, target, assertion] of selected) {
   assert.equal(child.status, 1, fault + ': expected verification failure');
   const report = JSON.parse(await readFile(join(output, 'report.json'), 'utf8'));
   assert.equal(report.complete, true);
-  assert.equal(report.results.length, ['memory', 'schedules'].includes(suite) ? 5 : 4);
+  assert.equal(report.results.length, ['memory', 'schedules', 'effects'].includes(suite) ? 5 : 4);
   assert.match(report.metadata.scope, /Negative control/);
   const row = report.results.find(result => result.scenario === target);
   assert.equal(row?.classification, 'FAIL', fault);

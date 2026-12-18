@@ -3,6 +3,9 @@ import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 
+import { effectFaults, gatedTicket } from './effect-store.mjs';
+import { runEffect } from './effect-checks.mjs';
+
 export class AgentSetupError extends Error {}
 const script = fileURLToPath(new URL('./fixture-mcp.mjs', import.meta.url));
 
@@ -34,6 +37,7 @@ const suites = {
     'agent.multi-step',
     'agent.stop-between-steps',
   ],
+  effects: Object.values(effectFaults),
   mcp: [
     'mcp.tool-discovery',
     'mcp.tool-execution',
@@ -50,13 +54,14 @@ export function selectedScenarios(
     names.some((name) => !Object.hasOwn(suites, name)) ||
     new Set(names).size !== names.length
   )
-    throw new Error('Expected chat, agents, mcp, prompts, memory, schedules or all');
+    throw new Error('Expected chat, agents, mcp, prompts, memory, schedules, effects or all');
   return names.flatMap((name) => suites[name]);
 }
 
 export function validateFault(scenarios, fault) {
   if (!fault) return;
   const targets = {
+    ...effectFaults,
     'changed-schedule': 'schedule.create-reload',
     'missing-scheduled-answer': 'schedule.execute',
     'pause-ignored': 'schedule.pause-resume',
@@ -79,15 +84,18 @@ export function validateFault(scenarios, fault) {
     throw new AgentSetupError('Unknown STREAMTRUST_FIXTURE_FAULT or target suite not selected');
 }
 
-export function agentConfig(config, ledger) {
+export function agentConfig(config, ledger, effects = false) {
   const fault = process.env.STREAMTRUST_FIXTURE_FAULT;
   return (
     config +
     'mcpServers:\n  fixture:\n    type: stdio\n    command: ' +
     JSON.stringify(process.execPath) +
     '\n    args: ' +
-    JSON.stringify(fault === 'duplicate-ticket' ? [script, ledger, fault] : [script, ledger]) +
-    '\n'
+    JSON.stringify(fault === 'duplicate-ticket' || Object.hasOwn(effectFaults, fault) ? [script, ledger, fault] : [script, ledger]) +
+    '\n' +
+    (effects ? '  delivery:\n    type: stdio\n    timeout: 2000\n    command: ' +
+      JSON.stringify(process.execPath) + '\n    args: ' +
+      JSON.stringify([script, ledger, fault ?? '']) + '\n' : '')
   );
 }
 
@@ -120,7 +128,8 @@ export async function runAgent({
   observed,
 }) {
   const page = await registration.newPage();
-  const key =
+  const effect = suites.effects.includes(scenario);
+  const key = effect ? scenario + ':' + randomUUID() :
     (scenario === 'mcp.error-recovery' ? 'recover-' : 'test-') + randomUUID();
   const checks = [];
   const check = (name, passed) =>
@@ -130,7 +139,7 @@ export async function runAgent({
     instructions: 'Instruction ' + key,
     provider: 'StreamTrust Fixture',
     model: 'fixture-model',
-    tools: ['lookup_mcp_fixture', 'quote_mcp_fixture', 'ticket_mcp_fixture'],
+    tools: effect && !gatedTicket(scenario) ? ['ticket_mcp_delivery'] : ['lookup_mcp_fixture', 'quote_mcp_fixture', 'ticket_mcp_fixture'],
   };
   const fault = process.env.STREAMTRUST_FIXTURE_FAULT;
   const authenticated = (request) => agentRequest(registration, baseUrl, getAuthorization, request);
@@ -147,6 +156,9 @@ export async function runAgent({
     const input = page.getByRole('textbox', { name: 'Message input' });
     await page.goto(baseUrl + '/c/new?endpoint=agents&agent_id=' + id);
     await input.waitFor({ timeout: 10000 });
+    if (effect) return await runEffect({
+      scenario, key, page, input, provider, ledger, messages, textOf, until, visible, observed,
+    });
     const matches = (saved) =>
       saved?.id === id &&
       saved.name === agent.name &&
