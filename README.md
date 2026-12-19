@@ -103,6 +103,10 @@ Run `npx streamtrust init nextchat` to generate a Playwright adapter for a separ
 
 Generate the Open WebUI preset with `npx streamtrust init open-webui`. The adapter starts a disposable upstream container, drives chat through a browser and compares results with the saved-chat API. The [setup and CI guide](examples/open-webui/README.md) lists the contract for each report scenario.
 
+## RAGFlow integration
+
+Run `npx streamtrust init ragflow` to test whether two answers that each show [1] still point to their own source after Regenerate and reload. This preset uses Docker Compose, Chromium and a separate RAGFlow v1.1.0 checkout. See the [setup and controls](examples/ragflow/README.md) and [candidate workflow](.github/workflows/ragflow.yml).
+
 ## Run from source
 
 ```sh
@@ -308,7 +312,7 @@ Local preparation: `npm pack` in this package directory runs the package tests a
 
 The published StreamTrust CLI has zero runtime dependencies: its package metadata declares no runtime dependencies. Browser presets install dependencies separately in their generated adapter folders:
 
-| Package | Declared version (as of 0.10.0) | License | Used by |
+| Package | Declared version (as of 0.12.0) | License | Used by |
 |---|---|---|---|
 | [Playwright](https://github.com/microsoft/playwright) | 1.64.1 | Apache-2.0 | All browser presets |
 | [MongoDB Node.js driver](https://github.com/mongodb/node-mongodb-native) (`mongodb`) | 6.20.0 | Apache-2.0 | LibreChat preset |
@@ -316,7 +320,7 @@ The published StreamTrust CLI has zero runtime dependencies: its package metadat
 
 These are the direct adapter dependencies, not a complete inventory of their transitive dependencies, browser binaries or database binaries; those retain their respective licenses.
 
-The presets drive separate [LibreChat](https://github.com/LibreChat-AI/LibreChat), [NextChat](https://github.com/ChatGPTNextWeb/NextChat) and [Open WebUI](https://github.com/open-webui/open-webui) applications. Those applications are not bundled with StreamTrust and remain under their own licenses. The `vercel-ai` preset instead includes a minimal StreamTrust reference app under this repository's MIT license; it installs its own dependencies, including the [Vercel AI SDK](https://github.com/vercel/ai) (`ai` 7.0.138, Apache-2.0). The reference app's dependencies retain their own licenses; it is not the Vercel Chatbot template.
+The presets drive separate [RAGFlow](https://github.com/infiniflow/ragflow), [LibreChat](https://github.com/LibreChat-AI/LibreChat), [NextChat](https://github.com/ChatGPTNextWeb/NextChat) and [Open WebUI](https://github.com/open-webui/open-webui) applications. Those applications are not bundled with StreamTrust and remain under their own licenses. The `vercel-ai` preset instead includes a minimal StreamTrust reference app under this repository's MIT license; it installs its own dependencies, including the [Vercel AI SDK](https://github.com/vercel/ai) (`ai` 7.0.138, Apache-2.0). The reference app's dependencies retain their own licenses; it is not the Vercel Chatbot template.
 
 ## Help StreamTrust grow
 
