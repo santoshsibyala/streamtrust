@@ -119,7 +119,7 @@ Generate the Open WebUI preset with `npx streamtrust init open-webui`. The adapt
 
 ## RAGFlow integration
 
-Run `npx streamtrust init ragflow` to test whether two answers that each show [1] still point to their own source after Regenerate and reload. This preset uses Docker Compose, Chromium and a separate RAGFlow v1.1.0 checkout. See the [setup and controls](examples/ragflow/README.md) and [candidate workflow](.github/workflows/ragflow.yml).
+With the candidate package installed, run `npx --no-install streamtrust init ragflow` to test whether original and regenerated answers retain their citation mappings after reload, including single citations and out-of-order, repeated citations within each answer. This preset uses Docker Compose, Chromium and a separate RAGFlow v1.1.0 checkout. See the [setup and controls](examples/ragflow/README.md) and [candidate workflow](.github/workflows/ragflow.yml).
 
 ## Run from source
 
