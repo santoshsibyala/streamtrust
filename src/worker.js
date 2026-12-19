@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { installCommand } from './browser-setup.js';
 import { pathToFileURL } from 'node:url';
@@ -13,6 +14,14 @@ process.once('SIGINT', () =>
 process.env.ST_REPORT_DIR = config.outputDir;
 let report;
 try {
+  let expectedDifferences;
+  if (config.differencesFile) {
+    try {
+      expectedDifferences = JSON.parse(await readFile(config.differencesFile, 'utf8'));
+    } catch {
+      throw new Error('Cannot read expected differences. Provide a readable JSON policy file.');
+    }
+  }
   const module = await import(pathToFileURL(config.adapter).href).catch((error) => {
     if (error.code !== 'ERR_MODULE_NOT_FOUND' ||
         !error.message.startsWith("Cannot find package 'playwright' imported from ")) throw error;
@@ -31,9 +40,10 @@ try {
     adapter,
     config.outputDir,
     config.repetitions,
-    { signal: controller.signal, runId: config.runId },
+    { signal: controller.signal, runId: config.runId, expectedDifferences },
   );
 } catch (error) {
+  if (config.differencesFile) console.error(String(error));
   report = await failureReport(config.outputDir, config.runId, error);
 }
 if (process.send)

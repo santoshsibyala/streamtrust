@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.12.0 (unreleased)
+## 0.13.0 (unreleased)
+
+- Add opt-in `--expected-differences <file>` and `runVerification` rules for exact adapter, scenario and assertion names with a required reason. Existing runs keep their default behavior.
+- Keep raw outcomes in reports. Count `EXPECTED_DIFFERENCE` separately from passes and mark it skipped in JUnit. Unexpected passes and unlisted failures block CI. Invalid rules and missing assertions produce harness errors.
+- Add LibreChat memory controls for simulated UI differences, stale rules and unrelated regressions. Use the CLI for rule-based runs pending Action support.
+
+## 0.12.0
 
 - Add `streamtrust init ragflow` and `--preset ragflow` for RAGFlow v1.1.0. The app-specific `citation.regenerate-reload` scenario checks saved source IDs, passages and browser previews across regeneration and reload.
 - Include a local scripted provider, disposable Docker Compose project and three negative controls. No model key or new CLI dependencies are required.

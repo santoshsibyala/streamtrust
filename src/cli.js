@@ -30,7 +30,7 @@ const PRESETS = {
 export function presets() { return Object.keys(PRESETS); }
 function presetFiles(preset) { return PRESETS[preset]; }
 const HELP = () =>
-  `StreamTrust ${VERSION}\n\nUsage:\n  streamtrust init [directory] [--preset <name>]\n  streamtrust init nextchat|open-webui|ragflow\n  streamtrust verify --adapter ./streamtrust/adapter.mjs [options]\n\nOptions:\n  --output <directory>    Reports (default: reports/streamtrust)\n  --repetitions <1-1000>   Repetitions per scenario (default: 3)\n  --timeout-ms <integer>  Total run deadline including setup/cleanup (default: 300000)\n  --help                 Show help\n  --version              Show version\n\nPresets: ${presets().join(', ')} (default: http)\n\nExit codes: 0 all pass; 1 failed/unsupported checks; 2 setup, timeout or harness error.\nAdapters execute trusted local code. JavaScript ESM (.mjs) works without dependencies.\n`;
+  `StreamTrust ${VERSION}\n\nUsage:\n  streamtrust init [directory] [--preset <name>]\n  streamtrust init nextchat|open-webui|ragflow\n  streamtrust verify --adapter ./streamtrust/adapter.mjs [options]\n\nOptions:\n  --expected-differences <file>  Exact assertion rules (JSON, opt-in)\n  --output <directory>    Reports (default: reports/streamtrust)\n  --repetitions <1-1000>   Repetitions per scenario (default: 3)\n  --timeout-ms <integer>  Total run deadline including setup/cleanup (default: 300000)\n  --help                 Show help\n  --version              Show version\n\nPresets: ${presets().join(', ')} (default: http)\n\nExit codes: 0 pass or expected differences; 1 failed/unsupported checks or unexpected passes; 2 setup, timeout or harness error.\nAdapters execute trusted local code. JavaScript ESM (.mjs) works without dependencies.\n`;
 export async function main(args) {
   let outputDir;
   try {
@@ -113,6 +113,7 @@ export async function main(args) {
     const known = new Set([
       '--adapter',
       '--output',
+      '--expected-differences',
       '--repetitions',
       '--timeout-ms',
     ]);
@@ -152,6 +153,7 @@ export async function main(args) {
     await handle.close();
     try {
       const config = {
+        differencesFile: values.get('--expected-differences'),
         adapter: resolve(values.get('--adapter')),
         outputDir,
         repetitions,

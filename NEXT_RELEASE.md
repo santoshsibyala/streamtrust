@@ -1,6 +1,10 @@
-# StreamTrust 0.12.0 candidate
+# StreamTrust 0.13.0 candidate
 
-RAGFlow citation persistence and three controls. Verify the packaged preset in hosted Ubuntu CI before release. Unpublished.
+Expected differences in the CLI and Node API. Verify the LibreChat memory job on hosted Ubuntu before release. Action support is separate.
+
+# StreamTrust 0.12.0
+
+RAGFlow citation persistence and three controls. Released.
 
 # StreamTrust 0.6.2 release preparation
 

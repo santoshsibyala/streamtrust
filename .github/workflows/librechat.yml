@@ -80,6 +80,12 @@ jobs:
           STREAMTRUST_LIBRECHAT_ROOT: ${{ runner.temp }}/librechat
           CONTROL_SUITES: ${{ matrix.suites }}
         run: node "$GITHUB_WORKSPACE/test/librechat-controls.mjs" node_modules/streamtrust/bin/streamtrust.js streamtrust-librechat/adapter.mjs "$CONTROL_SUITES"
+      - name: Verify expected differences and negative controls
+        if: matrix.suites == 'memory'
+        working-directory: ${{ runner.temp }}/consumer
+        env:
+          STREAMTRUST_LIBRECHAT_ROOT: ${{ runner.temp }}/librechat
+        run: node "$GITHUB_WORKSPACE/test/librechat-differences.mjs" node_modules/streamtrust/bin/streamtrust.js streamtrust-librechat/adapter.mjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
@@ -90,4 +96,5 @@ jobs:
             ${{ runner.temp }}/consumer/reports/librechat/junit.xml
             ${{ runner.temp }}/consumer/reports/librechat/index.html
             ${{ runner.temp }}/consumer/reports/controls/*/report.json
+            ${{ runner.temp }}/consumer/reports/differences/*/report.json
           retention-days: 7

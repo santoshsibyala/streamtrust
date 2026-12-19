@@ -18,7 +18,21 @@ StreamTrust is a CI check for streaming applications such as AI chat. Its reusab
 - **Repeated runs.** Each scenario runs N times and the report shows every repetition, because cancellation and retry bugs are often intermittent.
 - **Your contract, written down.** An adapter implements your app's start, stream, cancel, retry and saved-state operations; StreamTrust invokes the adapter scenarios and writes JSON, JUnit, Markdown and HTML reports.
 
-**Published baseline:** `0.10.0`, an early 0.x release for independent teams. APIs and report formats may change before 1.0. The CLI is dependency-free, ESM, and requires Node.js 22+. MIT licensed. Browser and database libraries belong to your adapter and are not installed by StreamTrust.
+**Published baseline:** `0.12.0`, an early 0.x release for independent teams. APIs and report formats may change before 1.0. The CLI is dependency-free, ESM, and requires Node.js 22+. MIT licensed. Browser and database libraries belong to your adapter and are not installed by StreamTrust.
+
+## Expected differences (0.13.0)
+
+For a patched app, start with a normal run. Copy the adapter, scenario and assertion names from its report. Review a JSON array of exact rules alongside the patch. Add a short public-safe reason to each rule. See the [LibreChat example](examples/librechat/README.md#intentional-differences-in-patched-builds).
+
+```sh
+npx --no-install streamtrust verify --adapter ./integration/adapter.mjs --expected-differences ./differences.json
+```
+
+The CLI loads rules only with this flag. Node callers can pass the array as `options.expectedDifferences` to `runVerification`. Each rule needs exactly `adapter`, `scenario`, `assertion`, and `reason` (one line, 1–240 characters). No wildcards or scenario-wide exemptions. Include only rules for the selected suites.
+
+- Every repetition must fail the named assertion. Only fully explained failures receive `EXPECTED_DIFFERENCE`. Check booleans remain unchanged. JSON includes `rawClassification` and `differences`, Markdown and HTML show reasons, and JUnit marks expected cases skipped.
+- Any other failure still blocks CI. If the named assertion passes, the scenario fails with `UNEXPECTED_PASS` so stale rules get reviewed. Invalid or duplicate rules, unknown targets and missing assertions are harness errors. Unsupported results and harness errors cannot be excused.
+- Keep the rules under review. A rule cannot distinguish different causes of the same boolean failure. For a new positive requirement, test it directly in the adapter. Use the CLI for policy runs until the GitHub Action supports the new classification.
 
 ## Check a LibreChat upgrade
 
@@ -294,8 +308,8 @@ If you use a locally built tarball instead of npm, keep it in `vendor/` and comm
 
 | Exit | Meaning |
 |---|---|
-| 0 | Every declared scenario and assertion passed. |
-| 1 | Failed assertions or explicitly unsupported scenarios. |
+| 0 | All scenarios passed or had only declared expected differences. |
+| 1 | Unexpected failures, unexpected passes under a rule, or unsupported scenarios. |
 | 2 | Invalid arguments/adapter, setup or cleanup failure, malformed observations, interrupted process or timeout. |
 
 Use a unique output directory per concurrent job. The CLI takes an exclusive lock and records a fresh run ID; it cannot reuse an old passing report after setup failure. Reports are overwritten on subsequent runs. If a process was forcibly killed, remove a stale `.streamtrust.lock` only after confirming that process has stopped. Invalid arguments and lock contention fail before a run starts and do not replace existing evidence.
@@ -312,7 +326,7 @@ Local preparation: `npm pack` in this package directory runs the package tests a
 
 The published StreamTrust CLI has zero runtime dependencies: its package metadata declares no runtime dependencies. Browser presets install dependencies separately in their generated adapter folders:
 
-| Package | Declared version (as of 0.12.0) | License | Used by |
+| Package | Declared version (as of 0.13.0) | License | Used by |
 |---|---|---|---|
 | [Playwright](https://github.com/microsoft/playwright) | 1.64.1 | Apache-2.0 | All browser presets |
 | [MongoDB Node.js driver](https://github.com/mongodb/node-mongodb-native) (`mongodb`) | 6.20.0 | Apache-2.0 | LibreChat preset |
