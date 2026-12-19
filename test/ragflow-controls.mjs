@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { targets } from '../examples/ragflow/checks.mjs';
+import { targets, faultScenario } from '../examples/ragflow/checks.mjs';
 
 for (const [fault, target] of Object.entries(targets)) {
   const dir = 'reports/' + fault;
@@ -28,7 +28,7 @@ for (const [fault, target] of Object.entries(targets)) {
   assert.equal(report.metadata.negativeControl, fault);
   assert.equal(report.results.length, 1);
   const [row] = report.results;
-  assert.equal(row.scenario, 'citation.regenerate-reload');
+  assert.equal(row.scenario, faultScenario(fault));
   assert.equal(row.classification, 'FAIL');
   assert.deepEqual(
     row.checks.filter((c) => !c.passed).map((c) => c.name),

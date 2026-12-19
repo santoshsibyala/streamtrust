@@ -1,6 +1,6 @@
 # RAGFlow citation persistence
 
-`citation.regenerate-reload` checks whether each answer still cites its own passage after Regenerate and a page reload. This is an app-specific contract for RAGFlow v1.1.0. It uses a real Chromium browser, the saved session API and a scripted OpenAI-compatible provider. No model key is needed.
+`citation.regenerate-reload` checks whether each answer still cites its own passage after Regenerate and a page reload. `citation.multi-regenerate-reload` extends this to out-of-order and repeated citations within each answer. Both are app-specific contracts for RAGFlow v1.1.0. They use a real Chromium browser, the saved session API and a scripted OpenAI-compatible provider. No model key is needed.
 
 ## Local setup
 
@@ -20,10 +20,19 @@ The preset starts a unique Compose project with MySQL, Elasticsearch 8.19.4 (ove
 
 ## What counts as a pass
 
+For `citation.regenerate-reload`:
+
 1. Add two chunks to one document. Read their IDs from the chunk API. Enable only the first and send the question. Check the first saved answer, citation ID and text before clicking Regenerate.
 2. Reverse availability with the chunk PATCH endpoint and confirm availability by reading it back. Use the actual Regenerate control. Require a distinct answer and the original turn, with the correct passage and ID on each.
 3. Enable both chunks, reload the same session and read `GET /api/v1/chats/{chat}/sessions/{session}?include_reference=true`. Compare message IDs, text, reference IDs and passages. Hover over the two [1] markers in order and compare both previews.
 4. Require exactly two streamed model requests with the correct passage in each system prompt. The earlier assistant reply can also appear in conversation history.
+
+For `citation.multi-regenerate-reload`:
+
+1. Add four distinct chunks. Enable Apollo-774 and Boreal-991 before the first answer, then switch availability to Cygnus-128 and Draco-563 before Regenerate. Restore all four before reload.
+2. Read the retrieval indices from each actual system prompt. Generate three paragraphs citing `[ID:1]`, `[ID:0]`, `[ID:1]`. The fixture does not assume the retrieval order of either pair.
+3. Match the prompt's indices to the independently recorded chunk IDs and passages. Check the first saved answer, both turns after Regenerate and the same turns after reload, including the order of each saved reference list.
+4. Require three displayed citation markers (`[2]`, `[1]`, `[2]`) on each answer, with the expected paragraph text and all six hover previews before and after reload. The plain chat in v1.1.0 uses [markdown-content](https://github.com/infiniflow/ragflow/blob/43ee1ef65c11b15f6979c7a487fed7cc47a3da98/web/src/components/markdown-content/index.tsx#L321-L369), which displays the retrieval index plus one. Each preview must independently resolve to the passage selected by the original retrieval context. This covers the failure reported in [RAGFlow #8594](https://github.com/infiniflow/ragflow/issues/8594).
 
 Reports include the pinned app, fault mode, named checks and boolean/count evidence. Raw prompts, credentials, IDs, screenshots and service logs stay out of the reports. Fixture or browser setup errors exit 2. The test uses constant embeddings and scripted answers. It does not measure ranking, factual accuracy, arbitrary documents, source deletion or behavior on production deployments.
 
@@ -36,8 +45,9 @@ Set `STREAMTRUST_FIXTURE_FAULT` only for a control run with one repetition. Each
 | stale-answer | The provider replies with the old code on the second generation. |
 | wrong-chunk | The test substitutes the other ID in its copy of the reloaded first reference. |
 | wrong-preview | The test swaps the two observed browser preview texts. |
+| first-chunk-preview | For the multi-citation scenario, the test replaces every reloaded preview with the first retrieved passage of its answer while leaving saved references intact. |
 
-The latter two simulate bad observations without changing the database or RAGFlow. See the [original discussion](https://github.com/infiniflow/ragflow/discussions/23763#discussioncomment-20515462) for the availability-switch technique.
+The three observation controls simulate errors without changing the database or RAGFlow. Each control runs only its target scenario; a normal verify run executes both. See the [original discussion](https://github.com/infiniflow/ragflow/discussions/23763#discussioncomment-20515462) for the availability-switch technique.
 
 ## Run in CI
 

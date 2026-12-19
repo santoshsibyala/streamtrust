@@ -1,5 +1,36 @@
 import http from "node:http";
-http
+import { fileURLToPath } from "node:url";
+
+export function retrievalContext(messages) {
+  return messages
+    .filter((m) => m.role === "system" && typeof m.content === "string")
+    .flatMap((m) =>
+      [...m.content.matchAll(
+        /^ID: (\d+)\r?\n(?:├── [^\r\n]*\r?\n)*└── Content:\r?\n([^\r\n]*)/gm,
+      )].map(
+        ([, index, passage]) => ({
+          index: Number(index),
+          code: passage.match(
+            /^The launch code for the orbital test is (Apollo-774|Boreal-991|Cygnus-128|Draco-563)\.$/,
+          )?.[1] ?? null,
+        }),
+      ),
+    );
+}
+
+export function multiAnswer(chunks) {
+  const first = chunks.find((chunk) => chunk.index === 0)?.code;
+  const second = chunks.find((chunk) => chunk.index === 1)?.code;
+  if (chunks.length !== 2 || !first || !second || first === second)
+    return "No two matching codes.";
+  return [
+    "The first cited launch code is " + second + ". [ID:1]",
+    "The second cited launch code is " + first + ". [ID:0]",
+    "The repeated launch code is " + second + ". [ID:1]",
+  ].join("\n\n");
+}
+
+const server = http
   .createServer(async (req, res) => {
     let str = "";
     for await (const x of req) str += x;
@@ -34,16 +65,18 @@ http
     const messages = q.messages || [],
       hits = messages.map((m) => [
         m.role,
-        JSON.stringify(m.content).match(/Apollo-774|Boreal-991/g) || [],
+        JSON.stringify(m.content).match(/Apollo-774|Boreal-991|Cygnus-128|Draco-563/g) || [],
       ]);
     const found = [
       ...new Set(hits.filter((m) => m[0] === "system").flatMap((m) => m[1])),
     ];
+    const chunks = retrievalContext(messages);
     if (q.stream)
       console.log(
         JSON.stringify({
           apollo: found.includes("Apollo-774"),
           boreal: found.includes("Boreal-991"),
+          chunks,
         }),
       );
     if (process.env.STALE === "1" && found[0] === "Boreal-991")
@@ -51,7 +84,7 @@ http
     const content =
       found.length === 1
         ? "The launch code is " + found[0] + ". [ID:0]"
-        : "No single matching code.";
+        : multiAnswer(chunks);
     const base = {
       id: "chatcmpl-fixture",
       created: Math.floor(Date.now() / 1000),
@@ -84,5 +117,5 @@ http
           "\n\n",
       );
     res.end("data: [DONE]\n\n");
-  })
-  .listen(8000);
+  });
+if (process.argv[1] === fileURLToPath(import.meta.url)) server.listen(8000);

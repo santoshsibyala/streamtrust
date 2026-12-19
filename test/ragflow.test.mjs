@@ -3,9 +3,14 @@ import assert from 'node:assert/strict';
 import { classifyExternal } from '../src/index.js';
 import {
   evaluate,
+  evaluateMulti,
+  faultScenario,
+  multiScenario,
+  singleScenario,
   validateFault,
   targets,
 } from '../examples/ragflow/checks.mjs';
+import { retrievalContext, multiAnswer } from '../examples/ragflow/fixture.mjs';
 
 function sample() {
   const sources = ['Alpha', 'Beta'].map((code) => ({
@@ -88,5 +93,103 @@ test('RAGFlow rejects missing history, extra generations and incorrect passages'
     const x = sample();
     change(x);
     assert.equal(classifyExternal(evaluate(x)), 'FAIL');
+  }
+});
+
+function multiSample() {
+  const sources = ['Apollo-774', 'Boreal-991', 'Cygnus-128', 'Draco-563'].map((code) => ({
+    code,
+    id: code + '-id',
+    text: 'The launch code for the orbital test is ' + code + '.',
+  }));
+  // The first retrieval order differs from chunk creation order.
+  const after = [[sources[1], sources[0]], [sources[2], sources[3]]].map(([first, second], i) => ({
+    id: 'turn-' + i,
+    text: [
+      `The first cited launch code is ${second.code}. [ID:1]`,
+      `The second cited launch code is ${first.code}. [ID:0]`,
+      `The repeated launch code is ${second.code}. [ID:1]`,
+    ].join('\n\n'),
+    refs: [first, second].map(({ id, text }) => ({ id, text })),
+  }));
+  const browser = {
+    markerCount: 6,
+    groupSizes: [3, 3],
+    visibleAnswers: after.flatMap((row) => row.text.split('\n\n').map((line) =>
+      line.replace('[ID:1]', '[2]').replace('[ID:0]', '[1]'),
+    )),
+    previews: [0, 1, 0, 3, 2, 3].map((i) => sources[i].text),
+  };
+  return {
+    sources,
+    before: structuredClone(after.slice(0, 1)),
+    after,
+    reload: structuredClone(after),
+    regeneratedBrowser: structuredClone(browser),
+    reloadedBrowser: structuredClone(browser),
+    sameSession: true,
+    requests: [
+      { chunks: [{ index: 0, code: 'Boreal-991' }, { index: 1, code: 'Apollo-774' }] },
+      { chunks: [{ index: 0, code: 'Cygnus-128' }, { index: 1, code: 'Draco-563' }] },
+    ],
+  };
+}
+
+test('RAGFlow fixture extracts actual system prompt indices and repeats the second citation', () => {
+  const chunks = retrievalContext([
+    { role: 'assistant', content: 'ID: 0\n└── Content:\nThe launch code for the orbital test is Cygnus-128.' },
+    { role: 'system', content: [
+      'Knowledge:',
+      'ID: 0\n├── Title: codes.txt\n└── Content:\nThe launch code for the orbital test is Boreal-991.',
+      'ID: 1\n├── Title: codes.txt\n└── Content:\nThe launch code for the orbital test is Apollo-774.',
+    ].join('\n\n') },
+  ]);
+  assert.deepEqual(chunks, multiSample().requests[0].chunks);
+  assert.equal(multiAnswer(chunks), multiSample().after[0].text);
+  assert.equal(multiAnswer(chunks.slice(1)), 'No two matching codes.');
+});
+
+test('RAGFlow checks out-of-order and repeated citations against the retrieval context', () => {
+  const result = evaluateMulti(multiSample());
+  assert.equal(classifyExternal(result), 'PASS');
+  assert.doesNotMatch(JSON.stringify(result), /Apollo|Boreal|Cygnus|Draco/);
+  assert.ok(Object.values(result.evidence).every((x) => ['boolean', 'number'].includes(typeof x)));
+  assert.equal(faultScenario('wrong-preview'), singleScenario);
+  assert.equal(faultScenario('first-chunk-preview'), multiScenario);
+});
+
+test('RAGFlow detects all reloaded previews resolving to the first retrieved chunk independently of saved references', () => {
+  const x = multiSample();
+  x.reloadedBrowser.previews = [1, 1, 1, 2, 2, 2].map((i) => x.sources[i].text);
+  const result = evaluateMulti(x);
+  validateFault('first-chunk-preview');
+  assert.equal(classifyExternal(result), 'FAIL');
+  assert.deepEqual(result.checks.filter((c) => !c.passed).map((c) => c.name), [targets['first-chunk-preview']]);
+});
+
+test('RAGFlow rejects corrupt multi-citation mappings, missing repetitions and display numbers', () => {
+  for (const change of [
+    (x) => { x.before[0].refs.reverse(); },
+    (x) => { x.after[1].refs.reverse(); },
+    (x) => { x.reload[0].refs.reverse(); },
+    (x) => {
+      x.before[0].refs.reverse();
+      x.after[0].refs.reverse();
+      x.reload[0].refs.reverse();
+      for (const browser of [x.regeneratedBrowser, x.reloadedBrowser])
+        browser.previews.splice(0, 3, ...[1, 0, 1].map((i) => x.sources[i].text));
+    },
+    (x) => { x.reload[1].refs[1].text = 'wrong'; },
+    (x) => { x.requests[0].chunks[1].index = 0; },
+    (x) => { x.requests[1].chunks[0].code = x.sources[0].code; },
+    (x) => { x.requests[1].chunks.push(x.requests[0].chunks[0]); },
+    (x) => { x.reloadedBrowser.markerCount--; x.reloadedBrowser.visibleAnswers.pop(); x.reloadedBrowser.previews.pop(); },
+    (x) => { x.reloadedBrowser.groupSizes = [6]; },
+    (x) => { x.reloadedBrowser.visibleAnswers[2] = x.reloadedBrowser.visibleAnswers[2].replace('[2]', '[3]'); },
+    (x) => { x.regeneratedBrowser.previews[0] = x.sources[1].text; },
+  ]) {
+    const x = multiSample();
+    change(x);
+    assert.equal(classifyExternal(evaluateMulti(x)), 'FAIL');
   }
 });
