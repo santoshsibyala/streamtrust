@@ -18,6 +18,22 @@ export function retrievalContext(messages) {
     );
 }
 
+export function observeRequest(messages) {
+  const found = [
+    ...new Set(
+      messages.filter((m) => m.role === "system").flatMap((m) =>
+        JSON.stringify(m.content ?? "").match(/Apollo-774|Boreal-991|Cygnus-128|Draco-563/g) || [],
+      ),
+    ),
+  ];
+  return {
+    apollo: found.includes("Apollo-774"),
+    boreal: found.includes("Boreal-991"),
+    chunks: retrievalContext(messages),
+    found,
+  };
+}
+
 export function multiAnswer(chunks) {
   const first = chunks.find((chunk) => chunk.index === 0)?.code;
   const second = chunks.find((chunk) => chunk.index === 1)?.code;
@@ -62,23 +78,9 @@ const server = http
         object: "list",
         data: ["cite", "embed"].map((id) => ({ id, object: "model" })),
       });
-    const messages = q.messages || [],
-      hits = messages.map((m) => [
-        m.role,
-        JSON.stringify(m.content).match(/Apollo-774|Boreal-991|Cygnus-128|Draco-563/g) || [],
-      ]);
-    const found = [
-      ...new Set(hits.filter((m) => m[0] === "system").flatMap((m) => m[1])),
-    ];
-    const chunks = retrievalContext(messages);
-    if (q.stream)
-      console.log(
-        JSON.stringify({
-          apollo: found.includes("Apollo-774"),
-          boreal: found.includes("Boreal-991"),
-          chunks,
-        }),
-      );
+    const observation = observeRequest(q.messages || []);
+    const { found, chunks } = observation;
+    if (q.stream) console.log(JSON.stringify(observation));
     if (process.env.STALE === "1" && found[0] === "Boreal-991")
       found[0] = "Apollo-774";
     const content =

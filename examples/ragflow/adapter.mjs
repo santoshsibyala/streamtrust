@@ -10,7 +10,7 @@ import {
   validateFault,
 } from "./checks.mjs";
 
-async function observePreviews(p, count) {
+async function observePreviews(p, count, hideFirstPreview = false) {
   const markers = p.locator("bdi").filter({ hasText: /^\[\d+\]$/ });
   await markers.nth(count - 1).waitFor().catch((e) => {
     if (e.name !== "TimeoutError") throw e;
@@ -35,10 +35,19 @@ async function observePreviews(p, count) {
     );
     await marker.hover();
     const popup = p.getByText(/^The launch code for the orbital test is /);
-    const text = await popup.innerText({ timeout: 3500 }).catch((e) => {
-      if (e.name !== "TimeoutError") throw e;
-      return "";
-    });
+    if (hideFirstPreview && i === 0) {
+      await popup.waitFor({ state: "visible", timeout: 3500 });
+      await popup.evaluate((node) =>
+        node.style.setProperty("visibility", "hidden", "important"),
+      );
+    }
+    const text = await popup
+      .filter({ visible: true })
+      .innerText({ timeout: 3500 })
+      .catch((e) => {
+        if (e.name !== "TimeoutError") throw e;
+        return "";
+      });
     previews.push(text);
     await p.mouse.move(5, 5);
     await popup.waitFor({ state: "hidden" });
@@ -151,7 +160,11 @@ async function observe(stack, browser, fault, multi) {
     await p.reload();
     await p.getByText(question, { exact: true }).last().waitFor();
     const reload = await saved(2);
-    const reloadedBrowser = await observePreviews(p, multi ? 6 : 2);
+    const reloadedBrowser = await observePreviews(
+      p,
+      multi ? 6 : 2,
+      fault === "hidden-preview",
+    );
     const requests = (await stack.requests()).slice(offset);
     const sameSession = new URL(p.url()).searchParams.get("conversationId") === sid;
     // These controls perturb observations only. The stale answer comes from the provider.

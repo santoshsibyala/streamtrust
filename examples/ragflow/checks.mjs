@@ -3,11 +3,14 @@ export const targets = {
   "wrong-chunk": "Reloaded citations retain their original chunk IDs",
   "wrong-preview": "Each citation preview shows its original passage",
   "first-chunk-preview": "Each reloaded citation preview shows its original passage",
+  "hidden-preview": "Each reloaded citation preview shows its original passage",
 };
 export const singleScenario = "citation.regenerate-reload";
 export const multiScenario = "citation.multi-regenerate-reload";
 export function faultScenario(fault) {
-  return fault === "first-chunk-preview" ? multiScenario : singleScenario;
+  return fault === "first-chunk-preview" || fault === "hidden-preview"
+    ? multiScenario
+    : singleScenario;
 }
 export function validateFault(fault) {
   if (fault && !Object.hasOwn(targets, fault))
@@ -136,8 +139,12 @@ export function evaluateMulti({
     "Only the enabled pair reached each generation at distinct indices",
     sources.length === 4 && requests.length === 2 && expected.every((pair, i) =>
       requests[i].chunks?.length === 2 &&
+      requests[i].found?.length === 2 &&
       new Set(pair).size === 2 &&
-      pair.every((source) => sources.slice(i * 2, i * 2 + 2).includes(source)),
+      pair.every((source) =>
+        sources.slice(i * 2, i * 2 + 2).includes(source) &&
+        requests[i].found.includes(source.code),
+      ),
     ),
   );
   check(

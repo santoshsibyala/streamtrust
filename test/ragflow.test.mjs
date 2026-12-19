@@ -10,7 +10,7 @@ import {
   validateFault,
   targets,
 } from '../examples/ragflow/checks.mjs';
-import { retrievalContext, multiAnswer } from '../examples/ragflow/fixture.mjs';
+import { observeRequest, multiAnswer } from '../examples/ragflow/fixture.mjs';
 
 function sample() {
   const sources = ['Alpha', 'Beta'].map((code) => ({
@@ -129,15 +129,22 @@ function multiSample() {
     reloadedBrowser: structuredClone(browser),
     sameSession: true,
     requests: [
-      { chunks: [{ index: 0, code: 'Boreal-991' }, { index: 1, code: 'Apollo-774' }] },
-      { chunks: [{ index: 0, code: 'Cygnus-128' }, { index: 1, code: 'Draco-563' }] },
+      {
+        chunks: [{ index: 0, code: 'Boreal-991' }, { index: 1, code: 'Apollo-774' }],
+        found: ['Boreal-991', 'Apollo-774'],
+      },
+      {
+        chunks: [{ index: 0, code: 'Cygnus-128' }, { index: 1, code: 'Draco-563' }],
+        found: ['Cygnus-128', 'Draco-563'],
+      },
     ],
   };
 }
 
 test('RAGFlow fixture extracts actual system prompt indices and repeats the second citation', () => {
-  const chunks = retrievalContext([
+  const { chunks, found } = observeRequest([
     { role: 'assistant', content: 'ID: 0\n└── Content:\nThe launch code for the orbital test is Cygnus-128.' },
+    { role: 'user', content: 'What about Draco-563?' },
     { role: 'system', content: [
       'Knowledge:',
       'ID: 0\n├── Title: codes.txt\n└── Content:\nThe launch code for the orbital test is Boreal-991.',
@@ -145,6 +152,7 @@ test('RAGFlow fixture extracts actual system prompt indices and repeats the seco
     ].join('\n\n') },
   ]);
   assert.deepEqual(chunks, multiSample().requests[0].chunks);
+  assert.deepEqual(found, ['Boreal-991', 'Apollo-774']);
   assert.equal(multiAnswer(chunks), multiSample().after[0].text);
   assert.equal(multiAnswer(chunks.slice(1)), 'No two matching codes.');
 });
@@ -156,6 +164,25 @@ test('RAGFlow checks out-of-order and repeated citations against the retrieval c
   assert.ok(Object.values(result.evidence).every((x) => ['boolean', 'number'].includes(typeof x)));
   assert.equal(faultScenario('wrong-preview'), singleScenario);
   assert.equal(faultScenario('first-chunk-preview'), multiScenario);
+  assert.equal(faultScenario('hidden-preview'), multiScenario);
+});
+
+test('RAGFlow detects disabled passages anywhere in the system context', () => {
+  for (const [generation, disabled] of [[0, 2], [1, 0]]) {
+    const x = multiSample();
+    const { chunks } = x.requests[generation];
+    const content = chunks.map(({ index, code }) =>
+      `ID: ${index}\n├── Title: codes.txt\n└── Content:\n${x.sources.find(s => s.code === code).text}`,
+    ).concat(x.sources[disabled].text).join('\n\n');
+    x.requests[generation] = observeRequest([{ role: 'system', content }]);
+    assert.deepEqual(x.requests[generation].chunks, chunks);
+    assert.ok(x.requests[generation].found.includes(x.sources[disabled].code));
+    const result = evaluateMulti(x);
+    assert.equal(classifyExternal(result), 'FAIL');
+    assert.deepEqual(result.checks.filter(c => !c.passed).map(c => c.name), [
+      'Only the enabled pair reached each generation at distinct indices',
+    ]);
+  }
 });
 
 test('RAGFlow detects all reloaded previews resolving to the first retrieved chunk independently of saved references', () => {
@@ -165,6 +192,15 @@ test('RAGFlow detects all reloaded previews resolving to the first retrieved chu
   validateFault('first-chunk-preview');
   assert.equal(classifyExternal(result), 'FAIL');
   assert.deepEqual(result.checks.filter((c) => !c.passed).map((c) => c.name), [targets['first-chunk-preview']]);
+});
+
+test('RAGFlow detects a reloaded preview that never becomes visible', () => {
+  const x = multiSample();
+  x.reloadedBrowser.previews[0] = '';
+  validateFault('hidden-preview');
+  const result = evaluateMulti(x);
+  assert.equal(classifyExternal(result), 'FAIL');
+  assert.deepEqual(result.checks.filter(c => !c.passed).map(c => c.name), [targets['hidden-preview']]);
 });
 
 test('RAGFlow rejects corrupt multi-citation mappings, missing repetitions and display numbers', () => {
@@ -183,6 +219,8 @@ test('RAGFlow rejects corrupt multi-citation mappings, missing repetitions and d
     (x) => { x.requests[0].chunks[1].index = 0; },
     (x) => { x.requests[1].chunks[0].code = x.sources[0].code; },
     (x) => { x.requests[1].chunks.push(x.requests[0].chunks[0]); },
+    (x) => { delete x.requests[0].found; },
+    (x) => { x.requests[1].found = ['Cygnus-128', 'Cygnus-128']; },
     (x) => { x.reloadedBrowser.markerCount--; x.reloadedBrowser.visibleAnswers.pop(); x.reloadedBrowser.previews.pop(); },
     (x) => { x.reloadedBrowser.groupSizes = [6]; },
     (x) => { x.reloadedBrowser.visibleAnswers[2] = x.reloadedBrowser.visibleAnswers[2].replace('[2]', '[3]'); },

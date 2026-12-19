@@ -4,7 +4,7 @@
 
 ## Local setup
 
-Use Node 22+, Git, Docker with Compose v2 or later supporting include and JSON config, and a trusted clean RAGFlow checkout. Allow several GB for images and services. The local test used a Docker VM with about 9 GB of memory. Install the candidate tarball in your test project before release. After publication you can use `npm install -D streamtrust@0.12.0`.
+Use Node 22+, Git, Docker with Compose v2 or later supporting include and JSON config, and a trusted clean RAGFlow checkout. Allow several GB for images and services. The local test used a Docker VM with about 9 GB of memory. Run `npm pack` from the StreamTrust checkout and install the generated tarball in your test project to run both scenarios before release.
 
 ```sh
 npx --no-install streamtrust init ragflow
@@ -30,9 +30,9 @@ For `citation.regenerate-reload`:
 For `citation.multi-regenerate-reload`:
 
 1. Add four distinct chunks. Enable Apollo-774 and Boreal-991 before the first answer, then switch availability to Cygnus-128 and Draco-563 before Regenerate. Restore all four before reload.
-2. Read the retrieval indices from each actual system prompt. Generate three paragraphs citing `[ID:1]`, `[ID:0]`, `[ID:1]`. The fixture does not assume the retrieval order of either pair.
+2. Read the retrieval indices from each actual system prompt. Require exactly the enabled pair of synthetic codes anywhere in that prompt, and generate three paragraphs citing `[ID:1]`, `[ID:0]`, `[ID:1]`. The fixture does not assume the retrieval order of either pair.
 3. Match the prompt's indices to the independently recorded chunk IDs and passages. Check the first saved answer, both turns after Regenerate and the same turns after reload, including the order of each saved reference list.
-4. Require three displayed citation markers (`[2]`, `[1]`, `[2]`) on each answer, with the expected paragraph text and all six hover previews before and after reload. The plain chat in v1.1.0 uses [markdown-content](https://github.com/infiniflow/ragflow/blob/43ee1ef65c11b15f6979c7a487fed7cc47a3da98/web/src/components/markdown-content/index.tsx#L321-L369), which displays the retrieval index plus one. Each preview must independently resolve to the passage selected by the original retrieval context. This covers the failure reported in [RAGFlow #8594](https://github.com/infiniflow/ragflow/issues/8594).
+4. Require three displayed citation markers (`[2]`, `[1]`, `[2]`) on each answer, with the expected paragraph text and all six visible hover previews before and after reload. The plain chat in v1.1.0 uses [markdown-content](https://github.com/infiniflow/ragflow/blob/43ee1ef65c11b15f6979c7a487fed7cc47a3da98/web/src/components/markdown-content/index.tsx#L321-L369), which displays the retrieval index plus one. Each preview must independently resolve to the passage selected by the original retrieval context. This covers the failure reported in [RAGFlow #8594](https://github.com/infiniflow/ragflow/issues/8594).
 
 Reports include the pinned app, fault mode, named checks and boolean/count evidence. Raw prompts, credentials, IDs, screenshots and service logs stay out of the reports. Fixture or browser setup errors exit 2. The test uses constant embeddings and scripted answers. It does not measure ranking, factual accuracy, arbitrary documents, source deletion or behavior on production deployments.
 
@@ -46,19 +46,20 @@ Set `STREAMTRUST_FIXTURE_FAULT` only for a control run with one repetition. Each
 | wrong-chunk | The test substitutes the other ID in its copy of the reloaded first reference. |
 | wrong-preview | The test swaps the two observed browser preview texts. |
 | first-chunk-preview | For the multi-citation scenario, the test replaces every reloaded preview with the first retrieved passage of its answer while leaving saved references intact. |
+| hidden-preview | For the multi-citation scenario, the browser hides the first reloaded preview's passage while leaving its text and saved references intact. |
 
-The three observation controls simulate errors without changing the database or RAGFlow. Each control runs only its target scenario; a normal verify run executes both. See the [original discussion](https://github.com/infiniflow/ragflow/discussions/23763#discussioncomment-20515462) for the availability-switch technique.
+The four observation controls simulate errors in gathered observations or the browser DOM. Each control runs only its target scenario; a normal verify run executes both. See the [original discussion](https://github.com/infiniflow/ragflow/discussions/23763#discussioncomment-20515462) for the availability-switch technique.
 
 ## Run in CI
 
-On Ubuntu with Docker, run the setup steps above in the same job. Export the checkout path through the step environment. The candidate workflow in `.github/workflows/ragflow.yml` uses the packed CLI. After 0.12.0 is published, the [Action](https://github.com/santoshsibyala/streamtrust-action) can replace the verify command.
+On Ubuntu with Docker, run the setup steps above in the same job. Export the checkout path through the step environment. The candidate workflow in `.github/workflows/ragflow.yml` uses the packed CLI and uploads the safe reports from the baseline and all controls. Once a release includes both scenarios, the [Action](https://github.com/santoshsibyala/streamtrust-action) can replace the verify command. Set `version` to that release.
 
 ```yaml
 - uses: santoshsibyala/streamtrust-action@v1
   env:
     STREAMTRUST_RAGFLOW_ROOT: ${{ github.workspace }}/.cache/ragflow-v1.1.0
   with:
-    version: '0.12.0'
+    version: '<released-version>'
     adapter: ./ragflow/adapter.mjs
     timeout-ms: '900000'
 ```
