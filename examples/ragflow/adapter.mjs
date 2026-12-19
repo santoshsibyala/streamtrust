@@ -1,13 +1,66 @@
 import { chromium } from "playwright";
 import { setup } from "./setup.mjs";
 import { start, revision, image } from "./stack.mjs";
-import { evaluate, validateFault } from "./checks.mjs";
+import {
+  evaluate,
+  evaluateMulti,
+  faultScenario,
+  multiScenario,
+  singleScenario,
+  validateFault,
+} from "./checks.mjs";
 
-async function observe(stack, browser, fault) {
+async function observePreviews(p, count, hideFirstPreview = false) {
+  const markers = p.locator("bdi").filter({ hasText: /^\[\d+\]$/ });
+  await markers.nth(count - 1).waitFor().catch((e) => {
+    if (e.name !== "TimeoutError") throw e;
+  });
+  const markerCount = await markers.count();
+  const groupSizes = await markers.evaluateAll((nodes) => {
+    const groups = new Map();
+    for (const node of nodes) {
+      const answer = node.closest("p")?.parentElement;
+      groups.set(answer, (groups.get(answer) ?? 0) + 1);
+    }
+    return [...groups.values()];
+  });
+  const previews = [];
+  const visibleAnswers = [];
+  for (let i = 0; i < Math.min(count, markerCount); i++) {
+    const marker = markers.nth(i);
+    visibleAnswers.push(
+      await marker.evaluate(
+        (node) => node.closest("p")?.innerText.trim() ?? "",
+      ),
+    );
+    await marker.hover();
+    const popup = p.getByText(/^The launch code for the orbital test is /);
+    if (hideFirstPreview && i === 0) {
+      await popup.waitFor({ state: "visible", timeout: 3500 });
+      await popup.evaluate((node) =>
+        node.style.setProperty("visibility", "hidden", "important"),
+      );
+    }
+    const text = await popup
+      .filter({ visible: true })
+      .innerText({ timeout: 3500 })
+      .catch((e) => {
+        if (e.name !== "TimeoutError") throw e;
+        return "";
+      });
+    previews.push(text);
+    await p.mouse.move(5, 5);
+    await popup.waitFor({ state: "hidden" });
+  }
+  return { markerCount, groupSizes, previews, visibleAnswers };
+}
+
+async function observe(stack, browser, fault, multi) {
   const { base, root } = stack;
   const { path, chat, auth, user, list, codes, api, wait } = await setup(
     root,
     base,
+    multi,
   );
   const sources = codes.map((code) => {
     const text = "The launch code for the orbital test is " + code + ".";
@@ -17,7 +70,10 @@ async function observe(stack, browser, fault) {
       id: list.chunks.find((x) => x.content === text)?.chunk_id,
     };
   });
-  if (sources.some((x) => !x.id) || sources[0].id === sources[1].id)
+  if (
+    sources.some((x) => !x.id) ||
+    new Set(sources.map((s) => s.id)).size !== sources.length
+  )
     throw Error("Invalid fixture");
   async function active(...enabled) {
     for (const [i, s] of sources.entries())
@@ -40,7 +96,7 @@ async function observe(stack, browser, fault) {
     }
     throw Error("Availability did not settle");
   }
-  await active(1, 0);
+  await active(...(multi ? [1, 1, 0, 0] : [1, 0]));
   const offset = (await stack.requests()).length;
   const ctx = await browser.newContext({
     viewport: { width: 1280, height: 860 },
@@ -95,55 +151,47 @@ async function observe(stack, browser, fault) {
       return rows;
     }
     const before = await saved(1);
-    await active(0, 1);
+    await active(...(multi ? [0, 0, 1, 1] : [0, 1]));
     await p.getByText(question, { exact: true }).last().hover();
     await p.locator("button:has(.lucide-refresh-cw)").click();
     const after = await saved(2);
-    await active(1, 1);
+    const regeneratedBrowser = multi ? await observePreviews(p, 6) : null;
+    await active(...sources.map(() => 1));
     await p.reload();
     await p.getByText(question, { exact: true }).last().waitFor();
     const reload = await saved(2);
-    const markers = p.locator("bdi").filter({ hasText: "[1]" });
-    await markers
-      .nth(1)
-      .waitFor()
-      .catch((e) => {
-        if (e.name !== "TimeoutError") throw e;
-      });
-    const markerCount = await markers.count();
-    const previews = [];
-    const visibleAnswers = [];
-    for (let i = 0; i < Math.min(2, markerCount); i++) {
-      const marker = markers.nth(i);
-      visibleAnswers.push(
-        await marker.evaluate(
-          (node) => node.closest("p")?.innerText.trim() ?? "",
-        ),
-      );
-      await marker.hover();
-      const popup = p.getByText(/^The launch code for the orbital test is /);
-      const text = await popup.innerText({ timeout: 3500 }).catch((e) => {
-        if (e.name !== "TimeoutError") throw e;
-        return "";
-      });
-      previews.push(text);
-      await p.mouse.move(5, 5);
-      await popup.waitFor({ state: "hidden" });
-    }
+    const reloadedBrowser = await observePreviews(
+      p,
+      multi ? 6 : 2,
+      fault === "hidden-preview",
+    );
+    const requests = (await stack.requests()).slice(offset);
+    const sameSession = new URL(p.url()).searchParams.get("conversationId") === sid;
     // These controls perturb observations only. The stale answer comes from the provider.
+    if (multi) {
+      if (fault === "first-chunk-preview")
+        reloadedBrowser.previews = reloadedBrowser.previews.map((_, i) => {
+          const first = requests[Math.floor(i / 3)]?.chunks?.find(
+            (c) => c.index === 0,
+          );
+          return sources.find((s) => s.code === first?.code)?.text ?? "";
+        });
+      return evaluateMulti({
+        sources, before, after, reload, regeneratedBrowser, reloadedBrowser,
+        sameSession, requests,
+      });
+    }
     if (fault === "wrong-chunk" && reload[0]?.refs?.length)
       reload[0].refs[0].id = sources[1].id;
-    if (fault === "wrong-preview") previews.reverse();
+    if (fault === "wrong-preview") reloadedBrowser.previews.reverse();
     return evaluate({
       sources,
       before,
       after,
       reload,
-      markerCount,
-      previews,
-      visibleAnswers,
-      sameSession: new URL(p.url()).searchParams.get("conversationId") === sid,
-      requests: (await stack.requests()).slice(offset),
+      ...reloadedBrowser,
+      sameSession,
+      requests,
     });
   } finally {
     await ctx.close();
@@ -163,7 +211,7 @@ export default async function create({ signal } = {}) {
   }
   return {
     name: "RAGFlow",
-    scenarios: ["citation.regenerate-reload"],
+    scenarios: fault ? [faultScenario(fault)] : [singleScenario, multiScenario],
     metadata: async () => ({
       revision,
       image,
@@ -171,9 +219,9 @@ export default async function create({ signal } = {}) {
         "RAGFlow-specific saved citation IDs, passages and browser previews after Regenerate and reload",
       negativeControl: fault || "none",
     }),
-    async run() {
+    async run(scenario) {
       try {
-        return await observe(stack, browser, fault);
+        return await observe(stack, browser, fault, scenario === multiScenario);
       } catch {
         throw Error(
           "RAGFlow fixture setup or browser observation failed. Check the pinned checkout, service health and browser compatibility.",

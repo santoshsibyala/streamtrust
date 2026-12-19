@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import c from "node:crypto";
 import { join } from "node:path";
-export async function setup(repo, base) {
+export async function setup(repo, base, multi = false) {
   const key = readFileSync(join(repo, "web/src/utils/index.ts"), "utf8").match(
     /BEGIN PUBLIC KEY-----(.*?)-----END/,
   )[1];
@@ -96,6 +96,7 @@ export async function setup(repo, base) {
   let doc = (await api(path, fd))[0];
   path += "/" + doc.id + "/chunks";
   let codes = ["Apollo-774", "Boreal-991"];
+  if (multi) codes.push("Cygnus-128", "Draco-563");
   for (let code of codes)
     await api(path, {
       content: "The launch code for the orbital test is " + code + ".",
@@ -104,9 +105,9 @@ export async function setup(repo, base) {
   for (let n = 0; n < 20; n++) {
     await wait(700);
     list = await api(path);
-    if (list.chunks?.length === 2) break;
+    if (list.chunks?.length === codes.length) break;
   }
-  if (list.chunks?.length !== 2) throw Error("Indexing failed");
+  if (list.chunks?.length !== codes.length) throw Error("Indexing failed");
   let chat = await api("chats", {
     name: "Citation check",
     dataset_ids: [ds.id],
