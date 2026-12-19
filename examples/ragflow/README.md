@@ -4,9 +4,11 @@
 
 ## Local setup
 
-Use Node 22+, Git, Docker with Compose v2 or later supporting include and JSON config, and a trusted clean RAGFlow checkout. Allow several GB for images and services. The local test used a Docker VM with about 9 GB of memory. Run `npm pack` from the StreamTrust checkout and install the generated tarball in your test project to run both scenarios before release.
+Use Node 22+, Git, Docker with Compose v2 or later supporting include and JSON config, and a trusted clean RAGFlow checkout. Allow several GB for images and services. The local test used a Docker VM with about 9 GB of memory. Start in a fresh directory. If you have an older generated adapter, generate a new copy separately and port any customizations.
 
 ```sh
+npm init -y
+npm install --save-dev --save-exact streamtrust@0.14.0
 npx --no-install streamtrust init ragflow
 (cd ragflow && npm install && npx playwright install --with-deps chromium)
 export STREAMTRUST_RAGFLOW_ROOT="$PWD/.cache/ragflow-v1.1.0"
@@ -52,14 +54,14 @@ The four observation controls simulate errors in gathered observations or the br
 
 ## Run in CI
 
-On Ubuntu with Docker, run the setup steps above in the same job. Export the checkout path through the step environment. The candidate workflow in `.github/workflows/ragflow.yml` uses the packed CLI and uploads the safe reports from the baseline and all controls. Once a release includes both scenarios, the [Action](https://github.com/santoshsibyala/streamtrust-action) can replace the verify command. Set `version` to that release.
+On Ubuntu with Docker, run the setup steps above in the same job. Export the checkout path through the step environment. The workflow in `.github/workflows/ragflow.yml` uses the packed CLI and uploads the safe reports from the baseline and all controls. The [Action](https://github.com/santoshsibyala/streamtrust-action) can replace the verify command. Set `version` explicitly so the Action uses the same CLI as the generated adapter.
 
 ```yaml
 - uses: santoshsibyala/streamtrust-action@v1
   env:
     STREAMTRUST_RAGFLOW_ROOT: ${{ github.workspace }}/.cache/ragflow-v1.1.0
   with:
-    version: '<released-version>'
+    version: '0.14.0'
     adapter: ./ragflow/adapter.mjs
     timeout-ms: '900000'
 ```

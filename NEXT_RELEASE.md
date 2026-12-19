@@ -1,6 +1,10 @@
-# StreamTrust 0.13.0 candidate
+# StreamTrust 0.14.0
 
-Expected differences in the CLI and Node API. Verify the LibreChat memory job on hosted Ubuntu before release. Action support is separate.
+RAGFlow multi-citation coverage from Linn (@IMaLLinn), PR #28. Verify both scenarios and five controls on Ubuntu before publishing.
+
+# StreamTrust 0.13.0
+
+Released with expected differences in the CLI and Node API. Action support shipped in v1.2.0.
 
 # StreamTrust 0.12.0
 

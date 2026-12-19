@@ -1,10 +1,18 @@
 # Changelog
 
-## 0.13.0 (unreleased)
+## 0.14.0
+
+Thanks to [Linn (@IMaLLinn)](https://github.com/IMaLLinn) for contributing [PR #28](https://github.com/santoshsibyala/streamtrust/pull/28).
+
+- The new `citation.multi-regenerate-reload` scenario runs alongside the original single-citation check on RAGFlow v1.1.0. It checks repeated and out-of-order citations against the actual retrieval context, then verifies saved references and six browser previews before and after reload.
+- Two new controls simulate previews resolving to the first chunk and a hidden preview. The preset now has five negative controls.
+- Existing generated adapters keep their old behavior. Generate a fresh adapter in a new directory with `npx --yes streamtrust@0.14.0 init ragflow` and follow the [setup guide](https://github.com/santoshsibyala/streamtrust/tree/v0.14.0/examples/ragflow). Set the Action's `version` input to `'0.14.0'` when running this preset.
+
+## 0.13.0
 
 - Add opt-in `--expected-differences <file>` and `runVerification` rules for exact adapter, scenario and assertion names with a required reason. Existing runs keep their default behavior.
 - Keep raw outcomes in reports. Count `EXPECTED_DIFFERENCE` separately from passes and mark it skipped in JUnit. Unexpected passes and unlisted failures block CI. Invalid rules and missing assertions produce harness errors.
-- Add LibreChat memory controls for simulated UI differences, stale rules and unrelated regressions. Use the CLI for rule-based runs pending Action support.
+- Add LibreChat memory controls for simulated UI differences, stale rules and unrelated regressions.
 
 ## 0.12.0
 
