@@ -43,7 +43,7 @@ STREAMTRUST_LIBRECHAT_COMMIT=current STREAMTRUST_LIBRECHAT_SUITES=memory \
 
 A matching failure is `EXPECTED_DIFFERENCE` and leaves the storage assertion enforced. On stock v0.8.9 the visibility check should pass, so this example deliberately fails CI with `UNEXPECTED_PASS`. Remove the rule when the patch no longer applies. A missing selector that prevents observation remains a harness error. Rules match assertion names, so a new cause of the same failure can also match. Use a custom check when the alternative behavior itself needs validation.
 
-Use a CLI step for this option. The existing Action has no policy input. The standard CI example below runs without rules. Keep policy reasons short and free of personal data and secrets because they appear in reports.
+StreamTrust Action v1.2.0 accepts `expected-differences: ./differences.json` under `with` when using CLI 0.13.0. The standard CI example below runs without rules. Keep policy reasons short and free of personal data and secrets because they appear in reports.
 
 ## MCP side-effect checks
 

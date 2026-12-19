@@ -6,10 +6,10 @@
 <p>An adapter is a JavaScript file that tells StreamTrust how to perform a user action and check its effect. Start with one question. If a user clicks Stop, should the partial reply remain in the saved chat?</p>
 <h2>1. Run a working example</h2>
 <p><a href="quickstart.html">Run the quick start</a> first. <a download href="starter/adapter.mjs">Download adapter.mjs</a> and save it beside the generated streamtrust folder, not inside it. The example uses the generated local fixture. It requires no additional libraries.</p>
-<pre><code class="language-sh">npx --yes streamtrust@0.11.0 verify --adapter ./adapter.mjs --repetitions 1 --output reports/partial
+<pre><code class="language-sh">npx --yes streamtrust@0.13.0 verify --adapter ./adapter.mjs --repetitions 1 --output reports/partial
 </code></pre>
 <p>Expect <strong>1 PASS</strong>. Next, in Bash or zsh, deliberately skip saving the cancellation in the bundled fixture.</p>
-<pre><code class="language-sh">STREAMTRUST_DEMO_FAULT=drop-save npx --yes streamtrust@0.11.0 verify --adapter ./adapter.mjs --repetitions 1 --output reports/dropped
+<pre><code class="language-sh">STREAMTRUST_DEMO_FAULT=drop-save npx --yes streamtrust@0.13.0 verify --adapter ./adapter.mjs --repetitions 1 --output reports/dropped
 </code></pre>
 <p>Expect <strong>1 FAIL, exit 1</strong>. <a href="reports/dropped/index.html">Inspect the failed check</a>. The server accepted Stop but the stored status did not change. Keep this fault out of normal runs.</p>
 <h2>2. Replace the fixture one operation at a time</h2>
@@ -102,6 +102,6 @@ export default async function createAdapter({ signal }) {
 <h2>3. Add Retry and protect the report</h2>
 <p>Read the saved turn <strong>before</strong> clicking Retry. For branching history, verify the original and the active sibling. For replacement, verify that the new answer takes the old one&#39;s place. Name the check after that behavior.</p>
 <p>Return fixed check names and boolean or numeric evidence only. Never return chat text, tokens, IDs, or raw errors. For an unsupported capability return an explicit unsupported reason. Let setup errors surface as harness errors. The CLI runs trusted JavaScript and cannot sanitize arbitrary custom evidence.</p>
-<p><a href="https://github.com/santoshsibyala/streamtrust/blob/v0.11.0/examples/http.adapter.mjs">Complete HTTP/SSE implementation</a> · <a href="https://github.com/santoshsibyala/streamtrust/blob/v0.11.0/examples/librechat/adapter.mjs">Browser and MongoDB adapter</a> · <a href="https://github.com/santoshsibyala/streamtrust/tree/v0.11.0#adapter-contract">Adapter interface</a></p>
+<p><a href="https://github.com/santoshsibyala/streamtrust/blob/v0.13.0/examples/http.adapter.mjs">Complete HTTP/SSE implementation</a> · <a href="https://github.com/santoshsibyala/streamtrust/blob/v0.13.0/examples/librechat/adapter.mjs">Browser and MongoDB adapter</a> · <a href="https://github.com/santoshsibyala/streamtrust/tree/v0.13.0#adapter-contract">Adapter interface</a></p>
 </article></div></main>
-<footer><span>StreamTrust 0.11.0 · MIT license</span><a href="feedback.html">Private feedback form</a><a href="https://github.com/santoshsibyala/streamtrust/issues">GitHub Issues ↗</a></footer></body></html>
+<footer><span>StreamTrust 0.13.0 · MIT license</span><a href="feedback.html">Private feedback form</a><a href="https://github.com/santoshsibyala/streamtrust/issues">GitHub Issues ↗</a></footer></body></html>

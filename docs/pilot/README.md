@@ -2,6 +2,8 @@
 
 Extract the ZIP and open **START.html** locally. Choose [the HTTP demo](quickstart.html), [your own adapter](adapter.html) or the LibreChat instructions below. Watch the [five-minute silent walkthrough](demo.mp4) or [read the transcript](transcript.txt). The five minutes cover the walkthrough. Installing and building LibreChat takes additional time.
 
+[Try an expected difference](differences.html) for an intentional UI change.
+
 ## First decision
 
 Does your team expect a partial reply to survive Stop and reload? Write that expectation down. [Inspect the chat example](reports/chat/index.html), then run the same test on the release you trust and your proposed upgrade. Record both commit SHAs. The samples use LibreChat v0.8.9, not your deployment.
@@ -18,7 +20,7 @@ In GitHub Actions choose **LibreChat pilot → Run workflow**. Keep “Use workf
 
 One [hosted Ubuntu reference job](https://github.com/santoshsibyala/streamtrust/actions/runs/49980792718) took 2 minutes 21 seconds using the earlier pinned checkout and four chat scenarios repeated three times. This is a single measurement. Your build may take longer.
 
-The workflow builds app/ with npm ci and npm run frontend. It generates integration/ alongside app/ and uses Action v1.1.2 to install browser dependencies. Forks with different build commands need a matching build step. Allow up to 45 minutes per job, including 15 minutes for verification. These are limits, not timing estimates.
+The workflow builds app/ with npm ci and npm run frontend. It generates integration/ alongside app/ and uses Action v1.2.0 to install browser dependencies. Forks with different build commands need a matching build step. Allow up to 45 minutes per job, including 15 minutes for verification. These are limits, not timing estimates.
 
 ## Option B • Run locally
 
@@ -28,13 +30,13 @@ From an empty directory in Bash or zsh, run the reference baseline below. For a 
 
 ```sh
 unset STREAMTRUST_FIXTURE_FAULT
-npx --yes streamtrust@0.11.0 init integration --preset librechat
-(cd integration && npm pkg set dependencies.streamtrust=0.11.0)
+npx --yes streamtrust@0.13.0 init integration --preset librechat
+(cd integration && npm pkg set dependencies.streamtrust=0.13.0)
 (cd integration && npm install && npx playwright install --with-deps chromium)
 export STREAMTRUST_LIBRECHAT_ROOT="$PWD/LibreChat-baseline"
 export STREAMTRUST_LIBRECHAT_COMMIT=d4e85d2205c78413ee27d631d7e3b7313556f21d
 node integration/setup.mjs
-STREAMTRUST_LIBRECHAT_SUITES=chat npx --yes streamtrust@0.11.0 verify \
+STREAMTRUST_LIBRECHAT_SUITES=chat npx --yes streamtrust@0.13.0 verify \
   --adapter integration/adapter.mjs --repetitions 3 --timeout-ms 900000 --output reports/baseline
 ```
 
@@ -45,7 +47,7 @@ export STREAMTRUST_LIBRECHAT_ROOT="/absolute/path/to/LibreChat-candidate"
 export STREAMTRUST_LIBRECHAT_COMMIT=current
 git -C "$STREAMTRUST_LIBRECHAT_ROOT" rev-parse HEAD
 node integration/setup.mjs
-STREAMTRUST_LIBRECHAT_SUITES=chat npx --yes streamtrust@0.11.0 verify \
+STREAMTRUST_LIBRECHAT_SUITES=chat npx --yes streamtrust@0.13.0 verify \
   --adapter integration/adapter.mjs --repetitions 3 --timeout-ms 900000 --output reports/candidate
 ```
 
@@ -56,10 +58,10 @@ Use the built reference baseline in the original shell. These two runs change on
 ```sh
 export STREAMTRUST_LIBRECHAT_ROOT="$PWD/LibreChat-baseline"
 export STREAMTRUST_LIBRECHAT_COMMIT=d4e85d2205c78413ee27d631d7e3b7313556f21d
-STREAMTRUST_LIBRECHAT_SUITES=schedules npx --yes streamtrust@0.11.0 verify \
+STREAMTRUST_LIBRECHAT_SUITES=schedules npx --yes streamtrust@0.13.0 verify \
   --adapter integration/adapter.mjs --repetitions 1 --timeout-ms 900000 --output reports/clean-schedules
 STREAMTRUST_LIBRECHAT_SUITES=schedules STREAMTRUST_FIXTURE_FAULT=duplicate-schedule-run \
-  npx --yes streamtrust@0.11.0 verify --adapter integration/adapter.mjs \
+  npx --yes streamtrust@0.13.0 verify --adapter integration/adapter.mjs \
   --repetitions 1 --timeout-ms 900000 --output reports/simulated-duplicate
 ```
 
@@ -74,4 +76,4 @@ Compare [clean schedules](reports/pass/index.html) and the [simulated regression
 
 Use the [checklist](checklist.md), [feedback form](feedback.md) and optional [case study](case-study.md). Review any report before sharing. Build logs can contain sensitive details. Nothing in this kit sends feedback automatically.
 
-[Preset contracts](https://github.com/santoshsibyala/streamtrust/tree/v0.11.0/examples/librechat) • [Action](https://github.com/santoshsibyala/streamtrust-action/tree/v1.1.2) • [StreamTrust](https://github.com/santoshsibyala/streamtrust)
+[Preset contracts](https://github.com/santoshsibyala/streamtrust/tree/v0.13.0/examples/librechat) • [Action](https://github.com/santoshsibyala/streamtrust-action/tree/v1.2.0) • [StreamTrust](https://github.com/santoshsibyala/streamtrust)

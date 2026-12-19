@@ -32,7 +32,7 @@ The CLI loads rules only with this flag. Node callers can pass the array as `opt
 
 - Every repetition must fail the named assertion. Only fully explained failures receive `EXPECTED_DIFFERENCE`. Check booleans remain unchanged. JSON includes `rawClassification` and `differences`, Markdown and HTML show reasons, and JUnit marks expected cases skipped.
 - Any other failure still blocks CI. If the named assertion passes, the scenario fails with `UNEXPECTED_PASS` so stale rules get reviewed. Invalid or duplicate rules, unknown targets and missing assertions are harness errors. Unsupported results and harness errors cannot be excused.
-- Keep the rules under review. A rule cannot distinguish different causes of the same boolean failure. For a new positive requirement, test it directly in the adapter. Use the CLI for policy runs until the GitHub Action supports the new classification.
+- Keep the rules under review. A rule cannot distinguish different causes of the same boolean failure. For a new positive requirement, test it directly in the adapter. With StreamTrust Action v1.2.0 and CLI 0.13.0, set `expected-differences: ./differences.json` under `with` to apply a reviewed file.
 
 ## Check a LibreChat upgrade
 

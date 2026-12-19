@@ -1,0 +1,8 @@
+[
+  {
+    "adapter": "LibreChat",
+    "scenario": "memory.create-reload",
+    "assertion": "Memory visible after reload",
+    "reason": "Synthetic test of a hidden memory entry"
+  }
+]
