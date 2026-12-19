@@ -306,7 +306,7 @@ test('NextChat shorthand and explicit preset scaffold the same adapter', async (
 test('browser scaffolds declare tested dependencies and respect an existing manifest', async t => {
   const cwd = await mkdtemp(join(tmpdir(), 'streamtrust-manifest-'));
   t.after(() => rm(cwd, {recursive: true, force: true}));
-  for (const preset of ['nextchat', 'open-webui', 'librechat', 'vercel-ai', 'http']) {
+  for (const preset of ['nextchat', 'open-webui', 'ragflow', 'librechat', 'vercel-ai', 'http']) {
     const init = await run(['init', preset, '--preset', preset], cwd);
     assert.equal(init.code, 0, init.text);
     const manifest = readFile(join(cwd, preset, 'package.json'), 'utf8');
@@ -342,4 +342,15 @@ test('missing playwright gives a folder-specific recovery command only for that 
   await writeFile(join(cwd, 'nextchat/adapter.mjs'), "import 'playwright-other';");
   assert.equal((await run(args, cwd)).code, 2);
   assert.match((await report()).suiteErrors[0], /ERR_MODULE_NOT_FOUND.*'playwright-other'/);
+});
+
+test('ragflow shorthand scaffolds the full browser preset and checkout instructions', async t => {
+  const cwd = await mkdtemp(join(tmpdir(), 'streamtrust-ragflow-'));
+  t.after(() => rm(cwd, {recursive: true, force: true}));
+  const result = await run(['init', 'ragflow'], cwd);
+  assert.equal(result.code, 0, result.text);
+  if (!process.env.STREAMTRUST_RAGFLOW_ROOT) assert.match(result.text, /--branch v1\.1\.0/);
+  for (const file of ['adapter.mjs', 'fixture.mjs', 'checks.mjs', 'setup.mjs', 'stack.mjs', 'README.md']) {
+    assert.ok((await readFile(join(cwd, 'ragflow', file), 'utf8')).length);
+  }
 });

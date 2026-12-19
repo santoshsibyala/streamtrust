@@ -1,0 +1,55 @@
+name: RAGFlow citation persistence
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'examples/ragflow/**'
+      - 'test/ragflow*.mjs'
+      - 'src/**'
+      - 'package.json'
+      - '.github/workflows/ragflow.yml'
+permissions:
+  contents: read
+jobs:
+  ragflow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    env:
+      STREAMTRUST_RAGFLOW_ROOT: ${{ github.workspace }}/.cache/ragflow-v1.1.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: npm test
+      - name: Install packaged CLI in a clean consumer
+        shell: bash
+        run: |
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP"
+          mkdir "$RUNNER_TEMP/consumer"
+          cd "$RUNNER_TEMP/consumer"
+          npm init -y
+          npm install --save-dev "$RUNNER_TEMP/streamtrust-$(node -p "require('$GITHUB_WORKSPACE/package.json').version").tgz"
+          npx --no-install streamtrust init ragflow
+          (cd ragflow && npm install && npx playwright install --with-deps chromium)
+      - name: Fetch the pinned RAGFlow release
+        run: git clone --depth 1 --branch v1.1.0 https://github.com/infiniflow/ragflow.git "$STREAMTRUST_RAGFLOW_ROOT"
+      - name: Check citation persistence in disposable RAGFlow
+        working-directory: ${{ runner.temp }}/consumer
+        run: npx --no-install streamtrust verify --adapter ragflow/adapter.mjs --output reports/ragflow --repetitions 3 --timeout-ms 900000
+      - name: Require each negative control to fail its target assertion
+        working-directory: ${{ runner.temp }}/consumer
+        run: node "$GITHUB_WORKSPACE/test/ragflow-controls.mjs"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ragflow-safe-reports
+          path: |
+            ${{ runner.temp }}/consumer/reports/ragflow/report.json
+            ${{ runner.temp }}/consumer/reports/ragflow/report.md
+            ${{ runner.temp }}/consumer/reports/ragflow/junit.xml
+            ${{ runner.temp }}/consumer/reports/ragflow/index.html
+          retention-days: 7

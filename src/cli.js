@@ -22,13 +22,15 @@ const PRESETS = {
   ].map((name) => [`vercel-ai/${name}`, name]),
   'open-webui': ['adapter.mjs', 'provider.mjs', 'README.md'].map(
     (name) => [`open-webui/${name}`, name]),
+  ragflow: ['adapter.mjs', 'stack.mjs', 'fixture.mjs', 'checks.mjs', 'setup.mjs', 'README.md'].map(
+    (name) => [`ragflow/${name}`, name]),
   nextchat: ['adapter.mjs', 'provider.mjs', 'README.md'].map(
     (name) => [`nextchat/${name}`, name]),
 };
 export function presets() { return Object.keys(PRESETS); }
 function presetFiles(preset) { return PRESETS[preset]; }
 const HELP = () =>
-  `StreamTrust ${VERSION}\n\nUsage:\n  streamtrust init [directory] [--preset <name>]\n  streamtrust init nextchat|open-webui\n  streamtrust verify --adapter ./streamtrust/adapter.mjs [options]\n\nOptions:\n  --output <directory>    Reports (default: reports/streamtrust)\n  --repetitions <1-1000>   Repetitions per scenario (default: 3)\n  --timeout-ms <integer>  Total run deadline including setup/cleanup (default: 300000)\n  --help                 Show help\n  --version              Show version\n\nPresets: ${presets().join(', ')} (default: http)\n\nExit codes: 0 all pass; 1 failed/unsupported checks; 2 setup, timeout or harness error.\nAdapters execute trusted local code. JavaScript ESM (.mjs) works without dependencies.\n`;
+  `StreamTrust ${VERSION}\n\nUsage:\n  streamtrust init [directory] [--preset <name>]\n  streamtrust init nextchat|open-webui|ragflow\n  streamtrust verify --adapter ./streamtrust/adapter.mjs [options]\n\nOptions:\n  --output <directory>    Reports (default: reports/streamtrust)\n  --repetitions <1-1000>   Repetitions per scenario (default: 3)\n  --timeout-ms <integer>  Total run deadline including setup/cleanup (default: 300000)\n  --help                 Show help\n  --version              Show version\n\nPresets: ${presets().join(', ')} (default: http)\n\nExit codes: 0 all pass; 1 failed/unsupported checks; 2 setup, timeout or harness error.\nAdapters execute trusted local code. JavaScript ESM (.mjs) works without dependencies.\n`;
 export async function main(args) {
   let outputDir;
   try {
@@ -43,7 +45,7 @@ export async function main(args) {
     if (args[0] === 'init') {
       const initArgs = args.slice(1);
       const presetIndex = initArgs.indexOf('--preset');
-      let preset = initArgs.length === 1 && ['nextchat', 'open-webui'].includes(initArgs[0]) ? initArgs[0] : 'http';
+      let preset = initArgs.length === 1 && ['nextchat', 'open-webui', 'ragflow'].includes(initArgs[0]) ? initArgs[0] : 'http';
       if (presetIndex !== -1) {
         preset = initArgs[presetIndex + 1];
         initArgs.splice(presetIndex, 2);
@@ -89,6 +91,10 @@ export async function main(args) {
           console.log('git clone https://github.com/ChatGPTNextWeb/NextChat.git "$STREAMTRUST_NEXTCHAT_ROOT"');
           console.log('git -C "$STREAMTRUST_NEXTCHAT_ROOT" checkout --detach 1d3dc331512929a4b1d3e82354e72acce33b5c7a');
           console.log('(cd "$STREAMTRUST_NEXTCHAT_ROOT" && npx --yes --package=yarn@1.22.22 -- yarn install --frozen-lockfile --ignore-scripts)');
+        }
+        if (preset === 'ragflow' && !process.env.STREAMTRUST_RAGFLOW_ROOT) {
+          console.log('export STREAMTRUST_RAGFLOW_ROOT="$PWD/.cache/ragflow-v1.1.0"');
+          console.log('git clone --depth 1 --branch v1.1.0 https://github.com/infiniflow/ragflow.git "$STREAMTRUST_RAGFLOW_ROOT"');
         }
         if (preset === 'librechat' && !process.env.STREAMTRUST_LIBRECHAT_ROOT)
           console.log('export STREAMTRUST_LIBRECHAT_ROOT="$PWD/.cache/librechat"');

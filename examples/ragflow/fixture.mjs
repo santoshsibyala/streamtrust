@@ -1,0 +1,88 @@
+import http from "node:http";
+http
+  .createServer(async (req, res) => {
+    let str = "";
+    for await (const x of req) str += x;
+    let q = JSON.parse(str || "{}"),
+      json = (v) => {
+        res.setHeader("Content-Type", "application/json");
+        res.end(JSON.stringify(v));
+      };
+    const usage = {
+      prompt_tokens: 20,
+      completion_tokens: 12,
+      total_tokens: 32,
+    };
+    if (req.url.endsWith("/embeddings"))
+      return json({
+        model: q.model,
+        object: "list",
+        usage,
+        data: (Array.isArray(q.input) ? q.input : [q.input]).map(
+          (_, index) => ({
+            index,
+            object: "embedding",
+            embedding: Array.from({ length: 768 }, (_, i) => (i === 0 ? 1 : 0)),
+          }),
+        ),
+      });
+    if (req.url.endsWith("/models"))
+      return json({
+        object: "list",
+        data: ["cite", "embed"].map((id) => ({ id, object: "model" })),
+      });
+    const messages = q.messages || [],
+      hits = messages.map((m) => [
+        m.role,
+        JSON.stringify(m.content).match(/Apollo-774|Boreal-991/g) || [],
+      ]);
+    const found = [
+      ...new Set(hits.filter((m) => m[0] === "system").flatMap((m) => m[1])),
+    ];
+    if (q.stream)
+      console.log(
+        JSON.stringify({
+          apollo: found.includes("Apollo-774"),
+          boreal: found.includes("Boreal-991"),
+        }),
+      );
+    if (process.env.STALE === "1" && found[0] === "Boreal-991")
+      found[0] = "Apollo-774";
+    const content =
+      found.length === 1
+        ? "The launch code is " + found[0] + ". [ID:0]"
+        : "No single matching code.";
+    const base = {
+      id: "chatcmpl-fixture",
+      created: Math.floor(Date.now() / 1000),
+      model: q.model,
+    };
+    if (!q.stream)
+      return json({
+        ...base,
+        object: "chat.completion",
+        choices: [
+          {
+            index: 0,
+            message: { role: "assistant", content },
+            finish_reason: "stop",
+          },
+        ],
+        usage,
+      });
+    res.writeHead(200, { "Content-Type": "text/event-stream" });
+    for (const delta of [{ role: "assistant", content }, {}])
+      res.write(
+        "data: " +
+          JSON.stringify({
+            ...base,
+            object: "chat.completion.chunk",
+            choices: [
+              { index: 0, delta, finish_reason: delta.content ? null : "stop" },
+            ],
+          }) +
+          "\n\n",
+      );
+    res.end("data: [DONE]\n\n");
+  })
+  .listen(8000);

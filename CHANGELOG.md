@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.11.0 (unreleased)
+## 0.12.0 (unreleased)
+
+- Add `streamtrust init ragflow` and `--preset ragflow` for RAGFlow v1.1.0. The app-specific `citation.regenerate-reload` scenario checks saved source IDs, passages and browser previews across regeneration and reload.
+- Include a local scripted provider, disposable Docker Compose project and three negative controls. No model key or new CLI dependencies are required.
+
+## 0.11.0
 
 - Add five opt-in MCP side-effect checks for LibreChat v0.8.9. Generate a fresh adapter and select `STREAMTRUST_LIBRECHAT_SUITES=effects`. Chat remains the default. The combined suite contains 31 scenarios.
 - Track browser disconnection, tool dispatches, handler entries and committed synthetic tickets separately. Test reconnecting during execution, completion while away, lost acknowledgment, same-key Regenerate and a stdio process exit after commit.

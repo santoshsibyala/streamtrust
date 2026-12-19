@@ -1,3 +1,7 @@
+# StreamTrust 0.12.0 candidate
+
+RAGFlow citation persistence and three controls. Verify the packaged preset in hosted Ubuntu CI before release. Unpublished.
+
 # StreamTrust 0.6.2 release preparation
 
 Patch release candidate; not published. Fixes LibreChat model-menu accessible-name matching and waits for selection readiness. Scenario names, lifecycle assertions and the default upstream pin are unchanged.

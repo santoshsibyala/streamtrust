@@ -1,0 +1,54 @@
+# RAGFlow citation persistence
+
+`citation.regenerate-reload` checks whether each answer still cites its own passage after Regenerate and a page reload. This is an app-specific contract for RAGFlow v1.1.0. It uses a real Chromium browser, the saved session API and a scripted OpenAI-compatible provider. No model key is needed.
+
+## Local setup
+
+Use Node 22+, Git, Docker with Compose v2 or later supporting include and JSON config, and a trusted clean RAGFlow checkout. Allow several GB for images and services. The local test used a Docker VM with about 9 GB of memory. Install the candidate tarball in your test project before release. After publication you can use `npm install -D streamtrust@0.12.0`.
+
+```sh
+npx --no-install streamtrust init ragflow
+(cd ragflow && npm install && npx playwright install --with-deps chromium)
+export STREAMTRUST_RAGFLOW_ROOT="$PWD/.cache/ragflow-v1.1.0"
+git clone --depth 1 --branch v1.1.0 https://github.com/infiniflow/ragflow.git "$STREAMTRUST_RAGFLOW_ROOT"
+npx --no-install streamtrust verify --adapter ./ragflow/adapter.mjs --repetitions 3 --timeout-ms 900000
+```
+
+For a custom folder use `streamtrust init my-check --preset ragflow`. The checkout supplies Compose files and the public login encryption key. The preset verifies [the v1.1.0 commit](https://github.com/infiniflow/ragflow/tree/43ee1ef65c11b15f6979c7a487fed7cc47a3da98) and uses the official image pinned by digest in stack.mjs. RAGFlow is a separate [Apache-2.0 project](https://github.com/infiniflow/ragflow/blob/v1.1.0/LICENSE).
+
+The preset starts a unique Compose project with MySQL, Elasticsearch 8.19.4 (overriding the tag's 8.11.3), Kvrocks, Silo, NATS and a Node fixture. Only the app HTTP port is published, on a random loopback port. Use a local Docker host. Each repetition uses a new synthetic user, browser context, dataset and chat. Normal cleanup removes the project and its volumes. Forced termination may leave a project with prefix stcite. Check Docker Compose projects before removing leftovers.
+
+## What counts as a pass
+
+1. Add two chunks to one document. Read their IDs from the chunk API. Enable only the first and send the question. Check the first saved answer, citation ID and text before clicking Regenerate.
+2. Reverse availability with the chunk PATCH endpoint and confirm availability by reading it back. Use the actual Regenerate control. Require a distinct answer and the original turn, with the correct passage and ID on each.
+3. Enable both chunks, reload the same session and read `GET /api/v1/chats/{chat}/sessions/{session}?include_reference=true`. Compare message IDs, text, reference IDs and passages. Hover over the two [1] markers in order and compare both previews.
+4. Require exactly two streamed model requests with the correct passage in each system prompt. The earlier assistant reply can also appear in conversation history.
+
+Reports include the pinned app, fault mode, named checks and boolean/count evidence. Raw prompts, credentials, IDs, screenshots and service logs stay out of the reports. Fixture or browser setup errors exit 2. The test uses constant embeddings and scripted answers. It does not measure ranking, factual accuracy, arbitrary documents, source deletion or behavior on production deployments.
+
+## Negative controls
+
+Set `STREAMTRUST_FIXTURE_FAULT` only for a control run with one repetition. Each should report FAIL and exit 1. Use a separate output directory per run.
+
+| Value | Injected behavior |
+| --- | --- |
+| stale-answer | The provider replies with the old code on the second generation. |
+| wrong-chunk | The test substitutes the other ID in its copy of the reloaded first reference. |
+| wrong-preview | The test swaps the two observed browser preview texts. |
+
+The latter two simulate bad observations without changing the database or RAGFlow. See the [original discussion](https://github.com/infiniflow/ragflow/discussions/23763#discussioncomment-20515462) for the availability-switch technique.
+
+## Run in CI
+
+On Ubuntu with Docker, run the setup steps above in the same job. Export the checkout path through the step environment. The candidate workflow in `.github/workflows/ragflow.yml` uses the packed CLI. After 0.12.0 is published, the [Action](https://github.com/santoshsibyala/streamtrust-action) can replace the verify command.
+
+```yaml
+- uses: santoshsibyala/streamtrust-action@v1
+  env:
+    STREAMTRUST_RAGFLOW_ROOT: ${{ github.workspace }}/.cache/ragflow-v1.1.0
+  with:
+    version: '0.12.0'
+    adapter: ./ragflow/adapter.mjs
+    timeout-ms: '900000'
+```
