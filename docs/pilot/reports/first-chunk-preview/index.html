@@ -1,0 +1,78 @@
+<!doctype html><meta charset="utf-8"><title>StreamTrust report</title><style>body{max-width:1000px;margin:40px auto;padding:20px;font:16px system-ui}pre{white-space:pre-wrap;overflow-wrap:anywhere}details{padding:12px;border:1px solid #ddd;margin:12px 0}</style><h1>RAGFlow</h1><pre># RAGFlow: external application verification
+
+Run: 1846b6e1-48ef-478a-846a-842507e7ecf2 · StreamTrust 0.14.0 · exit 1
+
+{&quot;FAIL&quot;:1}
+
+| Scenario | Repetition | Result |
+|---|---:|---|
+| citation.multi-regenerate-reload | 1 | FAIL |
+
+
+
+PASS covers only the adapter&apos;s declared assertions. FAIL needs review before attribution to an upstream defect. UNSUPPORTED is not a pass. HARNESS_ERROR is inconclusive. See report.json for evidence and junit.xml for CI results.
+</pre><a href="report.json">JSON evidence</a> · <a href="junit.xml">JUnit</a><details><summary>citation.multi-regenerate-reload #1: FAIL</summary><pre>{
+  &quot;scenario&quot;: &quot;citation.multi-regenerate-reload&quot;,
+  &quot;repetition&quot;: 1,
+  &quot;classification&quot;: &quot;FAIL&quot;,
+  &quot;durationMs&quot;: 33583,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;Only the enabled pair reached each generation at distinct indices&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;First multi-citation answer and references saved before Regenerate&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Original multi-citation turn retained and new turn distinct&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Regenerated answer cites the newly enabled pair in order 1, 0, 1&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Both answers save chunk IDs and passages in retrieval order&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Same session and both multi-citation turns restored in order&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Reloaded multi-citation chunk IDs match retrieval order&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Reloaded multi-citation passages match source text&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Regenerated answers show all six markers in order 2, 1, 2 per answer&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Each regenerated citation preview shows its original passage&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Reloaded answers show all six markers in order 2, 1, 2 per answer&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Each reloaded citation preview shows its original passage&quot;,
+      &quot;passed&quot;: false
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;generations&quot;: 2,
+    &quot;answersBefore&quot;: 1,
+    &quot;answersAfter&quot;: 2,
+    &quot;answersReloaded&quot;: 2,
+    &quot;markersAfter&quot;: 6,
+    &quot;markersReloaded&quot;: 6,
+    &quot;sameSession&quot;: true
+  }
+}</pre></details>
