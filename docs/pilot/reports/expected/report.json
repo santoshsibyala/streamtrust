@@ -1,0 +1,237 @@
+{
+  "schemaVersion": 1,
+  "version": "0.13.0",
+  "runId": "7bb65461-dc03-435f-8b88-982fdfee36ca",
+  "adapter": "LibreChat",
+  "generatedAt": "2026-12-19T07:24:11.355Z",
+  "repetitions": 1,
+  "scenarios": [
+    "memory.create-reload",
+    "memory.cross-conversation",
+    "memory.update",
+    "memory.delete",
+    "memory.access-isolation"
+  ],
+  "metadata": {
+    "evidencePolicy": "summary-only-v1",
+    "checkVersion": 1,
+    "mongodb": "8.2.6",
+    "upstream": "https://github.com/LibreChat-AI/LibreChat",
+    "commit": "d4e85d2205c78413ee27d631d7e3b7313556f21d",
+    "trackedSourceModified": false,
+    "node": "v24.22.1",
+    "browser": "156.0.8078.4",
+    "lockSha256": "896a75acf791e4a70203a0bc7ee31f865fd3ade85621cf0249fa7b52f6c419da",
+    "scope": "Manual personal memories in disposable MongoDB, native API, Chromium and scripted provider. No automatic extraction or semantic ranking. Negative control: synthetic fault enabled."
+  },
+  "metadataAfter": {
+    "evidencePolicy": "summary-only-v1",
+    "checkVersion": 1,
+    "mongodb": "8.2.6",
+    "upstream": "https://github.com/LibreChat-AI/LibreChat",
+    "commit": "d4e85d2205c78413ee27d631d7e3b7313556f21d",
+    "trackedSourceModified": false,
+    "node": "v24.22.1",
+    "browser": "156.0.8078.4",
+    "lockSha256": "896a75acf791e4a70203a0bc7ee31f865fd3ade85621cf0249fa7b52f6c419da",
+    "scope": "Manual personal memories in disposable MongoDB, native API, Chromium and scripted provider. No automatic extraction or semantic ranking. Negative control: synthetic fault enabled."
+  },
+  "counts": {
+    "EXPECTED_DIFFERENCE": 1,
+    "PASS": 4
+  },
+  "results": [
+    {
+      "scenario": "memory.create-reload",
+      "repetition": 1,
+      "classification": "EXPECTED_DIFFERENCE",
+      "durationMs": 1163,
+      "checks": [
+        {
+          "name": "Original memory saved in database and API",
+          "passed": true
+        },
+        {
+          "name": "Memory visible before reload",
+          "passed": true
+        },
+        {
+          "name": "Memory visible after reload",
+          "passed": false
+        },
+        {
+          "name": "Memory still stored after reload",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "conversations": 0,
+        "accounts": 1
+      },
+      "rawClassification": "FAIL",
+      "differences": [
+        {
+          "assertion": "Memory visible after reload",
+          "reason": "Synthetic test of a hidden memory entry",
+          "status": "EXPECTED_DIFFERENCE"
+        }
+      ]
+    },
+    {
+      "scenario": "memory.cross-conversation",
+      "repetition": 1,
+      "classification": "PASS",
+      "durationMs": 2409,
+      "checks": [
+        {
+          "name": "Original memory saved in database and API",
+          "passed": true
+        },
+        {
+          "name": "User turn 1 contains no seeded values",
+          "passed": true
+        },
+        {
+          "name": "First conversation receives original memory",
+          "passed": true
+        },
+        {
+          "name": "User turn 2 contains no seeded values",
+          "passed": true
+        },
+        {
+          "name": "New conversation receives saved memory",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "conversations": 2,
+        "accounts": 1
+      }
+    },
+    {
+      "scenario": "memory.update",
+      "repetition": 1,
+      "classification": "PASS",
+      "durationMs": 2282,
+      "checks": [
+        {
+          "name": "Original memory saved in database and API",
+          "passed": true
+        },
+        {
+          "name": "User turn 1 contains no seeded values",
+          "passed": true
+        },
+        {
+          "name": "First conversation receives original memory",
+          "passed": true
+        },
+        {
+          "name": "Only updated value stored",
+          "passed": true
+        },
+        {
+          "name": "User turn 2 contains no seeded values",
+          "passed": true
+        },
+        {
+          "name": "New value reaches model",
+          "passed": true
+        },
+        {
+          "name": "Outdated value absent from request",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "conversations": 2,
+        "accounts": 1
+      }
+    },
+    {
+      "scenario": "memory.delete",
+      "repetition": 1,
+      "classification": "PASS",
+      "durationMs": 2294,
+      "checks": [
+        {
+          "name": "Original memory saved in database and API",
+          "passed": true
+        },
+        {
+          "name": "User turn 1 contains no seeded values",
+          "passed": true
+        },
+        {
+          "name": "First conversation receives original memory",
+          "passed": true
+        },
+        {
+          "name": "Deleted memory removed from database and API",
+          "passed": true
+        },
+        {
+          "name": "User turn 2 contains no seeded values",
+          "passed": true
+        },
+        {
+          "name": "Unrelated memory still reaches model",
+          "passed": true
+        },
+        {
+          "name": "Deleted value absent from request",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "conversations": 2,
+        "accounts": 1
+      }
+    },
+    {
+      "scenario": "memory.access-isolation",
+      "repetition": 1,
+      "classification": "PASS",
+      "durationMs": 2331,
+      "checks": [
+        {
+          "name": "Original memory saved in database and API",
+          "passed": true
+        },
+        {
+          "name": "Same key retains separate user values",
+          "passed": true
+        },
+        {
+          "name": "Private values absent from other user catalogs",
+          "passed": true
+        },
+        {
+          "name": "User turn 1 contains no seeded values",
+          "passed": true
+        },
+        {
+          "name": "User turn 2 contains no seeded values",
+          "passed": true
+        },
+        {
+          "name": "Both users receive their own memory",
+          "passed": true
+        },
+        {
+          "name": "Neither request contains the other user memory",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "conversations": 2,
+        "accounts": 2,
+        "ownerValueInSecondInstructions": false
+      }
+    }
+  ],
+  "suiteErrors": [],
+  "complete": true,
+  "exitCode": 0
+}

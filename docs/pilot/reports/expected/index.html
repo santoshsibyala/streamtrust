@@ -1,0 +1,206 @@
+<!doctype html><meta charset="utf-8"><title>StreamTrust report</title><style>body{max-width:1000px;margin:40px auto;padding:20px;font:16px system-ui}pre{white-space:pre-wrap;overflow-wrap:anywhere}details{padding:12px;border:1px solid #ddd;margin:12px 0}</style><h1>LibreChat</h1><pre># LibreChat: external application verification
+
+Run: 7bb65461-dc03-435f-8b88-982fdfee36ca · StreamTrust 0.13.0 · exit 0
+
+{&quot;EXPECTED_DIFFERENCE&quot;:1,&quot;PASS&quot;:4}
+
+| Scenario | Repetition | Result |
+|---|---:|---|
+| memory.create-reload | 1 | EXPECTED_DIFFERENCE |
+| memory.cross-conversation | 1 | PASS |
+| memory.update | 1 | PASS |
+| memory.delete | 1 | PASS |
+| memory.access-isolation | 1 | PASS |
+
+## Assertion differences
+
+    memory.create-reload #1 (raw FAIL) EXPECTED_DIFFERENCE — Memory visible after reload — Synthetic test of a hidden memory entry
+
+
+
+PASS covers only the adapter&apos;s declared assertions. FAIL needs review before attribution to an upstream defect. UNSUPPORTED is not a pass. HARNESS_ERROR is inconclusive. See report.json for evidence and junit.xml for CI results.
+</pre><a href="report.json">JSON evidence</a> · <a href="junit.xml">JUnit</a><details><summary>memory.create-reload #1: EXPECTED_DIFFERENCE</summary><pre>{
+  &quot;scenario&quot;: &quot;memory.create-reload&quot;,
+  &quot;repetition&quot;: 1,
+  &quot;classification&quot;: &quot;EXPECTED_DIFFERENCE&quot;,
+  &quot;durationMs&quot;: 1163,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;Original memory saved in database and API&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Memory visible before reload&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Memory visible after reload&quot;,
+      &quot;passed&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;Memory still stored after reload&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;conversations&quot;: 0,
+    &quot;accounts&quot;: 1
+  },
+  &quot;rawClassification&quot;: &quot;FAIL&quot;,
+  &quot;differences&quot;: [
+    {
+      &quot;assertion&quot;: &quot;Memory visible after reload&quot;,
+      &quot;reason&quot;: &quot;Synthetic test of a hidden memory entry&quot;,
+      &quot;status&quot;: &quot;EXPECTED_DIFFERENCE&quot;
+    }
+  ]
+}</pre></details><details><summary>memory.cross-conversation #1: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;memory.cross-conversation&quot;,
+  &quot;repetition&quot;: 1,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 2409,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;Original memory saved in database and API&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;User turn 1 contains no seeded values&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;First conversation receives original memory&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;User turn 2 contains no seeded values&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;New conversation receives saved memory&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;conversations&quot;: 2,
+    &quot;accounts&quot;: 1
+  }
+}</pre></details><details><summary>memory.update #1: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;memory.update&quot;,
+  &quot;repetition&quot;: 1,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 2282,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;Original memory saved in database and API&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;User turn 1 contains no seeded values&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;First conversation receives original memory&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Only updated value stored&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;User turn 2 contains no seeded values&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;New value reaches model&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Outdated value absent from request&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;conversations&quot;: 2,
+    &quot;accounts&quot;: 1
+  }
+}</pre></details><details><summary>memory.delete #1: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;memory.delete&quot;,
+  &quot;repetition&quot;: 1,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 2294,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;Original memory saved in database and API&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;User turn 1 contains no seeded values&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;First conversation receives original memory&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Deleted memory removed from database and API&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;User turn 2 contains no seeded values&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Unrelated memory still reaches model&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Deleted value absent from request&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;conversations&quot;: 2,
+    &quot;accounts&quot;: 1
+  }
+}</pre></details><details><summary>memory.access-isolation #1: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;memory.access-isolation&quot;,
+  &quot;repetition&quot;: 1,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 2331,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;Original memory saved in database and API&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Same key retains separate user values&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Private values absent from other user catalogs&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;User turn 1 contains no seeded values&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;User turn 2 contains no seeded values&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Both users receive their own memory&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Neither request contains the other user memory&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;conversations&quot;: 2,
+    &quot;accounts&quot;: 2,
+    &quot;ownerValueInSecondInstructions&quot;: false
+  }
+}</pre></details>
