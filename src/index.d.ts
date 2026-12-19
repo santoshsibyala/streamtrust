@@ -1,5 +1,11 @@
 export const VERSION: string;
-export type Classification = 'PASS' | 'FAIL' | 'UNSUPPORTED' | 'HARNESS_ERROR';
+export interface ExpectedDifference {
+  adapter: string;
+  scenario: string;
+  assertion: string;
+  reason: string;
+}
+export type Classification = 'EXPECTED_DIFFERENCE' | 'PASS' | 'FAIL' | 'UNSUPPORTED' | 'HARNESS_ERROR';
 export interface Check {
   name: string;
   passed: boolean;
@@ -33,6 +39,12 @@ export interface CaseResult {
   scenario: string;
   repetition: number;
   classification: Classification;
+  rawClassification?: 'PASS' | 'FAIL';
+  differences?: Array<{
+    assertion: string;
+    reason: string;
+    status: 'EXPECTED_DIFFERENCE' | 'UNEXPECTED_PASS' | 'MISSING_ASSERTION';
+  }>;
   durationMs: number;
   checks: Check[];
   evidence?: unknown;
@@ -55,13 +67,13 @@ export interface Report {
   complete: boolean;
   exitCode: number;
 }
-export function classifyExternal(result: unknown): Classification;
+export function classifyExternal(result: unknown): Exclude<Classification, 'EXPECTED_DIFFERENCE'>;
 export function validateAdapter(adapter: unknown): void;
 export function runVerification(
   adapter: ExternalAppAdapter,
   outputDir: string,
   repetitions?: number,
-  options?: { signal?: AbortSignal; runId?: string },
+  options?: { signal?: AbortSignal; runId?: string; expectedDifferences?: readonly ExpectedDifference[] },
 ): Promise<Report>;
 export function verifyExternal(
   adapter: ExternalAppAdapter,

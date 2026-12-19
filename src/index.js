@@ -1,3 +1,4 @@
+import { compileDifferences, applyDifferences } from './differences.js';
 import { mkdir, writeFile, rename, access } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -73,20 +74,36 @@ export async function writeReports(outputDir, report) {
       },
     ),
   );
+  const differenceText = r => r.differences?.map(d =>
+    `${r.scenario} #${r.repetition} (raw ${r.rawClassification}) ${d.status} — ${d.assertion} — ${d.reason}`
+  ).join('\n') ?? '';
+  const details = rows.filter(r => r.differences).map(differenceText);
+  const policyNotes = details.length ? '\n## Assertion differences\n\n' +
+    details.join('\n').split('\n').map(line => '    ' + line).join('\n') + '\n' : '';
   const suiteCases = report.suiteErrors
     .map(
       (error, i) =>
         `<testcase classname="streamtrust" name="harness-${i}"><error message="${escape(error)}"/></testcase>`,
     )
     .join('');
-  const cases = rows
-    .map(
-      (r) =>
-        `<testcase classname="${escape(report.adapter)}" name="${escape(r.scenario)}-${r.repetition}" time="${r.durationMs / 1000}">${r.classification === 'UNSUPPORTED' ? `<skipped message="${escape(r.unsupported)}"/>` : r.classification === 'HARNESS_ERROR' ? `<error message="${escape(r.error || 'Invalid adapter observation')}"/>` : r.classification === 'FAIL' ? `<failure message="Invariant check failed">${escape(JSON.stringify(r.checks))}</failure>` : ''}</testcase>`,
-    )
-    .join('');
-  const junit = `<?xml version="1.0" encoding="UTF-8"?><testsuite name="${escape(report.adapter)}" tests="${rows.length + report.suiteErrors.length}" failures="${report.counts.FAIL ?? 0}" errors="${(report.counts.HARNESS_ERROR ?? 0) + report.suiteErrors.length}" skipped="${report.counts.UNSUPPORTED ?? 0}">${cases}${suiteCases}</testsuite>`;
-  const md = `# ${report.adapter}: external application verification\n\nRun: ${report.runId} · StreamTrust ${VERSION} · exit ${report.exitCode}\n\n${JSON.stringify(report.counts)}\n\n| Scenario | Repetition | Result |\n|---|---:|---|\n${rows.map((r) => `| ${r.scenario} | ${r.repetition} | ${r.classification} |`).join('\n')}\n\n${report.suiteErrors.map((e) => `Harness error: ${e}`).join('\n')}\n\nPASS covers only the adapter's declared assertions. FAIL needs review before attribution to an upstream defect. UNSUPPORTED is not a pass. HARNESS_ERROR is inconclusive. See report.json for evidence and junit.xml for CI results.\n`;
+  const cases = rows.map(r => {
+    let outcome = '';
+    if (r.classification === 'EXPECTED_DIFFERENCE')
+      outcome = '<skipped message="EXPECTED_DIFFERENCE"/>';
+    else if (r.classification === 'UNSUPPORTED')
+      outcome = `<skipped message="${escape(r.unsupported)}"/>`;
+    else if (r.classification === 'HARNESS_ERROR')
+      outcome = `<error message="${escape(r.error || 'Invalid adapter observation')}"/>`;
+    else if (r.classification === 'FAIL') {
+      const message = r.differences?.some(d => d.status === 'UNEXPECTED_PASS')
+        ? 'Unexpected pass: review expected differences' : 'Invariant check failed';
+      outcome = `<failure message="${message}">${escape(JSON.stringify(r.checks))}</failure>`;
+    }
+    const policy = r.differences ? `<system-out>${escape(differenceText(r))}</system-out>` : '';
+    return `<testcase classname="${escape(report.adapter)}" name="${escape(r.scenario)}-${r.repetition}" time="${r.durationMs / 1000}">${outcome}${policy}</testcase>`;
+  }).join('');
+  const junit = `<?xml version="1.0" encoding="UTF-8"?><testsuite name="${escape(report.adapter)}" tests="${rows.length + report.suiteErrors.length}" failures="${report.counts.FAIL ?? 0}" errors="${(report.counts.HARNESS_ERROR ?? 0) + report.suiteErrors.length}" skipped="${(report.counts.UNSUPPORTED ?? 0) + (report.counts.EXPECTED_DIFFERENCE ?? 0)}">${cases}${suiteCases}</testsuite>`;
+  const md = `# ${report.adapter}: external application verification\n\nRun: ${report.runId} · StreamTrust ${VERSION} · exit ${report.exitCode}\n\n${JSON.stringify(report.counts)}\n\n| Scenario | Repetition | Result |\n|---|---:|---|\n${rows.map((r) => `| ${r.scenario} | ${r.repetition} | ${r.classification} |`).join('\n')}\n${policyNotes}\n${report.suiteErrors.map((e) => `Harness error: ${e}`).join('\n')}\n\nPASS covers only the adapter's declared assertions. FAIL needs review before attribution to an upstream defect. UNSUPPORTED is not a pass. HARNESS_ERROR is inconclusive. See report.json for evidence and junit.xml for CI results.\n`;
   const html = `<!doctype html><meta charset="utf-8"><title>StreamTrust report</title><style>body{max-width:1000px;margin:40px auto;padding:20px;font:16px system-ui}pre{white-space:pre-wrap;overflow-wrap:anywhere}details{padding:12px;border:1px solid #ddd;margin:12px 0}</style><h1>${escape(report.adapter)}</h1><pre>${escape(md)}</pre><a href="report.json">JSON evidence</a> · <a href="junit.xml">JUnit</a>${rows.map((r) => `<details><summary>${escape(r.scenario)} #${r.repetition}: ${r.classification}</summary><pre>${escape(JSON.stringify(r, null, 2))}</pre>${screenshots.has(`${r.scenario}-${r.repetition}.png`) ? `<img style="max-width:100%" alt="Scenario screenshot" src="${r.scenario}-${r.repetition}.png">` : ''}</details>`).join('')}`;
   for (const [name, value] of Object.entries({
     'report.json': JSON.stringify(report, null, 2),
@@ -142,6 +159,7 @@ export async function runVerification(
     validateAdapter(adapter);
     name = adapter.name;
     scenarios = [...adapter.scenarios];
+    const policy = compileDifferences(options.expectedDifferences, name, scenarios);
     await mkdir(outputDir, { recursive: true });
     metadata = jsonSafe(await adapter.metadata());
     for (let repetition = 1; repetition <= repetitions; repetition++)
@@ -171,8 +189,11 @@ export async function runVerification(
               'Invalid adapter observation: require named boolean checks or explicit unsupported';
           if (classification === 'UNSUPPORTED')
             row.unsupported = observation.unsupported;
+          applyDifferences(row, policy.get(scenario));
           results.push(row);
-          console.log(`${classification} ${name} ${scenario} #${repetition}`);
+          for (const difference of row.differences ?? [])
+            console.log(`  ${difference.status} ${scenario} #${repetition}: ${difference.assertion}`);
+          console.log(`${row.classification} ${name} ${scenario} #${repetition}`);
         } catch (error) {
           results.push({
             scenario,
@@ -186,6 +207,7 @@ export async function runVerification(
         }
       }
   } catch (error) {
+    if (options.expectedDifferences !== undefined) console.error(String(error));
     suiteErrors.push(String(error));
   } finally {
     try {

@@ -4,11 +4,11 @@ This preset runs a **built local LibreChat checkout**, native browser UI and rea
 
 ## Optional suites
 
-Generate a fresh adapter with StreamTrust 0.11.0. Start in an empty verification directory with Node 24 and npm 11. Keep your application checkout separate.
+Generate a fresh adapter with StreamTrust 0.13.0. Start in an empty verification directory with Node 24 and npm 11. Keep your application checkout separate.
 
 ```sh
 npm init -y
-npm install --save-dev --save-exact streamtrust@0.11.0
+npm install --save-dev --save-exact streamtrust@0.13.0
 npx --no-install streamtrust init integration --preset librechat
 (cd integration && npm install && npx playwright install --with-deps chromium)
 export STREAMTRUST_LIBRECHAT_ROOT="$PWD/LibreChat"
@@ -19,6 +19,31 @@ STREAMTRUST_LIBRECHAT_SUITES=effects npx --no-install streamtrust verify \
 ```
 
 For an existing clean, built v0.8.9 checkout set the root to its absolute path and skip setup. For committed patches, set `STREAMTRUST_LIBRECHAT_COMMIT=current` instead of the pinned SHA. Choose `effects`, `schedules`, `memory`, `prompts`, `agents`, `mcp`, `chat` (default), a comma-separated combination or `all` (31 scenarios). Only the Agent, MCP and effects suites require local stdio MCP. Run one verifier per checkout. Use the same environment variable in CI.
+
+## Intentional differences in patched builds
+
+Run the CLI without rules first. If a patch deliberately hides a memory after reload, for example, confirm that the saved value is still correct. Only then consider a reviewed file such as `differences.json` for the patched checkout.
+
+```json
+[
+  {
+    "adapter": "LibreChat",
+    "scenario": "memory.create-reload",
+    "assertion": "Memory visible after reload",
+    "reason": "Our compact settings panel hides saved entries after reload"
+  }
+]
+```
+
+```sh
+STREAMTRUST_LIBRECHAT_COMMIT=current STREAMTRUST_LIBRECHAT_SUITES=memory \
+  npx --no-install streamtrust verify --adapter integration/adapter.mjs \
+  --expected-differences differences.json --repetitions 3 --timeout-ms 900000
+```
+
+A matching failure is `EXPECTED_DIFFERENCE` and leaves the storage assertion enforced. On stock v0.8.9 the visibility check should pass, so this example deliberately fails CI with `UNEXPECTED_PASS`. Remove the rule when the patch no longer applies. A missing selector that prevents observation remains a harness error. Rules match assertion names, so a new cause of the same failure can also match. Use a custom check when the alternative behavior itself needs validation.
+
+Use a CLI step for this option. The existing Action has no policy input. The standard CI example below runs without rules. Keep policy reasons short and free of personal data and secrets because they appear in reports.
 
 ## MCP side-effect checks
 
@@ -60,7 +85,7 @@ The five CI controls simulate bad observations. Set `STREAMTRUST_FIXTURE_FAULT` 
 
 ## Memory checks
 
-Use the fresh 0.11.0 adapter and v0.8.9 checkout above. Set `STREAMTRUST_LIBRECHAT_SUITES=memory` for these five scenarios. The temporary server enables manual personal memory. StreamTrust writes synthetic preferences through LibreChat's authenticated memory API, compares the API with MongoDB's `memoryentries` collection and drives Chromium. For model delivery it inspects requests to a scripted local provider. The user question contains no saved value.
+Use the fresh 0.13.0 adapter and v0.8.9 checkout above. Set `STREAMTRUST_LIBRECHAT_SUITES=memory` for these five scenarios. The temporary server enables manual personal memory. StreamTrust writes synthetic preferences through LibreChat's authenticated memory API, compares the API with MongoDB's `memoryentries` collection and drives Chromium. For model delivery it inspects requests to a scripted local provider. The user question contains no saved value.
 
 | Scenario | Required observations |
 | --- | --- |
@@ -108,11 +133,11 @@ Completed chat turns also check the final answer in the browser and MongoDB befo
 
 ## Installation
 
-Use Node.js 24 and npm 11. In a separate verification project, install StreamTrust 0.11.0 from npm:
+Use Node.js 24 and npm 11. In a separate verification project, install StreamTrust 0.13.0 from npm:
 
 ```sh
 npm init -y
-npm install --save-dev --save-exact streamtrust@0.11.0
+npm install --save-dev --save-exact streamtrust@0.13.0
 npx streamtrust init streamtrust-librechat --preset librechat
 (cd streamtrust-librechat && npm install && npx playwright install --with-deps chromium)
 ```
@@ -124,7 +149,7 @@ Use Node.js 24 and npm 11 for this preset. Commit the generated adapter and your
 ```sh
 export STREAMTRUST_LIBRECHAT_ROOT="$PWD/.cache/librechat"
 node streamtrust-librechat/setup.mjs
-npx streamtrust@0.11.0 verify --adapter streamtrust-librechat/adapter.mjs --repetitions 3 --timeout-ms 900000
+npx streamtrust@0.13.0 verify --adapter streamtrust-librechat/adapter.mjs --repetitions 3 --timeout-ms 900000
 ```
 
 The setup script clones and builds commit `a378657583567310c841d652b0f6b00c83e2bd6b`. It refuses to reset an existing or dirty checkout. The verifier starts its own loopback-only server, chooses an available port, creates a synthetic test user, and tears down its browser, provider and disposable database. The preset refuses checkouts containing `.env`, `.env.local` or `.env.production`. Do not place production configuration in this checkout.
@@ -175,7 +200,7 @@ In your verification project, install once and commit package.json/package-lock.
 
 Use a fresh report directory for each job. Restrict workflow permissions to `contents: read`, set a 30-minute job timeout, and use normal pull-request workflows without production secrets. To verify your fork, replace the build step with checkout/build of the intended commit and pass its SHA to the verifier.
 
-Exit 0 means all declared checks passed; 1 means failed or unsupported checks; 2 means setup, timeout, or harness error. Keep the exit status: do not use `continue-on-error`. Inspect reports before calling a failure an upstream defect.
+Without rules, exit 0 means all declared checks passed; 1 means failed or unsupported checks; 2 means setup, timeout, or harness error. Keep the exit status: do not use `continue-on-error`. Inspect reports before calling a failure an upstream defect.
 
 ## Running in your own CI
 
@@ -198,7 +223,7 @@ To use the published GitHub Action, keep the checkout, dependency installation, 
   uses: santoshsibyala/streamtrust-action@v1
   with:
     adapter: streamtrust-librechat/adapter.mjs
-    version: '0.11.0'
+    version: '0.13.0'
     node-version: '24'
     output: reports/librechat
     repetitions: '3'
