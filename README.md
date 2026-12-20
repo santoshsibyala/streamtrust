@@ -10,7 +10,7 @@ StreamTrust checks that what users see in an AI chat app after Stop, Retry or re
 
 Free and open source under the MIT license.
 
-[Releases / What's new](https://github.com/santoshsibyala/streamtrust/releases) · [CHANGELOG](CHANGELOG.md) · [Six-app study](https://santoshsibyala.github.io/streamtrust/blog/six-chat-apps/)
+[Releases / What's new](https://github.com/santoshsibyala/streamtrust/releases) · [CHANGELOG](CHANGELOG.md) · [CI results](https://santoshsibyala.github.io/streamtrust/pilot/compatibility.html) · [MCP retry study](https://santoshsibyala.github.io/streamtrust/blog/mcp-lost-acknowledgment/) · [Six-app study](https://santoshsibyala.github.io/streamtrust/blog/six-chat-apps/)
 
 StreamTrust is a CI check for streaming applications such as AI chat. Its reusable checks compare what was displayed with what the application authoritatively saved and report disagreements as failed checks. It does not replace Playwright: Playwright drives the browser, and the bundled presets use it inside their adapters.
 
