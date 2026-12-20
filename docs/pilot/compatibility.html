@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compatibility | StreamTrust</title><link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="compatibility.css"></head>
+<body><nav><a class="brand" href="index.html"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#096c58"/><path d="M8 12h14M8 18h8M8 24h5M18 22l4 4 7-10" fill="none" stroke="#aef6d8" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>StreamTrust</a><div class="row"><a class="wide" href="index.html#start">Get started</a><a href="help.html">Help</a><a href="https://github.com/santoshsibyala/streamtrust">GitHub ↗</a></div></nav><main>
+<header><span class="tag">Compatibility &nbsp; / &nbsp; GitHub Actions</span>
+<h1>What passed in CI?</h1>
+<p>Check the exact revision before comparing results with your app. Each row links to a GitHub run. Expand it to see the individual checks.</p>
+<div class="legend">Snapshot through 2026-12-20 UTC &nbsp; · &nbsp; <a href="compatibility.json">Download results (JSON)</a></div></header>
+<div class="filters" hidden><button data-filter="all" aria-pressed="true">All results</button><button data-filter="apps" aria-pressed="false">Application builds</button><button data-filter="examples" aria-pressed="false">Examples</button></div>
+<section aria-label="CI results"><article class="ok"><div class="info">
+        <h2>LibreChat</h2><div class="pin"><a href="https://github.com/LibreChat-AI/LibreChat/tree/d4e85d2205c78413ee27d631d7e3b7313556f21d">v0.8.9 · d4e85d220</a></div></div>
+        <div class="scope">Chat, agents, MCP, prompts, memory and scheduled chats. Schedules use Run Now.</div>
+        <div class="score"><strong>Passed</strong> 93/93 runs</div>
+        <div class="proof"><a href="https://github.com/santoshsibyala/streamtrust/actions/runs/50522744996">Run 50522744996 ↗</a><br>2026-12-19 UTC</div>
+        <details><summary>31 scenarios · View results</summary><ul><li><span>persistence</span><b>3 PASS</b></li><li><span>cancellation</span><b>3 PASS</b></li><li><span>regeneration</span><b>3 PASS</b></li><li><span>error-retry</span><b>3 PASS</b></li><li><span>agent.create-reload</span><b>3 PASS</b></li><li><span>agent.instruction-delivery</span><b>3 PASS</b></li><li><span>agent.multi-step</span><b>3 PASS</b></li><li><span>agent.stop-between-steps</span><b>3 PASS</b></li><li><span>mcp.tool-discovery</span><b>3 PASS</b></li><li><span>mcp.tool-execution</span><b>3 PASS</b></li><li><span>mcp.error-recovery</span><b>3 PASS</b></li><li><span>mcp.duplicate-execution</span><b>3 PASS</b></li><li><span>prompt.create-reload</span><b>3 PASS</b></li><li><span>prompt.variable-substitution</span><b>3 PASS</b></li><li><span>prompt.update-version</span><b>3 PASS</b></li><li><span>prompt.access-isolation</span><b>3 PASS</b></li><li><span>memory.create-reload</span><b>3 PASS</b></li><li><span>memory.cross-conversation</span><b>3 PASS</b></li><li><span>memory.update</span><b>3 PASS</b></li><li><span>memory.delete</span><b>3 PASS</b></li><li><span>memory.access-isolation</span><b>3 PASS</b></li><li><span>schedule.create-reload</span><b>3 PASS</b></li><li><span>schedule.execute</span><b>3 PASS</b></li><li><span>schedule.pause-resume</span><b>3 PASS</b></li><li><span>schedule.delete</span><b>3 PASS</b></li><li><span>schedule.duplicate-execution</span><b>3 PASS</b></li><li><span>mcp.disconnect-during-execution</span><b>3 PASS</b></li><li><span>mcp.complete-while-disconnected</span><b>3 PASS</b></li><li><span>mcp.lost-acknowledgment</span><b>3 PASS</b></li><li><span>mcp.idempotent-retry</span><b>3 PASS</b></li><li><span>mcp.crash-after-commit</span><b>3 PASS</b></li></ul>
+        CLI 0.14.0 · <a href="https://github.com/santoshsibyala/streamtrust/commit/44f8d2505783f1a942c9429e85da9cc61303cfb9">Source 44f8d2505</a> · Workflow success</details></article><article class="ok"><div class="info">
+        <h2>LibreChat · chat only</h2><div class="pin"><a href="https://github.com/LibreChat-AI/LibreChat/tree/a378657583567310c841d652b0f6b00c83e2bd6b">a37865758</a></div></div>
+        <div class="scope">Separate default revision. Only the chat suite runs here.</div>
+        <div class="score"><strong>Passed</strong> 12/12 runs</div>
+        <div class="proof"><a href="https://github.com/santoshsibyala/streamtrust/actions/runs/50522744996">Run 50522744996 ↗</a><br>2026-12-19 UTC</div>
+        <details><summary>4 scenarios · View results</summary><ul><li><span>persistence</span><b>3 PASS</b></li><li><span>cancellation</span><b>3 PASS</b></li><li><span>regeneration</span><b>3 PASS</b></li><li><span>error-retry</span><b>3 PASS</b></li></ul>
+        CLI 0.14.0 · <a href="https://github.com/santoshsibyala/streamtrust/commit/44f8d2505783f1a942c9429e85da9cc61303cfb9">Source 44f8d2505</a> · Workflow success</details></article><article class="ok"><div class="info">
+        <h2>Open WebUI</h2><div class="pin"><a href="https://github.com/open-webui/open-webui/tree/c38885a1a737da4968f157092f304f3b5481d0bf">c38885a1a</a></div></div>
+        <div class="scope">Saved answers, provider abort, branch selection and recovery after a saved error.</div>
+        <div class="score"><strong>Passed</strong> 12/12 runs</div>
+        <div class="proof"><a href="https://github.com/santoshsibyala/streamtrust/actions/runs/50522744946">Run 50522744946 ↗</a><br>2026-12-19 UTC</div>
+        <details><summary>4 scenarios · View results</summary><ul><li><span>persistence</span><b>3 PASS</b></li><li><span>cancellation.provider-abort-saved-partial</span><b>3 PASS</b></li><li><span>regeneration</span><b>3 PASS</b></li><li><span>error-retry</span><b>3 PASS</b></li></ul>
+        CLI 0.14.0 · <a href="https://github.com/santoshsibyala/streamtrust/commit/44f8d2505783f1a942c9429e85da9cc61303cfb9">Source 44f8d2505</a> · Workflow success</details></article><article class="ok"><div class="info">
+        <h2>NextChat</h2><div class="pin"><a href="https://github.com/ChatGPTNextWeb/NextChat/tree/1d3dc331512929a4b1d3e82354e72acce33b5c7a">1d3dc3315</a></div></div>
+        <div class="scope">Browser storage, saved partial replies, answer replacement and same-session recovery.</div>
+        <div class="score"><strong>Passed</strong> 12/12 runs</div>
+        <div class="proof"><a href="https://github.com/santoshsibyala/streamtrust/actions/runs/50522744973">Run 50522744973 ↗</a><br>2026-12-19 UTC</div>
+        <details><summary>4 scenarios · View results</summary><ul><li><span>persistence.saved-turn</span><b>3 PASS</b></li><li><span>cancellation.saved-partial</span><b>3 PASS</b></li><li><span>regeneration.replace-turn</span><b>3 PASS</b></li><li><span>error-retry.replace-turn-same-session</span><b>3 PASS</b></li></ul>
+        CLI 0.14.0 · <a href="https://github.com/santoshsibyala/streamtrust/commit/44f8d2505783f1a942c9429e85da9cc61303cfb9">Source 44f8d2505</a> · Workflow success</details></article><article class="ok"><div class="info">
+        <h2>RAGFlow</h2><div class="pin"><a href="https://github.com/infiniflow/ragflow/tree/43ee1ef65c11b15f6979c7a487fed7cc47a3da98">v1.1.0 · 43ee1ef65</a></div></div>
+        <div class="scope">Single and repeated citations after regeneration and reload, including preview text.</div>
+        <div class="score"><strong>Passed</strong> 6/6 runs</div>
+        <div class="proof"><a href="https://github.com/santoshsibyala/streamtrust/actions/runs/50522744960">Run 50522744960 ↗</a><br>2026-12-19 UTC</div>
+        <details><summary>2 scenarios · View results</summary><ul><li><span>citation.regenerate-reload</span><b>3 PASS</b></li><li><span>citation.multi-regenerate-reload</span><b>3 PASS</b></li></ul>
+        CLI 0.14.0 · <a href="https://github.com/santoshsibyala/streamtrust/commit/44f8d2505783f1a942c9429e85da9cc61303cfb9">Source 44f8d2505</a> · Workflow success</details></article><article class="ok"><div class="info">
+        <h2>Vercel AI SDK</h2><div class="pin">ai 7.0.138</div></div>
+        <div class="scope">Bundled reference application with scripted replies. Separate from Vercel Chatbot.</div>
+        <div class="score"><strong>Passed</strong> 12/12 runs</div>
+        <div class="proof"><a href="https://github.com/santoshsibyala/streamtrust/actions/runs/50523753117">Run 50523753117 ↗</a><br>2026-12-19 UTC</div>
+        <details><summary>4 scenarios · View results</summary><ul><li><span>persistence</span><b>3 PASS</b></li><li><span>cancellation</span><b>3 PASS</b></li><li><span>regeneration</span><b>3 PASS</b></li><li><span>error-retry</span><b>3 PASS</b></li></ul>
+        CLI 0.14.0 · <a href="https://github.com/santoshsibyala/streamtrust/commit/93c915126fbe0eb3eead792f7153734d5ba6a67d">Source 93c915126</a> · Workflow success</details></article><article class="ok"><div class="info">
+        <h2>HTTP/SSE demo</h2><div class="pin">Action smoke test</div></div>
+        <div class="scope">Published Action running the bundled teaching fixture without a browser.</div>
+        <div class="score"><strong>Passed</strong> 9/9 runs</div>
+        <div class="proof"><a href="https://github.com/santoshsibyala/streamtrust/actions/runs/50571446840">Run 50571446840 ↗</a><br>2026-12-20 UTC</div>
+        <details><summary>3 scenarios · View results</summary><ul><li><span>persistence.http-sse</span><b>3 PASS</b></li><li><span>cancellation.http-sse</span><b>3 PASS</b></li><li><span>retry.http-sse</span><b>3 PASS</b></li></ul>
+        CLI 0.14.0 · <a href="https://github.com/santoshsibyala/streamtrust/commit/379915ce822500b6537cc6ad7e88c59a2597f884">Source 379915ce8</a> · Workflow success</details></article></section>
+<aside><h2>Reading the results</h2><p>Each run is one repetition of a scenario. Counts show baseline passes over attempts. Intentional faults and policy controls are excluded. Review flags any other outcome or an unsuccessful workflow.</p><p>These are controlled tests on pinned versions. They do not establish compatibility with your deployment. The snapshot stays dated until the next verified refresh.</p>
+<a href="../blog/mcp-lost-acknowledgment/">Read the MCP retry study →</a> · <a href="quickstart.html">Run your first check →</a></aside></main>
+<script>
+const filters=document.querySelector('.filters');
+filters.hidden=false;
+for (const button of filters.children) button.onclick=()=>{
+ for (const other of filters.children) other.setAttribute('aria-pressed',String(other===button));
+ for (const card of document.querySelectorAll('article')) {
+ const app=!!card.querySelector('.pin a');
+ card.hidden=button.dataset.filter==='apps'?!app:button.dataset.filter==='examples'?app:false;
+ }
+};
+</script></body></html>

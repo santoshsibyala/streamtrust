@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your AI agent created a ticket. What happens if the acknowledgment is lost? | StreamTrust</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#202936;background:#fff;font:1.12rem/1.65 Georgia,serif}main{max-width:46rem;margin:auto;padding:2rem 1.2rem 4rem}h1,h2,th{font-family:system-ui,sans-serif;line-height:1.2}h1{font-size:clamp(2rem,5vw,3rem)}h2{margin-top:2em}a{color:#185388;text-underline-offset:.15em}table{border-collapse:collapse;width:100%;font-size:.94em}td,th{padding:.55em;text-align:left;border-bottom:1px solid #ccd2d6;vertical-align:top}code{font-size:.85em;overflow-wrap:anywhere}pre{background:#f1f4f6;padding:1em;overflow:auto}pre code{overflow-wrap:normal}
+nav,footer{font:600 .94rem/1.6 system-ui,sans-serif}footer{border-top:1px solid #ccd2d6;margin-top:2em;padding-top:1em}a{color:#006856}th,td{overflow-wrap:anywhere}th{background:#edf5f0}
+@media(max-width:600px){table{display:block;overflow:auto}th,td{min-width:8em}th:nth-child(3),td:nth-child(3){min-width:6em}main{padding:1rem}body{font-size:1.04rem}}
+</style></head><body><main><nav><a href="../../pilot/">StreamTrust</a> · <a href="../../pilot/compatibility.html">CI results</a></nav><article><h1>Your AI agent created a ticket. What happens if the acknowledgment is lost?</h1>
+<p>The ticket was already in the database when the tool timed out. I clicked Regenerate. A second ticket appeared.</p>
+<p>My first explanation was that the missing acknowledgment had caused the duplicate. Then I ran the same test with the acknowledgment delivered. I still got two tickets, every time.</p>
+<p>That comparison changed the question I wanted my test to answer. When a tool runs again, how does it know whether the user wants a second ticket or the result of the first one?</p>
+<h2>Make the failure happen after the write</h2>
+<p>I ran <a href="https://github.com/LibreChat-AI/LibreChat/tree/d4e85d2205c78413ee27d631d7e3b7313556f21d">LibreChat v0.8.9</a> locally with a real browser, a scripted model provider and a small Model Context Protocol (MCP) server. The tool created synthetic support tickets in SQLite. No requests went to a real support queue.</p>
+<p>For each trial I gave the operation a fresh key. The first time the tool received the request, it committed a ticket, closed the database and recorded the commit. Then I could let the tool return normally, keep it silent or stop its process before it replied.</p>
+<p>In the silent case, the client waited two seconds before timing out. The scripted provider finished the chat turn with the same neutral message whether the tool had succeeded or failed. That kept the visible response from giving away the result.</p>
+<p>After the turn finished, I waited another three seconds and read the ticket store. Across all 20 qualifying trials I saw one dispatch and one ticket at this point. I saw no automatic replay during that window.</p>
+<p>Then I clicked Regenerate once.</p>
+<p>Regenerate starts another model generation. I deliberately scripted that generation to request the same operation again, with the same key and a different tool-call ID. That distinction matters. A real model might ask for clarification, check the ticket status or do nothing. I wanted to know what happened <em>if</em> it tried again.</p>
+<h2>Two calls, one ticket?</h2>
+<p>Here is what I found after reloading the conversation and reading the database again. Each row covers five qualifying trials.</p>
+<table>
+<thead>
+<tr>
+<th>First call</th>
+<th>Tool behavior on the next attempt</th>
+<th style="text-align:right">Trials with duplicate tickets</th>
+<th>Result returned on the second attempt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Timed out after commit</td>
+<td>Insert another row</td>
+<td style="text-align:right">5/5</td>
+<td>New ticket in 5/5</td>
+</tr>
+<tr>
+<td>Timed out after commit</td>
+<td>Reuse the ticket for the same key</td>
+<td style="text-align:right">0/5</td>
+<td>Original ticket in 5/5</td>
+</tr>
+<tr>
+<td>Acknowledged normally</td>
+<td>Insert another row</td>
+<td style="text-align:right">5/5</td>
+<td>New ticket in 5/5</td>
+</tr>
+<tr>
+<td>Process exited after commit</td>
+<td>Connection unavailable</td>
+<td style="text-align:right">0/5</td>
+<td>No successful result in 5/5</td>
+</tr>
+</tbody>
+</table>
+<p>The third row is the comparison I almost missed. Even when the original tool result reached the model, the scripted second generation still requested the write. A tool that inserts a row on every call did exactly that. The experiment gives me no reason to blame LibreChat for spontaneously replaying a request.</p>
+<p>The second and fourth rows both ended with one ticket. Only one of them would let a user recover the ticket number.</p>
+<p>In the second row the tool received the second request. Inside an immediate SQLite transaction, it looked up the key before deciding whether to insert a row. It found the ticket and returned its number. In the fourth row the tool process was gone. The connection could no longer carry the retry. If my only assertion had been “there is one ticket,” I would have missed the difference.</p>
+<p>The crash also affected the test setup. Four subsequent attempts in the same app process never reached the tool, even on their first call. I excluded those attempts because there was no committed write to recover. I started fresh app processes for the remaining four qualifying crash trials. I also excluded an earlier exploratory run with a different timeout.</p>
+<h2>What I would check in CI</h2>
+<p>I would start with a disposable tool that records enough information to answer four questions.</p>
+<ol>
+<li>How many requests left the application?</li>
+<li>How many reached the tool handler?</li>
+<li>How many durable records exist for this operation?</li>
+<li>After a retry, did the caller receive the original result?</li>
+</ol>
+<p>Count these separately. A browser reload can tell you what the chat remembers. The ticket store tells you what the tool actually changed.</p>
+<p>For a real ticket system I would first ask the team which action means “try the same request again” and which means “create another ticket.” Identical text alone cannot decide that. Two people can legitimately report the same problem. In this experiment the scripted provider supplied the stable key and the synthetic tool handled deduplication. Those are assumptions to verify in your own system.</p>
+<p>I would also switch off deduplication once in a disposable environment. If the check still passes when two rows exist for one operation, the test needs work.</p>
+<h2>Try the reusable checks</h2>
+<p>The table above comes from a local investigation with a modified StreamTrust 0.10.0 adapter. I later added five side-effect scenarios to the LibreChat preset. They cover a disconnect while the tool is running, completion while disconnected, a lost acknowledgment, retry with a stable key and a process exit after commit.</p>
+<p>The <a href="https://github.com/santoshsibyala/streamtrust/actions/runs/50522744996">StreamTrust 0.14.0 release candidate’s Ubuntu run</a> exercised each of those five scenarios three times. The retry check recovered the original ticket in all three runs. The process-exit check preserved one ticket in all three, with recovery false in all three. That check allows a closed transport. If your product promises immediate recovery, you need a stricter test.</p>
+<p>Follow the <a href="https://github.com/santoshsibyala/streamtrust/tree/v0.14.0/examples/librechat">LibreChat setup guide</a> in a fresh directory, using StreamTrust 0.14.0 and the v0.8.9 checkout above. After building LibreChat and installing Chromium, run the following from the directory containing the generated integration folder with the checkout environment variables still set.</p>
+<pre><code class="language-sh">STREAMTRUST_LIBRECHAT_SUITES=effects npx --no-install streamtrust verify \
+  --adapter integration/adapter.mjs --repetitions 3 --timeout-ms 900000
+</code></pre>
+<p>These are controlled local and CI experiments. They cannot tell us how often production models retry, or what a particular external ticketing API does with a repeated request.</p>
+<p>The next time a tool times out, try asking it for the ticket number before you ask it to create another ticket. Can your application tell the difference?</p>
+</article><footer><a href="../../pilot/compatibility.html">Check tested versions and CI results →</a></footer></main></body></html>

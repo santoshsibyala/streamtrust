@@ -1,0 +1,277 @@
+[
+  {
+    "name": "LibreChat",
+    "workflow": "librechat",
+    "note": "Chat, agents, MCP, prompts, memory and scheduled chats. Schedules use Run Now.",
+    "upstream": "LibreChat-AI/LibreChat",
+    "revision": "d4e85d2205c78413ee27d631d7e3b7313556f21d",
+    "version": "0.14.0",
+    "run": {
+      "id": "50522744996",
+      "sha": "44f8d2505783f1a942c9429e85da9cc61303cfb9",
+      "date": "2026-12-19",
+      "status": "success",
+      "attempt": 1
+    },
+    "scenarios": {
+      "persistence": {
+        "PASS": 3
+      },
+      "cancellation": {
+        "PASS": 3
+      },
+      "regeneration": {
+        "PASS": 3
+      },
+      "error-retry": {
+        "PASS": 3
+      },
+      "agent.create-reload": {
+        "PASS": 3
+      },
+      "agent.instruction-delivery": {
+        "PASS": 3
+      },
+      "agent.multi-step": {
+        "PASS": 3
+      },
+      "agent.stop-between-steps": {
+        "PASS": 3
+      },
+      "mcp.tool-discovery": {
+        "PASS": 3
+      },
+      "mcp.tool-execution": {
+        "PASS": 3
+      },
+      "mcp.error-recovery": {
+        "PASS": 3
+      },
+      "mcp.duplicate-execution": {
+        "PASS": 3
+      },
+      "prompt.create-reload": {
+        "PASS": 3
+      },
+      "prompt.variable-substitution": {
+        "PASS": 3
+      },
+      "prompt.update-version": {
+        "PASS": 3
+      },
+      "prompt.access-isolation": {
+        "PASS": 3
+      },
+      "memory.create-reload": {
+        "PASS": 3
+      },
+      "memory.cross-conversation": {
+        "PASS": 3
+      },
+      "memory.update": {
+        "PASS": 3
+      },
+      "memory.delete": {
+        "PASS": 3
+      },
+      "memory.access-isolation": {
+        "PASS": 3
+      },
+      "schedule.create-reload": {
+        "PASS": 3
+      },
+      "schedule.execute": {
+        "PASS": 3
+      },
+      "schedule.pause-resume": {
+        "PASS": 3
+      },
+      "schedule.delete": {
+        "PASS": 3
+      },
+      "schedule.duplicate-execution": {
+        "PASS": 3
+      },
+      "mcp.disconnect-during-execution": {
+        "PASS": 3
+      },
+      "mcp.complete-while-disconnected": {
+        "PASS": 3
+      },
+      "mcp.lost-acknowledgment": {
+        "PASS": 3
+      },
+      "mcp.idempotent-retry": {
+        "PASS": 3
+      },
+      "mcp.crash-after-commit": {
+        "PASS": 3
+      }
+    }
+  },
+  {
+    "name": "LibreChat \u00b7 chat only",
+    "workflow": "librechat",
+    "note": "Separate default revision. Only the chat suite runs here.",
+    "upstream": "LibreChat-AI/LibreChat",
+    "revision": "a378657583567310c841d652b0f6b00c83e2bd6b",
+    "version": "0.14.0",
+    "run": {
+      "id": "50522744996",
+      "sha": "44f8d2505783f1a942c9429e85da9cc61303cfb9",
+      "date": "2026-12-19",
+      "status": "success",
+      "attempt": 1
+    },
+    "scenarios": {
+      "persistence": {
+        "PASS": 3
+      },
+      "cancellation": {
+        "PASS": 3
+      },
+      "regeneration": {
+        "PASS": 3
+      },
+      "error-retry": {
+        "PASS": 3
+      }
+    }
+  },
+  {
+    "name": "Open WebUI",
+    "workflow": "open-webui",
+    "note": "Saved answers, provider abort, branch selection and recovery after a saved error.",
+    "upstream": "open-webui/open-webui",
+    "revision": "c38885a1a737da4968f157092f304f3b5481d0bf",
+    "version": "0.14.0",
+    "run": {
+      "id": "50522744946",
+      "sha": "44f8d2505783f1a942c9429e85da9cc61303cfb9",
+      "date": "2026-12-19",
+      "status": "success",
+      "attempt": 1
+    },
+    "scenarios": {
+      "persistence": {
+        "PASS": 3
+      },
+      "cancellation.provider-abort-saved-partial": {
+        "PASS": 3
+      },
+      "regeneration": {
+        "PASS": 3
+      },
+      "error-retry": {
+        "PASS": 3
+      }
+    }
+  },
+  {
+    "name": "NextChat",
+    "workflow": "nextchat",
+    "note": "Browser storage, saved partial replies, answer replacement and same-session recovery.",
+    "upstream": "ChatGPTNextWeb/NextChat",
+    "revision": "1d3dc331512929a4b1d3e82354e72acce33b5c7a",
+    "version": "0.14.0",
+    "run": {
+      "id": "50522744973",
+      "sha": "44f8d2505783f1a942c9429e85da9cc61303cfb9",
+      "date": "2026-12-19",
+      "status": "success",
+      "attempt": 1
+    },
+    "scenarios": {
+      "persistence.saved-turn": {
+        "PASS": 3
+      },
+      "cancellation.saved-partial": {
+        "PASS": 3
+      },
+      "regeneration.replace-turn": {
+        "PASS": 3
+      },
+      "error-retry.replace-turn-same-session": {
+        "PASS": 3
+      }
+    }
+  },
+  {
+    "name": "RAGFlow",
+    "workflow": "ragflow",
+    "note": "Single and repeated citations after regeneration and reload, including preview text.",
+    "upstream": "infiniflow/ragflow",
+    "revision": "43ee1ef65c11b15f6979c7a487fed7cc47a3da98",
+    "version": "0.14.0",
+    "run": {
+      "id": "50522744960",
+      "sha": "44f8d2505783f1a942c9429e85da9cc61303cfb9",
+      "date": "2026-12-19",
+      "status": "success",
+      "attempt": 1
+    },
+    "scenarios": {
+      "citation.regenerate-reload": {
+        "PASS": 3
+      },
+      "citation.multi-regenerate-reload": {
+        "PASS": 3
+      }
+    }
+  },
+  {
+    "name": "Vercel AI SDK",
+    "workflow": "vercel-ai",
+    "note": "Bundled reference application with scripted replies. Separate from Vercel Chatbot.",
+    "upstream": null,
+    "revision": "7.0.138",
+    "version": "0.14.0",
+    "run": {
+      "id": "50523753117",
+      "sha": "93c915126fbe0eb3eead792f7153734d5ba6a67d",
+      "date": "2026-12-19",
+      "status": "success",
+      "attempt": 1
+    },
+    "scenarios": {
+      "persistence": {
+        "PASS": 3
+      },
+      "cancellation": {
+        "PASS": 3
+      },
+      "regeneration": {
+        "PASS": 3
+      },
+      "error-retry": {
+        "PASS": 3
+      }
+    }
+  },
+  {
+    "name": "HTTP/SSE demo",
+    "workflow": "published-action",
+    "note": "Published Action running the bundled teaching fixture without a browser.",
+    "upstream": null,
+    "revision": "fixture",
+    "version": "0.14.0",
+    "run": {
+      "id": "50571446840",
+      "sha": "379915ce822500b6537cc6ad7e88c59a2597f884",
+      "date": "2026-12-20",
+      "status": "success",
+      "attempt": 1
+    },
+    "scenarios": {
+      "persistence.http-sse": {
+        "PASS": 3
+      },
+      "cancellation.http-sse": {
+        "PASS": 3
+      },
+      "retry.http-sse": {
+        "PASS": 3
+      }
+    }
+  }
+]
