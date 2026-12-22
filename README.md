@@ -18,7 +18,7 @@ StreamTrust is a CI check for streaming applications such as AI chat. Its reusab
 - **Repeated runs.** Each scenario runs N times and the report shows every repetition, because cancellation and retry bugs are often intermittent.
 - **Your contract, written down.** An adapter implements your app's start, stream, cancel, retry and saved-state operations; StreamTrust invokes the adapter scenarios and writes JSON, JUnit, Markdown and HTML reports.
 
-**Version:** `0.14.0`, an early 0.x release for independent teams. APIs and report formats may change before 1.0. The CLI is dependency-free, ESM, and requires Node.js 22+. MIT licensed. Browser and database libraries belong to your adapter and are not installed by StreamTrust.
+**Version:** `0.15.0` (unreleased candidate), an early 0.x release for independent teams. APIs and report formats may change before 1.0. The CLI is dependency-free, ESM, and requires Node.js 22+. MIT licensed. Browser and database libraries belong to your adapter and are not installed by StreamTrust.
 
 ## Expected differences (0.13.0)
 
@@ -119,7 +119,7 @@ Generate the Open WebUI preset with `npx streamtrust init open-webui`. The adapt
 
 ## RAGFlow integration
 
-Run `npx --yes streamtrust@0.14.0 init ragflow` to test whether original and regenerated answers retain their citation mappings after reload, including single citations and out-of-order, repeated citations within each answer. This preset uses Docker Compose, Chromium and a separate RAGFlow v1.1.0 checkout. See the [setup and controls](examples/ragflow/README.md) and [CI workflow](.github/workflows/ragflow.yml).
+Run `npx --no-install streamtrust init ragflow` after installing the candidate to test whether original and regenerated answers retain their citation mappings after reload, including single citations and out-of-order, repeated citations within each answer. This preset uses Docker Compose, Chromium and a separate RAGFlow v1.1.0 checkout by default. Set `STREAMTRUST_RAGFLOW_VERSION=v0.27.2` with the matching checkout for the older version used by Olares Market chart 1.0.38. See the [setup and controls](examples/ragflow/README.md) and [CI workflow](.github/workflows/ragflow.yml).
 
 ## Run from source
 
@@ -326,7 +326,7 @@ Local preparation: `npm pack` in this package directory runs the package tests a
 
 The published StreamTrust CLI has zero runtime dependencies: its package metadata declares no runtime dependencies. Browser presets install dependencies separately in their generated adapter folders:
 
-| Package | Declared version (as of 0.14.0) | License | Used by |
+| Package | Declared version (as of 0.15.0) | License | Used by |
 |---|---|---|---|
 | [Playwright](https://github.com/microsoft/playwright) | 1.64.1 | Apache-2.0 | All browser presets |
 | [MongoDB Node.js driver](https://github.com/mongodb/node-mongodb-native) (`mongodb`) | 6.20.0 | Apache-2.0 | LibreChat preset |

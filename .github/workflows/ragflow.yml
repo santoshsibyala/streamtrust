@@ -12,10 +12,15 @@ permissions:
   contents: read
 jobs:
   ragflow:
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [v1.1.0, v0.27.2]
     runs-on: ubuntu-latest
     timeout-minutes: 70
     env:
-      STREAMTRUST_RAGFLOW_ROOT: ${{ github.workspace }}/.cache/ragflow-v1.1.0
+      STREAMTRUST_RAGFLOW_VERSION: ${{ matrix.version }}
+      STREAMTRUST_RAGFLOW_ROOT: ${{ github.workspace }}/.cache/ragflow-${{ matrix.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -36,7 +41,7 @@ jobs:
           npx --no-install streamtrust init ragflow
           (cd ragflow && npm install && npx playwright install --with-deps chromium)
       - name: Fetch the pinned RAGFlow release
-        run: git clone --depth 1 --branch v1.1.0 https://github.com/infiniflow/ragflow.git "$STREAMTRUST_RAGFLOW_ROOT"
+        run: git clone --depth 1 --branch "$STREAMTRUST_RAGFLOW_VERSION" https://github.com/infiniflow/ragflow.git "$STREAMTRUST_RAGFLOW_ROOT"
       - name: Check citation persistence in disposable RAGFlow
         working-directory: ${{ runner.temp }}/consumer
         run: npx --no-install streamtrust verify --adapter ragflow/adapter.mjs --output reports/ragflow --repetitions 3 --timeout-ms 900000
@@ -46,7 +51,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: ragflow-safe-reports
+          name: ragflow-safe-reports-${{ matrix.version }}
           path: |
             ${{ runner.temp }}/consumer/reports/*/report.json
             ${{ runner.temp }}/consumer/reports/*/report.md

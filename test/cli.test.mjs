@@ -347,10 +347,25 @@ test('missing playwright gives a folder-specific recovery command only for that 
 test('ragflow shorthand scaffolds the full browser preset and checkout instructions', async t => {
   const cwd = await mkdtemp(join(tmpdir(), 'streamtrust-ragflow-'));
   t.after(() => rm(cwd, {recursive: true, force: true}));
-  const result = await run(['init', 'ragflow'], cwd);
+  const result = await run(['init', 'ragflow'], cwd, { STREAMTRUST_RAGFLOW_VERSION: undefined, STREAMTRUST_RAGFLOW_ROOT: undefined });
   assert.equal(result.code, 0, result.text);
-  if (!process.env.STREAMTRUST_RAGFLOW_ROOT) assert.match(result.text, /--branch v1\.1\.0/);
-  for (const file of ['adapter.mjs', 'fixture.mjs', 'checks.mjs', 'setup.mjs', 'stack.mjs', 'README.md']) {
+  assert.match(result.text, /--branch v1\.1\.0/);
+  for (const file of ['adapter.mjs', 'compat.mjs', 'fixture.mjs', 'checks.mjs', 'setup.mjs', 'stack.mjs', 'README.md']) {
     assert.ok((await readFile(join(cwd, 'ragflow', file), 'utf8')).length);
   }
+});
+
+test('ragflow validates the profile before writing and prints matching setup', async t => {
+  const cwd = await mkdtemp(join(tmpdir(), 'streamtrust-ragflow-version-'));
+  t.after(() => rm(cwd, {recursive: true, force: true}));
+  const generate = version => run(['init', 'trial', '--preset', 'ragflow'], cwd, {
+    STREAMTRUST_RAGFLOW_VERSION: version, STREAMTRUST_RAGFLOW_ROOT: undefined,
+  });
+  const invalid = await generate('latest');
+  assert.equal(invalid.code, 2);
+  assert.match(invalid.text, /STREAMTRUST_RAGFLOW_VERSION/);
+  const selected = await generate('v0.27.2');
+  assert.equal(selected.code, 0, selected.text);
+  assert.match(selected.text, /--branch v0\.27\.2 /);
+  assert.match(selected.text, /ragflow-v0\.27\.2/);
 });

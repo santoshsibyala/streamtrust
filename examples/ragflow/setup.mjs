@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import c from "node:crypto";
 import { join } from "node:path";
-export async function setup(repo, base, multi = false) {
+export async function setup(repo, base, dataset, multi = false) {
   const key = readFileSync(join(repo, "web/src/utils/index.ts"), "utf8").match(
     /BEGIN PUBLIC KEY-----(.*?)-----END/,
   )[1];
@@ -84,7 +84,7 @@ export async function setup(repo, base, multi = false) {
   let ds = await api("datasets", {
     name: "Launch",
     parse_type: 1,
-    parser_id: "general",
+    ...dataset,
   });
   let path = "datasets/" + ds.id + "/documents";
   const fd = new FormData();
