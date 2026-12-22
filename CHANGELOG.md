@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.0 (unreleased)
+
+- Added opt-in RAGFlow v0.27.2 compatibility for both citation scenarios following the [Olares request](https://github.com/beclab/apps/discussions/4328#discussioncomment-20618140). Set `STREAMTRUST_RAGFLOW_VERSION=v0.27.2` with the matching checkout. Regenerate older adapters in a fresh folder. The default remains v1.1.0.
+
 ## 0.14.0
 
 Thanks to [Linn (@IMaLLinn)](https://github.com/IMaLLinn) for contributing [PR #28](https://github.com/santoshsibyala/streamtrust/pull/28).

@@ -1,14 +1,16 @@
 # RAGFlow citation persistence
 
-`citation.regenerate-reload` checks whether each answer still cites its own passage after Regenerate and a page reload. `citation.multi-regenerate-reload` extends this to out-of-order and repeated citations within each answer. Both are app-specific contracts for RAGFlow v1.1.0. They use a real Chromium browser, the saved session API and a scripted OpenAI-compatible provider. No model key is needed.
+`citation.regenerate-reload` checks whether each answer still cites its own passage after Regenerate and a page reload. `citation.multi-regenerate-reload` extends this to out-of-order and repeated citations within each answer. Both are app-specific contracts for RAGFlow v1.1.0 (default) and v0.27.2 (opt-in). They use a real Chromium browser, the saved session API and a scripted OpenAI-compatible provider. No model key is needed.
 
 ## Local setup
+
+Before 0.15.0 is published, replace the npm registry install below with `npm install --save-dev /path/to/streamtrust-0.15.0.tgz` from a local `npm pack`. The Action example requires publication.
 
 Use Node 22+, Git, Docker with Compose v2 or later supporting include and JSON config, and a trusted clean RAGFlow checkout. Allow several GB for images and services. The local test used a Docker VM with about 9 GB of memory. Start in a fresh directory. If you have an older generated adapter, generate a new copy separately and port any customizations.
 
 ```sh
 npm init -y
-npm install --save-dev --save-exact streamtrust@0.14.0
+npm install --save-dev --save-exact streamtrust@0.15.0
 npx --no-install streamtrust init ragflow
 (cd ragflow && npm install && npx playwright install --with-deps chromium)
 export STREAMTRUST_RAGFLOW_ROOT="$PWD/.cache/ragflow-v1.1.0"
@@ -16,9 +18,26 @@ git clone --depth 1 --branch v1.1.0 https://github.com/infiniflow/ragflow.git "$
 npx --no-install streamtrust verify --adapter ./ragflow/adapter.mjs --repetitions 3 --timeout-ms 900000
 ```
 
-For a custom folder use `streamtrust init my-check --preset ragflow`. The checkout supplies Compose files and the public login encryption key. The preset verifies [the v1.1.0 commit](https://github.com/infiniflow/ragflow/tree/43ee1ef65c11b15f6979c7a487fed7cc47a3da98) and uses the official image pinned by digest in stack.mjs. RAGFlow is a separate [Apache-2.0 project](https://github.com/infiniflow/ragflow/blob/v1.1.0/LICENSE).
+For a custom folder use `streamtrust init my-check --preset ragflow`. The checkout supplies Compose files and the public login encryption key. The preset verifies [the v1.1.0 commit](https://github.com/infiniflow/ragflow/tree/43ee1ef65c11b15f6979c7a487fed7cc47a3da98) and uses the official image pinned by digest in compat.mjs. RAGFlow is a separate [Apache-2.0 project](https://github.com/infiniflow/ragflow/blob/v1.1.0/LICENSE).
 
 The preset starts a unique Compose project with MySQL, Elasticsearch 8.19.4 (overriding the tag's 8.11.3), Kvrocks, Silo, NATS and a Node fixture. Only the app HTTP port is published, on a random loopback port. Use a local Docker host. Each repetition uses a new synthetic user, browser context, dataset and chat. Normal cleanup removes the project and its volumes. Forced termination may leave a project with prefix stcite. Check Docker Compose projects before removing leftovers.
+
+## RAGFlow v0.27.2 compatibility
+
+For the version referenced by Olares Market chart 1.0.38, use a fresh directory with the 0.15.0 candidate installed. Run the following instead of the default initialization and checkout. Keep both variables set when verifying. Existing 0.14.0 adapters require regeneration in a new folder.
+
+```sh
+export STREAMTRUST_RAGFLOW_VERSION=v0.27.2
+export STREAMTRUST_RAGFLOW_ROOT="$PWD/.cache/ragflow-v0.27.2"
+git clone --depth 1 --branch v0.27.2 https://github.com/infiniflow/ragflow.git "$STREAMTRUST_RAGFLOW_ROOT"
+npx --no-install streamtrust init ragflow
+(cd ragflow && npm install && npx playwright install --with-deps chromium)
+npx --no-install streamtrust verify --adapter ./ragflow/adapter.mjs --repetitions 3 --timeout-ms 900000
+```
+
+The preset pairs [revision a024bea0](https://github.com/infiniflow/ragflow/tree/a024bea0cd93f39e6652a42bf84dd20c55bc560b) with the v0.27.2 image digest in `compat.mjs`. It uses Redis, reads the older chunk IDs, skips the welcome message and uses session references by answer position when message references are absent. English markers such as `Fig. 2` are read as `[2]`. Both versions use the same citation checks. This exercises the RAGFlow image in Docker Compose. It does not run an Olares cluster or perform an upgrade.
+
+Unset `STREAMTRUST_RAGFLOW_VERSION` and restore the v1.1.0 checkout path to return to the default. Other versions and mismatched checkouts are rejected.
 
 ## What counts as a pass
 
@@ -54,14 +73,14 @@ The four observation controls simulate errors in gathered observations or the br
 
 ## Run in CI
 
-On Ubuntu with Docker, run the setup steps above in the same job. Export the checkout path through the step environment. The workflow in `.github/workflows/ragflow.yml` uses the packed CLI and uploads the safe reports from the baseline and all controls. The [Action](https://github.com/santoshsibyala/streamtrust-action) can replace the verify command. Set `version` explicitly so the Action uses the same CLI as the generated adapter.
+For v0.27.2, set both variables in the Action environment to match the compatibility example. On Ubuntu with Docker, run the setup steps above in the same job. Export the checkout path through the step environment. The workflow in `.github/workflows/ragflow.yml` uses the packed CLI and uploads the safe reports from the baseline and all controls. The [Action](https://github.com/santoshsibyala/streamtrust-action) can replace the verify command. Set `version` explicitly so the Action uses the same CLI as the generated adapter.
 
 ```yaml
 - uses: santoshsibyala/streamtrust-action@v1
   env:
     STREAMTRUST_RAGFLOW_ROOT: ${{ github.workspace }}/.cache/ragflow-v1.1.0
   with:
-    version: '0.14.0'
+    version: '0.15.0'
     adapter: ./ragflow/adapter.mjs
     timeout-ms: '900000'
 ```

@@ -1,6 +1,7 @@
 import { chromium } from "playwright";
 import { setup } from "./setup.mjs";
-import { start, revision, image } from "./stack.mjs";
+import { profile, savedAnswers } from "./compat.mjs";
+import { start } from "./stack.mjs";
 import {
   evaluate,
   evaluateMulti,
@@ -10,8 +11,8 @@ import {
   validateFault,
 } from "./checks.mjs";
 
-async function observePreviews(p, count, hideFirstPreview = false) {
-  const markers = p.locator("bdi").filter({ hasText: /^\[\d+\]$/ });
+async function observePreviews(config, p, count, hideFirstPreview = false) {
+  const markers = p.locator("bdi").filter({ hasText: config.marker });
   await markers.nth(count - 1).waitFor().catch((e) => {
     if (e.name !== "TimeoutError") throw e;
   });
@@ -29,9 +30,9 @@ async function observePreviews(p, count, hideFirstPreview = false) {
   for (let i = 0; i < Math.min(count, markerCount); i++) {
     const marker = markers.nth(i);
     visibleAnswers.push(
-      await marker.evaluate(
+      config.normalize(await marker.evaluate(
         (node) => node.closest("p")?.innerText.trim() ?? "",
-      ),
+      )),
     );
     await marker.hover();
     const popup = p.getByText(/^The launch code for the orbital test is /);
@@ -56,10 +57,11 @@ async function observePreviews(p, count, hideFirstPreview = false) {
 }
 
 async function observe(stack, browser, fault, multi) {
-  const { base, root } = stack;
+  const { base, root, config } = stack;
   const { path, chat, auth, user, list, codes, api, wait } = await setup(
     root,
     base,
+    config.dataset,
     multi,
   );
   const sources = codes.map((code) => {
@@ -67,7 +69,7 @@ async function observe(stack, browser, fault, multi) {
     return {
       code,
       text,
-      id: list.chunks.find((x) => x.content === text)?.chunk_id,
+      id: list.chunks.find((x) => x.content === text)?.[config.chunkKey],
     };
   });
   if (
@@ -88,7 +90,7 @@ async function observe(stack, browser, fault, multi) {
       if (
         sources.every(
           (s, i) =>
-            Number(items.find((x) => x.chunk_id === s.id)?.available) ===
+            Number(items.find((x) => x[config.chunkKey] === s.id)?.available) ===
             enabled[i],
         )
       )
@@ -135,16 +137,7 @@ async function observe(stack, browser, fault, multi) {
         const s = await api(
           "chats/" + chat.id + "/sessions/" + sid + "?include_reference=true",
         );
-        rows = s.messages
-          .filter((m) => m.id && m.role === "assistant")
-          .map((m) => ({
-            id: m.id,
-            text: m.content,
-            refs: m.reference?.chunks?.map((c) => ({
-              id: c.id ?? c.chunk_id,
-              text: c.content ?? c.content_with_weight,
-            })),
-          }));
+        rows = savedAnswers(s, config.version);
         if (rows.length >= count && rows.every((m) => m.text && m.refs?.length))
           break;
       }
@@ -155,12 +148,13 @@ async function observe(stack, browser, fault, multi) {
     await p.getByText(question, { exact: true }).last().hover();
     await p.locator("button:has(.lucide-refresh-cw)").click();
     const after = await saved(2);
-    const regeneratedBrowser = multi ? await observePreviews(p, 6) : null;
+    const regeneratedBrowser = multi ? await observePreviews(config, p, 6) : null;
     await active(...sources.map(() => 1));
     await p.reload();
     await p.getByText(question, { exact: true }).last().waitFor();
     const reload = await saved(2);
     const reloadedBrowser = await observePreviews(
+      config,
       p,
       multi ? 6 : 2,
       fault === "hidden-preview",
@@ -201,7 +195,8 @@ async function observe(stack, browser, fault, multi) {
 export default async function create({ signal } = {}) {
   const fault = process.env.STREAMTRUST_FIXTURE_FAULT || "";
   validateFault(fault);
-  const stack = await start(fault, signal);
+  const config = profile(process.env.STREAMTRUST_RAGFLOW_VERSION);
+  const stack = await start(fault, signal, config);
   let browser;
   try {
     browser = await chromium.launch();
@@ -213,8 +208,9 @@ export default async function create({ signal } = {}) {
     name: "RAGFlow",
     scenarios: fault ? [faultScenario(fault)] : [singleScenario, multiScenario],
     metadata: async () => ({
-      revision,
-      image,
+      ragflowVersion: config.version,
+      revision: config.revision,
+      image: config.image,
       scope:
         "RAGFlow-specific saved citation IDs, passages and browser previews after Regenerate and reload",
       negativeControl: fault || "none",

@@ -12,6 +12,8 @@ import {
 } from '../examples/ragflow/checks.mjs';
 import { observeRequest, multiAnswer } from '../examples/ragflow/fixture.mjs';
 
+import { profile, savedAnswers } from '../examples/ragflow/compat.mjs';
+
 function sample() {
   const sources = ['Alpha', 'Beta'].map((code) => ({
     code,
@@ -230,4 +232,39 @@ test('RAGFlow rejects corrupt multi-citation mappings, missing repetitions and d
     change(x);
     assert.equal(classifyExternal(evaluateMulti(x)), 'FAIL');
   }
+});
+
+
+test('RAGFlow releases select pinned images and matching Compose services', () => {
+  const current = profile();
+  const legacy = profile('v0.27.2');
+  assert.equal(current.version, 'v1.1.0');
+  assert.ok(current.services.includes('kvrocks'));
+  assert.ok(legacy.services.includes('redis'));
+  assert.notEqual(current.image, legacy.image);
+  for (const pin of [current, legacy]) {
+    assert.match(pin.image, /@sha256:[a-f0-9]{64}$/);
+    assert.match(pin.revision, /^[a-f0-9]{40}$/);
+  }
+  assert.throws(() => profile('latest'), /STREAMTRUST_RAGFLOW_VERSION/);
+  assert.ok(legacy.marker.test('Fig. 2'));
+  assert.equal(legacy.normalize('Fig. 2 Fig. 1 Fig. 2'), '[2] [1] [2]');
+  assert.equal(current.normalize('Fig. 2'), 'Fig. 2');
+});
+
+test('legacy saved answers exclude the greeting and use per-answer references', () => {
+  const answer = id => ({role: 'assistant', id, content: id});
+  const ref = id => ({chunks: [{id, content: id}]});
+  const session = {
+    messages: [answer('welcome'), {role: 'user'}, answer('first'),
+      {...answer('second'), reference: ref('direct')}],
+    reference: [ref('original'), ref('wrong')],
+  };
+  const results = savedAnswers(session, 'v0.27.2');
+  assert.deepEqual(results.map(r => [r.id, r.refs[0].id]), [['first', 'original'], ['second', 'direct']]);
+  assert.equal(savedAnswers(session, 'v1.1.0')[1].refs, undefined);
+  session.messages[2].reference = {chunks: []};
+  assert.deepEqual(savedAnswers(session, 'v0.27.2')[0].refs, []);
+  session.messages.shift();
+  assert.throws(() => savedAnswers(session, 'v0.27.2'), /prologue/);
 });

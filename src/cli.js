@@ -22,7 +22,7 @@ const PRESETS = {
   ].map((name) => [`vercel-ai/${name}`, name]),
   'open-webui': ['adapter.mjs', 'provider.mjs', 'README.md'].map(
     (name) => [`open-webui/${name}`, name]),
-  ragflow: ['adapter.mjs', 'stack.mjs', 'fixture.mjs', 'checks.mjs', 'setup.mjs', 'README.md'].map(
+  ragflow: ['adapter.mjs', 'compat.mjs', 'stack.mjs', 'fixture.mjs', 'checks.mjs', 'setup.mjs', 'README.md'].map(
     (name) => [`ragflow/${name}`, name]),
   nextchat: ['adapter.mjs', 'provider.mjs', 'README.md'].map(
     (name) => [`nextchat/${name}`, name]),
@@ -56,6 +56,9 @@ export async function main(args) {
       }
       if (initArgs.length > 1 || initArgs[0]?.startsWith('-'))
         throw new Error('Invalid init arguments');
+      const ragflow = preset === 'ragflow'
+        ? (await import('../examples/ragflow/compat.mjs')).profile(process.env.STREAMTRUST_RAGFLOW_VERSION)
+        : null;
       const dir = resolve(initArgs[0] ?? 'streamtrust');
       await mkdir(dir, { recursive: true });
       // Exclusive copies preserve existing adapters. No generated config overrides user files.
@@ -93,8 +96,10 @@ export async function main(args) {
           console.log('(cd "$STREAMTRUST_NEXTCHAT_ROOT" && npx --yes --package=yarn@1.22.22 -- yarn install --frozen-lockfile --ignore-scripts)');
         }
         if (preset === 'ragflow' && !process.env.STREAMTRUST_RAGFLOW_ROOT) {
-          console.log('export STREAMTRUST_RAGFLOW_ROOT="$PWD/.cache/ragflow-v1.1.0"');
-          console.log('git clone --depth 1 --branch v1.1.0 https://github.com/infiniflow/ragflow.git "$STREAMTRUST_RAGFLOW_ROOT"');
+          const { version } = ragflow;
+          console.log(`export STREAMTRUST_RAGFLOW_VERSION=${version}`);
+          console.log(`export STREAMTRUST_RAGFLOW_ROOT="$PWD/.cache/ragflow-${version}"`);
+          console.log(`git clone --depth 1 --branch ${version} https://github.com/infiniflow/ragflow.git "$STREAMTRUST_RAGFLOW_ROOT"`);
         }
         if (preset === 'librechat' && !process.env.STREAMTRUST_LIBRECHAT_ROOT)
           console.log('export STREAMTRUST_LIBRECHAT_ROOT="$PWD/.cache/librechat"');

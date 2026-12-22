@@ -1,3 +1,7 @@
+# StreamTrust 0.15.0 (local candidate)
+
+RAGFlow v0.27.2 is opt-in. Keep v1.1.0 as the default. Before publishing, check both Ubuntu matrix jobs for three passes per citation scenario and five targeted negative controls per version. No Olares cluster validation is implied.
+
 # StreamTrust 0.14.0
 
 RAGFlow multi-citation coverage from Linn (@IMaLLinn), PR #28. Verify both scenarios and five controls on Ubuntu before publishing.

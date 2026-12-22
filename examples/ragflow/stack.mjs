@@ -8,10 +8,8 @@ import { randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
 
 const exec = promisify(execFile);
-export const revision = "43ee1ef65c11b15f6979c7a487fed7cc47a3da98";
-export const image =
-  "infiniflow/ragflow@sha256:98de5858713e8194747a555876b4eaceb66af961f21926fe510948bcb325e1fc";
-export async function start(fault, signal) {
+export async function start(fault, signal, config) {
+  const { revision, image, services, version } = config;
   const root = process.env.STREAMTRUST_RAGFLOW_ROOT;
   if (
     !root ||
@@ -22,7 +20,7 @@ export async function start(fault, signal) {
     ).stdout.trim() !== revision
   )
     throw Error(
-      "Set STREAMTRUST_RAGFLOW_ROOT to a clean RAGFlow v1.1.0 checkout",
+      `Set STREAMTRUST_RAGFLOW_ROOT to a clean RAGFlow ${version} checkout`,
     );
   const cwd = resolve(root, "docker");
   const dir = await mkdtemp(join(tmpdir(), "st-ragflow-"));
@@ -83,7 +81,7 @@ export async function start(fault, signal) {
     app.ports = [{ target: 80, host_ip: "127.0.0.1", protocol: "tcp" }];
     app.volumes = app.volumes.filter((v) => v.target !== "/ragflow/logs");
     app.depends_on = Object.fromEntries(
-      ["mysql", "es01", "kvrocks", "minio", "nats"].map((n) => [
+      services.map((n) => [
         n,
         {
           condition: spec.services[n].healthcheck
@@ -112,7 +110,7 @@ export async function start(fault, signal) {
     const host = (await compose("port", "ragflow-cpu", "80")).trim();
     if (!/^127\.0\.0\.1:\d+$/.test(host)) throw Error("Unexpected binding");
     const base = "http://" + host;
-    for (let i = 0; i < 120; i++) {
+    for (let i = 0; i < 240; i++) {
       signal?.throwIfAborted();
       if (
         await fetch(base + "/api/v1/system/healthz", {
@@ -122,6 +120,7 @@ export async function start(fault, signal) {
           .catch(() => false)
       )
         return {
+          config,
           base,
           root,
           close,
