@@ -1,0 +1,77 @@
+name: Baseline comparison
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'bin/**'
+      - 'examples/librechat/**'
+      - 'test/librechat-comparison.mjs'
+      - 'test/compare.test.mjs'
+      - 'package.json'
+      - '.github/workflows/comparison.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    name: LibreChat v0.8.9-rc1 to v0.8.9
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BASELINE_SHA: 8d3da9bbb220a0a96be9330a2e1cbd385fb786d5
+      CANDIDATE_SHA: d4e85d2205c78413ee27d631d7e3b7313556f21d
+      STREAMTRUST_LIBRECHAT_SUITES: chat,agents,mcp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install packed CLI and one shared adapter
+        run: |
+          mkdir "$RUNNER_TEMP/consumer"
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/consumer"
+          cd "$RUNNER_TEMP/consumer"
+          npm init -y
+          npm install --offline --ignore-scripts --no-audit --no-fund ./streamtrust-*.tgz
+          node_modules/.bin/streamtrust init integration --preset librechat
+          cd integration
+          npm install
+          npx --no-install playwright install --with-deps chromium
+      - name: Build and verify both pinned releases
+        working-directory: ${{ runner.temp }}/consumer
+        run: |
+          verify_build() {
+            export STREAMTRUST_LIBRECHAT_ROOT="$RUNNER_TEMP/$1"
+            export STREAMTRUST_LIBRECHAT_COMMIT="$2"
+            node integration/setup.mjs
+            node_modules/.bin/streamtrust verify --adapter integration/adapter.mjs \
+              --output "reports/$1" --repetitions 3 --timeout-ms 900000 || {
+                code=$?
+                [ "$code" -eq 1 ] || exit "$code"
+              }
+          }
+          verify_build baseline "$BASELINE_SHA"
+          verify_build candidate "$CANDIDATE_SHA"
+      - name: Compare 12 scenarios and exercise both fault controls
+        working-directory: ${{ runner.temp }}/consumer
+        env:
+          STREAMTRUST_LIBRECHAT_ROOT: ${{ runner.temp }}/candidate
+          STREAMTRUST_LIBRECHAT_COMMIT: ${{ env.CANDIDATE_SHA }}
+        run: node "$GITHUB_WORKSPACE/test/librechat-comparison.mjs"
+      - name: Show upgrade result
+        if: always()
+        run: |
+          summary="$RUNNER_TEMP/consumer/reports/upgrade/comparison.md"
+          if test -f "$summary"; then cat "$summary" >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: librechat-comparison
+          path: |
+            ${{ runner.temp }}/consumer/reports/*/comparison.json
+            ${{ runner.temp }}/consumer/reports/*/comparison.md
+          if-no-files-found: error
+          retention-days: 7

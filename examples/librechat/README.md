@@ -4,11 +4,11 @@ This preset runs a **built local LibreChat checkout**, native browser UI and rea
 
 ## Optional suites
 
-Generate a fresh adapter with StreamTrust 0.13.0. Start in an empty verification directory with Node 24 and npm 11. Keep your application checkout separate.
+Generate a fresh adapter with StreamTrust 0.16.0. Start in an empty verification directory with Node 24 and npm 11. Keep your application checkout separate.
 
 ```sh
 npm init -y
-npm install --save-dev --save-exact streamtrust@0.13.0
+npm install --save-dev --save-exact streamtrust@0.16.0
 npx --no-install streamtrust init integration --preset librechat
 (cd integration && npm install && npx playwright install --with-deps chromium)
 export STREAMTRUST_LIBRECHAT_ROOT="$PWD/LibreChat"
@@ -19,6 +19,31 @@ STREAMTRUST_LIBRECHAT_SUITES=effects npx --no-install streamtrust verify \
 ```
 
 For an existing clean, built v0.8.9 checkout set the root to its absolute path and skip setup. For committed patches, set `STREAMTRUST_LIBRECHAT_COMMIT=current` instead of the pinned SHA. Choose `effects`, `schedules`, `memory`, `prompts`, `agents`, `mcp`, `chat` (default), a comma-separated combination or `all` (31 scenarios). Only the Agent, MCP and effects suites require local stdio MCP. Run one verifier per checkout. Use the same environment variable in CI.
+
+## Compare two LibreChat builds
+
+Use the same generated integration and two clean, built checkouts. Set
+`BEFORE_ROOT` and `AFTER_ROOT` to their absolute paths. For example, compare
+v0.8.9-rc1 with v0.8.9. Use a fresh report directory on each CI run.
+
+```sh
+set -eu
+export STREAMTRUST_LIBRECHAT_COMMIT=current
+export STREAMTRUST_LIBRECHAT_SUITES=chat,agents,mcp
+run_build() {
+  STREAMTRUST_LIBRECHAT_ROOT="$1" npx --no-install streamtrust verify \
+    --adapter integration/adapter.mjs --repetitions 3 --timeout-ms 900000 \
+    --output "reports/$2" || { code=$?; [ "$code" -eq 1 ] || exit "$code"; }
+}
+run_build "${BEFORE_ROOT:?}" before
+run_build "${AFTER_ROOT:?}" after
+npx --no-install streamtrust compare --baseline reports/before/report.json \
+  --candidate reports/after/report.json --output reports/comparison
+```
+
+The preset records the actual commit for each build. Check the two SHAs in
+the summary. The comparison keeps candidate failures blocking even if they also
+occurred on the baseline. Run without fixture faults for a real upgrade.
 
 ## Intentional differences in patched builds
 
