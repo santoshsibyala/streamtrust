@@ -18,7 +18,7 @@ StreamTrust is a CI check for streaming applications such as AI chat. Its reusab
 - **Repeated runs.** Each scenario runs N times and the report shows every repetition, because cancellation and retry bugs are often intermittent.
 - **Your contract, written down.** An adapter implements your app's start, stream, cancel, retry and saved-state operations; StreamTrust invokes the adapter scenarios and writes JSON, JUnit, Markdown and HTML reports.
 
-**Version:** `0.18.0`, an early 0.x release for independent teams. APIs and report formats may change before 1.0. The CLI is dependency-free, ESM, and requires Node.js 22+. MIT licensed. Browser and database libraries belong to your adapter and are not installed by StreamTrust.
+**Version:** `0.19.0`, an early 0.x release for independent teams. APIs and report formats may change before 1.0. The CLI is dependency-free, ESM, and requires Node.js 22+. MIT licensed. Browser and database libraries belong to your adapter and are not installed by StreamTrust.
 
 ## Compare two application versions
 
@@ -35,10 +35,10 @@ This reads two distinct local verification reports without running either app. I
 a Markdown summary and writes `comparison.md`, `comparison.json` and `comparison.junit.xml` in the output
 directory (default `reports/comparison`). Use a dedicated directory per job. Reports
 include run IDs in JSON and Git revisions when available. Use public-safe adapter,
-scenario and assertion names. Raw observations, error text and policy reasons stay
+scenario and assertion names. Raw observations, error text and verification-time expected-difference reasons stay
 out of the comparison.
 
-Import `comparison.junit.xml` for one case per scenario. Any blocked candidate
+Import `comparison.junit.xml` for one case per scenario. By default, any blocked candidate
 repetition fails that case, including unsupported coverage. A scenario with only
 reviewed expected differences is skipped. Keep the CLI exit code as the gate
 because a harness error can prevent file creation. The separate verification
@@ -51,7 +51,7 @@ report `junit.xml` still contains one case per repetition.
 - `IMPROVEMENT` means at least one count fell and none rose. Equal counts give
   `UNCHANGED` or `PERSISTING_FAILURE`. Expected differences remain visible.
   Unsupported scenarios are labeled `COVERAGE_LOST`, `COVERAGE_GAINED` or `UNSUPPORTED`.
-- Exit 0 requires a passing candidate (reviewed expected differences allowed).
+- By default, exit 0 requires a passing candidate (reviewed expected differences allowed).
   Exit 1 includes existing failures, unexpected passes and unsupported scenarios.
   Exit 2 means invalid or incomplete input, harness errors, incompatible contracts
   or an output error. A changed assertion set or policy on a supported scenario
@@ -59,6 +59,16 @@ report `junit.xml` still contains one case per repetition.
 - In CI, retain reports from `verify` even on exit 1 so the comparison can explain
   the failure. Stop on exit 2. A matching name cannot prove identical adapter code
   or configuration. Keep the original reports for investigation.
+
+### Gate known failures explicitly (0.19.0)
+
+By default any blocked candidate still blocks comparison. To carry a reviewed pre-existing failure, run `streamtrust compare --baseline old/report.json --candidate new/report.json --policy policy.json` with a versioned file like this (replace the example names with an exact failing baseline assertion).
+
+```json
+{"version":1,"allowExisting":[{"scenario":"retry","assertion":"saved","reason":"PATCH-42"}]}
+```
+
+The rule applies only when every remaining failure in that scenario is covered, no assertion gets worse and blocked repetitions do not increase. New failures, unexpected passes and unsupported candidate scenarios still block the upgrade. Invalid or stale rules and incomplete measurements exit 2. A recovered baseline assertion can pass in the candidate. Remove its rule before using that clean report as the next baseline. JSON keeps the raw candidate exit code. Both JSON and Markdown include the reasons for carried failures. JUnit marks carried scenarios skipped. Keep reasons free of sensitive information. To evaluate a failed candidate in CI, preserve verify exit 1 and gate on compare. Always stop on exit 2.
 
 ## Assertion history (0.18.0)
 

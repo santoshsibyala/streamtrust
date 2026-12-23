@@ -1,3 +1,4 @@
+import { applyRegressionPolicy } from './regression-policy.js';
 import { comparisonJUnit } from './comparison-junit.js';
 import {
   readFile,
@@ -286,6 +287,25 @@ function markdown(result) {
           c.candidate,
       );
   }
+  if (result.policyVersion) {
+    lines.push(
+      '',
+      'Policy v1 · raw candidate exit ' +
+        candidate.exitCode +
+        ' · gate exit ' +
+        result.exitCode,
+    );
+    for (const s of result.scenarios)
+      for (const c of s.carried)
+        lines.push(
+          '- Carried failure · ' +
+            escape(s.scenario) +
+            ' · ' +
+            escape(c.assertion) +
+            ' · ' +
+            escape(c.reason),
+        );
+  }
   return lines.join('\n') + '\n';
 }
 
@@ -294,6 +314,8 @@ export async function compareFiles(values, outputDir) {
     try {
       return JSON.parse(await readFile(values.get(key), 'utf8'));
     } catch {
+      if (key === '--policy')
+        throw new Error('Cannot read --policy. Supply a readable JSON policy file.');
       throw new Error(
         'Cannot read ' + key + ' report. Supply a readable report.json file.',
       );
@@ -301,7 +323,8 @@ export async function compareFiles(values, outputDir) {
   }
   // Do not leave an old green result for CI to upload after invalid input.
   const folder = await realpath(outputDir);
-  for (const flag of ['--baseline', '--candidate']) {
+  for (const flag of ['--baseline', '--candidate', '--policy']) {
+    if (!values.has(flag)) continue;
     const input = await realpath(values.get(flag)).catch(() => null);
     requireMatch(
       input !== join(folder, 'comparison.json') &&
@@ -323,10 +346,12 @@ export async function compareFiles(values, outputDir) {
     await rm(xml, { force: true });
     await rm(json, { force: true });
     await rm(md, { force: true });
-    const result = compareReports(
+    let result = compareReports(
       await load('--baseline'),
       await load('--candidate'),
     );
+    if (values.has('--policy'))
+      result = applyRegressionPolicy(result, await load('--policy'));
     const summary = markdown(result);
     await writeFile(xml, comparisonJUnit(result), { flag: 'wx' });
     await writeFile(md, summary, { flag: 'wx' });
