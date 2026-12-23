@@ -224,3 +224,21 @@ test('HTTP demo drop-save fault blocks comparison and recovery clears it', async
   assert.equal(run(args('clean', 'fault'), 1).match(/REGRESSION/g)?.length, 3);
   assert.equal(run(args('fault', 'clean'), 0).match(/IMPROVEMENT/g)?.length, 3);
 });
+
+test('comparison JUnit tracks failure, recovery and cleanup', async (t) => {
+  const { dir, run } = await pair(t, [[]], [['saved']]);
+  const file = join(dir, 'reports/comparison/comparison.junit.xml');
+  assert.equal(run().status, 1);
+  assert.match(await readFile(file, 'utf8'), /failures="1".*\n.*REGRESSION/);
+  await writeFile(join(dir,'new/report.json'),'{}');assert.equal(run().status,2);
+  await assert.rejects(readFile(file), { code: 'ENOENT' });
+  const clean = await pair(t, [['shown']], [[]]);
+  assert.equal(clean.run().status, 0);
+  assert.match(
+    await readFile(
+      join(clean.dir, 'reports/comparison/comparison.junit.xml'),
+      'utf8',
+    ),
+    /failures="0"/,
+  );
+});

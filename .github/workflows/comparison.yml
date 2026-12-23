@@ -61,6 +61,28 @@ jobs:
           STREAMTRUST_LIBRECHAT_ROOT: ${{ runner.temp }}/candidate
           STREAMTRUST_LIBRECHAT_COMMIT: ${{ env.CANDIDATE_SHA }}
         run: node "$GITHUB_WORKSPACE/test/librechat-comparison.mjs"
+      - name: Validate JUnit against clean, fault and recovery results
+        working-directory: ${{ runner.temp }}/consumer
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from xml.etree import ElementTree
+
+          for name in ['upgrade', 'duplicate-ticket-comparison', 'drop-instructions-comparison',
+                       'duplicate-ticket-recovered', 'drop-instructions-recovered']:
+              folder = Path('reports') / name
+              expected = json.loads((folder / 'comparison.json').read_text())['scenarios']
+              suite = ElementTree.parse(folder / 'comparison.junit.xml').getroot()
+              cases = suite.findall('testcase')
+              assert suite.tag == 'testsuite' and int(suite.get('tests')) == len(cases) == len(expected)
+              assert int(suite.get('failures')) == sum(s['candidateBlocked'] > 0 for s in expected)
+              assert suite.get('errors') == '0' and suite.get('skipped') == '0'
+              for case, scenario in zip(cases, expected):
+                  assert case.get('name') == scenario['scenario']
+                  assert (case.find('failure') is not None) == (scenario['candidateBlocked'] > 0)
+              print(name, len(cases), 'cases,', suite.get('failures'), 'failures')
+          PY
       - name: Show upgrade result
         if: always()
         run: |
@@ -73,5 +95,6 @@ jobs:
           path: |
             ${{ runner.temp }}/consumer/reports/*/comparison.json
             ${{ runner.temp }}/consumer/reports/*/comparison.md
+            ${{ runner.temp }}/consumer/reports/*/comparison.junit.xml
           if-no-files-found: error
           retention-days: 7
