@@ -30,7 +30,7 @@ const PRESETS = {
 export function presets() { return Object.keys(PRESETS); }
 function presetFiles(preset) { return PRESETS[preset]; }
 const HELP = () =>
-  `StreamTrust ${VERSION}\n\nUsage:\n  streamtrust init [directory] [--preset <name>]\n  streamtrust init nextchat|open-webui|ragflow\n  streamtrust verify --adapter ./streamtrust/adapter.mjs [options]\n\nOptions:\n  --expected-differences <file>  Exact assertion rules (JSON, opt-in)\n  --output <directory>    Reports (default: reports/streamtrust)\n  --repetitions <1-1000>   Repetitions per scenario (default: 3)\n  --timeout-ms <integer>  Total run deadline including setup/cleanup (default: 300000)\n  --help                 Show help\n  --version              Show version\n\nPresets: ${presets().join(', ')} (default: http)\n\nExit codes: 0 pass or expected differences; 1 failed/unsupported checks or unexpected passes; 2 setup, timeout or harness error.\nAdapters execute trusted local code. JavaScript ESM (.mjs) works without dependencies.\n`;
+  `StreamTrust ${VERSION}\n\nUsage:\n  streamtrust init [directory] [--preset <name>]\n  streamtrust init nextchat|open-webui|ragflow\n  streamtrust verify --adapter ./streamtrust/adapter.mjs [options]\n  streamtrust compare --baseline old/report.json --candidate new/report.json [--output reports/comparison]\n\nOptions:\n  --expected-differences <file>  Exact assertion rules (JSON, opt-in)\n  --output <directory>    Reports (default: reports/streamtrust)\n  --repetitions <1-1000>   Repetitions per scenario (default: 3)\n  --timeout-ms <integer>  Total run deadline including setup/cleanup (default: 300000)\n  --help                 Show help\n  --version              Show version\n\nPresets: ${presets().join(', ')} (default: http)\n\nExit codes: 0 pass or expected differences; 1 failed/unsupported checks or unexpected passes; 2 setup, timeout or harness error.\nAdapters execute trusted local code. JavaScript ESM (.mjs) works without dependencies.\n`;
 export async function main(args) {
   let outputDir;
   try {
@@ -113,9 +113,10 @@ export async function main(args) {
       );
       return 0;
     }
-    if (args[0] !== 'verify') throw new Error(`Unknown command: ${args[0]}`);
+    const comparing = args[0] === 'compare';
+    if (!comparing && args[0] !== 'verify') throw new Error(`Unknown command: ${args[0]}`);
     const values = new Map();
-    const known = new Set([
+    const known = new Set(comparing ? ['--baseline', '--candidate', '--output'] : [
       '--adapter',
       '--output',
       '--expected-differences',
@@ -133,6 +134,14 @@ export async function main(args) {
       )
         throw new Error(`Invalid or duplicate option: ${key}`);
       values.set(key, value);
+    }
+    if (comparing) {
+      if (!values.has('--baseline') || !values.has('--candidate'))
+        throw new Error('compare requires --baseline and --candidate');
+      const dir = resolve(values.get('--output') ?? 'reports/comparison');
+      await mkdir(dir, { recursive: true });
+      const { compareFiles } = await import('./compare.js');
+      return await compareFiles(values, dir);
     }
     if (!values.has('--adapter')) throw new Error('--adapter is required');
     const repetitions = Number(values.get('--repetitions') ?? 3),

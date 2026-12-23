@@ -18,7 +18,41 @@ StreamTrust is a CI check for streaming applications such as AI chat. Its reusab
 - **Repeated runs.** Each scenario runs N times and the report shows every repetition, because cancellation and retry bugs are often intermittent.
 - **Your contract, written down.** An adapter implements your app's start, stream, cancel, retry and saved-state operations; StreamTrust invokes the adapter scenarios and writes JSON, JUnit, Markdown and HTML reports.
 
-**Version:** `0.15.0` (unreleased candidate), an early 0.x release for independent teams. APIs and report formats may change before 1.0. The CLI is dependency-free, ESM, and requires Node.js 22+. MIT licensed. Browser and database libraries belong to your adapter and are not installed by StreamTrust.
+**Version:** `0.16.0` (unreleased candidate), an early 0.x release for independent teams. APIs and report formats may change before 1.0. The CLI is dependency-free, ESM, and requires Node.js 22+. MIT licensed. Browser and database libraries belong to your adapter and are not installed by StreamTrust.
+
+## Compare two application versions
+
+Run the same adapter against two builds. Give each run a separate output directory.
+Keep the StreamTrust version, adapter code, policy, fixtures and repetition count fixed.
+See the [LibreChat upgrade example](examples/librechat/README.md#compare-two-librechat-builds).
+
+```sh
+npx --no-install streamtrust compare --baseline reports/before/report.json \
+  --candidate reports/after/report.json --output reports/comparison
+```
+
+This reads two distinct local verification reports without running either app. It prints
+a Markdown summary and writes `comparison.md` and `comparison.json` in the output
+directory (default `reports/comparison`). Use a dedicated directory per job. Reports
+include run IDs in JSON and Git revisions when available. Use public-safe adapter,
+scenario and assertion names. Raw observations, error text and policy reasons stay
+out of the comparison.
+
+- `REGRESSION` means more blocked repetitions or more failures of any named
+  assertion, including unexpected passes under a policy. A new failure takes
+  priority over improvements elsewhere. Inspect the counts before attributing
+  an observed change to an upgrade. Repetitions are compared by frequency, not order.
+- `IMPROVEMENT` means at least one count fell and none rose. Equal counts give
+  `UNCHANGED` or `PERSISTING_FAILURE`. Expected differences remain visible.
+  Unsupported scenarios are labeled `COVERAGE_LOST`, `COVERAGE_GAINED` or `UNSUPPORTED`.
+- Exit 0 requires a passing candidate (reviewed expected differences allowed).
+  Exit 1 includes existing failures, unexpected passes and unsupported scenarios.
+  Exit 2 means invalid or incomplete input, harness errors, incompatible contracts
+  or an output error. A changed assertion set or policy on a supported scenario
+  requires rerunning both builds with the same checks.
+- In CI, retain reports from `verify` even on exit 1 so the comparison can explain
+  the failure. Stop on exit 2. A matching name cannot prove identical adapter code
+  or configuration. Keep the original reports for investigation.
 
 ## Expected differences (0.13.0)
 
@@ -326,7 +360,7 @@ Local preparation: `npm pack` in this package directory runs the package tests a
 
 The published StreamTrust CLI has zero runtime dependencies: its package metadata declares no runtime dependencies. Browser presets install dependencies separately in their generated adapter folders:
 
-| Package | Declared version (as of 0.15.0) | License | Used by |
+| Package | Declared version (as of 0.16.0) | License | Used by |
 |---|---|---|---|
 | [Playwright](https://github.com/microsoft/playwright) | 1.64.1 | Apache-2.0 | All browser presets |
 | [MongoDB Node.js driver](https://github.com/mongodb/node-mongodb-native) (`mongodb`) | 6.20.0 | Apache-2.0 | LibreChat preset |

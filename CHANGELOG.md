@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.15.0 (unreleased)
+## 0.16.0 (unreleased)
+
+- Added `streamtrust compare` for two verification reports. Markdown and JSON show changes in blocked runs, assertion failures, coverage and expected differences. The candidate retains its CI verdict. Incompatible or incomplete runs exit 2.
+
+## 0.15.0
 
 - Added opt-in RAGFlow v0.27.2 compatibility for both citation scenarios following the [Olares request](https://github.com/beclab/apps/discussions/4328#discussioncomment-20618140). Set `STREAMTRUST_RAGFLOW_VERSION=v0.27.2` with the matching checkout. Regenerate older adapters in a fresh folder. The default remains v1.1.0.
 

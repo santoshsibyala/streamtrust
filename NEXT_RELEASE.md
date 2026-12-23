@@ -1,4 +1,8 @@
-# StreamTrust 0.15.0 (local candidate)
+# StreamTrust 0.16.0 (local candidate)
+
+Verify comparison reports, negative controls and the LibreChat upgrade example before release.
+
+# StreamTrust 0.15.0
 
 RAGFlow v0.27.2 is opt-in. Keep v1.1.0 as the default. Before publishing, check both Ubuntu matrix jobs for three passes per citation scenario and five targeted negative controls per version. No Olares cluster validation is implied.
 

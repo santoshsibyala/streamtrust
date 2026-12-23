@@ -1,0 +1,226 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { runVerification } from '../src/index.js';
+import { compareReports } from '../src/compare.js';
+
+async function pair(t, first, second, policy) {
+  const dir = await mkdtemp(join(tmpdir(), 'streamtrust-compare-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const reports = [];
+  for (const [label, runs] of [
+    ['old', first],
+    ['new', second],
+  ]) {
+    const adapter = {
+      name: 'Chat',
+      scenarios: ['retry'],
+      metadata: () => ({
+        commit: label === 'old' ? 'a'.repeat(40) : 'b'.repeat(40),
+        private: 'SECRET',
+      }),
+      close() {},
+      run(scenario, { repetition }) {
+        const failures = runs[repetition - 1];
+        if (failures === null) return { checks: [], unsupported: 'SECRET' };
+        return {
+          checks: ['saved', 'shown'].map((name) => ({
+            name,
+            passed: !failures.includes(name),
+          })),
+          evidence: { text: 'SECRET' },
+        };
+      },
+    };
+    reports.push(
+      await runVerification(adapter, join(dir, label), runs.length, {
+        expectedDifferences: policy,
+      }),
+    );
+  }
+  const cli = fileURLToPath(new URL('../bin/streamtrust.js', import.meta.url));
+  const run = (...extra) =>
+    spawnSync(
+      process.execPath,
+      [
+        cli,
+        'compare',
+        '--baseline',
+        'old/report.json',
+        '--candidate',
+        'new/report.json',
+        ...extra,
+      ],
+      { cwd: dir, encoding: 'utf8' },
+    );
+  return { dir, run, reports };
+}
+
+test('detects a one-off regression without copying raw observations', async (t) => {
+  const { dir, run } = await pair(t, [[], [], []], [[], ['saved'], []]);
+  const result = run();
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /REGRESSION/);
+  assert.match(result.stdout, /saved · FAIL: 0 → 1/);
+  const json = await readFile(
+    join(dir, 'reports/comparison/comparison.json'),
+    'utf8',
+  );
+  assert.equal(JSON.parse(json).scenarios[0].candidateBlocked, 1);
+  assert.doesNotMatch(json + result.stdout, /SECRET/);
+  assert.equal(run('--output', 'another').status, 1);
+});
+
+test('does not hide a new failure behind equal counts or changed repetition order', async (t) => {
+  const {
+    reports: [a, b],
+  } = await pair(t, [['saved'], []], [[], ['shown']]);
+  b.results.reverse();
+  assert.equal(compareReports(a, b).scenarios[0].outcome, 'REGRESSION');
+  b.results[0].checks.reverse();
+  for (const c of b.results[0].checks) c.passed = c.name !== 'saved';
+  assert.equal(compareReports(a, b).scenarios[0].outcome, 'PERSISTING_FAILURE');
+  assert.equal(compareReports(a, b).exitCode, 1);
+});
+
+test('fixes and new coverage can pass, loss of coverage blocks', async (t) => {
+  for (const [before, forward, reverse] of [
+    [['saved'], 'IMPROVEMENT', 'REGRESSION'],
+    [null, 'COVERAGE_GAINED', 'COVERAGE_LOST'],
+    [[], 'UNCHANGED', 'UNCHANGED'],
+  ]) {
+    const {
+      reports: [a, b],
+      run,
+    } = await pair(t, [before], [[]]);
+    assert.equal(run().status, 0);
+    assert.equal(compareReports(a, b).scenarios[0].outcome, forward);
+    assert.equal(compareReports(b, a).scenarios[0].outcome, reverse);
+    assert.equal(compareReports(b, a).exitCode, a.exitCode);
+  }
+});
+
+test('expected differences stay visible and stale rules still block CI', async (t) => {
+  const policy = [
+    {
+      adapter: 'Chat',
+      scenario: 'retry',
+      assertion: 'saved',
+      reason: 'SECRET',
+    },
+  ];
+  const {
+    reports: [a, b],
+    run,
+  } = await pair(t, [['saved']], [[]], policy);
+  assert.equal(run().status, 1);
+  assert.match(run().stdout, /UNEXPECTED_PASS: 0 → 1/);
+  assert.doesNotMatch(run().stdout, /SECRET/);
+  assert.equal(compareReports(b, a).scenarios[0].candidateExpected, 1);
+  b.results[0].differences[0].reason = 'other';
+  assert.throws(() => compareReports(a, b), /policies/);
+});
+
+test('rejects broken, copied and incomparable reports with exit 2', async (t) => {
+  const {
+    reports: [a, b],
+    run,
+    dir,
+  } = await pair(t, [[], []], [[], []]);
+  for (const patch of [
+    { runId: a.runId },
+    { adapter: 'Other' },
+    { version: '0.1' },
+    { complete: false },
+    { suiteErrors: ['failure'] },
+    { results: b.results.slice(1) },
+    { results: [b.results[0], b.results[0]] },
+    { counts: { PASS: 1 } },
+    { exitCode: 2 },
+    { metadata: { checkVersion: 2 } },
+  ]) {
+    assert.throws(() => compareReports(a, { ...b, ...patch }));
+  }
+  for (const row of b.results) row.checks.pop();
+  await writeFile(join(dir, 'new/report.json'), JSON.stringify(b));
+  assert.equal(run().status, 2);
+  assert.match(run().stderr, /Assertion names/);
+  await writeFile(join(dir, 'new/report.json'), 'SECRET');
+  assert.equal(run().status, 2);
+  assert.doesNotMatch(run().stderr, /SECRET/);
+  assert.equal(run('--baseline', 'old/report.json').status, 2);
+});
+
+test('a harness error clears stale output and never counts as an improvement', async (t) => {
+  const {
+    reports: [, candidate],
+    run,
+    dir,
+  } = await pair(t, [[]], [[]]);
+  assert.equal(run().status, 0);
+  candidate.exitCode = 2;
+  candidate.suiteErrors.push('private failure details');
+  await writeFile(join(dir, 'new/report.json'), JSON.stringify(candidate));
+  const result = run();
+  assert.equal(result.status, 2);
+  assert.doesNotMatch(result.stderr, /private failure/);
+  for (const file of ['comparison.md', 'comparison.json'])
+    await assert.rejects(readFile(join(dir, 'reports/comparison', file)), {
+      code: 'ENOENT',
+    });
+});
+
+test('refuses a changed repetition count, missing scenario or unstable assertion set', async (t) => {
+  const {
+    reports: [a, b],
+  } = await pair(t, [[], []], [[]]);
+  assert.throws(() => compareReports(a, b), /repetitions/);
+  const c = structuredClone(a);
+  c.runId = b.runId;
+  c.scenarios = ['edited'];
+  for (const row of c.results) row.scenario = 'edited';
+  assert.throws(() => compareReports(a, c), /scenario set/);
+  c.results[1].checks.pop();
+  assert.throws(() => compareReports(a, c), /between repetitions/);
+});
+
+test('HTTP demo drop-save fault blocks comparison and recovery clears it', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'streamtrust-demo-compare-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const cli = fileURLToPath(new URL('../bin/streamtrust.js', import.meta.url));
+  const adapter = fileURLToPath(
+    new URL('../examples/http.adapter.mjs', import.meta.url),
+  );
+  function run(args, expected, fault = '') {
+    const child = spawnSync(process.execPath, [cli, ...args], {
+      cwd: dir,
+      encoding: 'utf8',
+      env: { ...process.env, STREAMTRUST_DEMO_FAULT: fault },
+    });
+    assert.equal(child.status, expected, child.stdout + child.stderr);
+    return child.stdout;
+  }
+  const verify = [
+    'verify',
+    '--adapter',
+    adapter,
+    '--repetitions',
+    '1',
+    '--output',
+  ];
+  run([...verify, 'clean'], 0);
+  run([...verify, 'fault'], 1, 'drop-save');
+  const args = (a, b) => [
+    'compare',
+    '--baseline',
+    a + '/report.json',
+    '--candidate',
+    b + '/report.json',
+  ];
+  assert.equal(run(args('clean', 'fault'), 1).match(/REGRESSION/g)?.length, 3);
+  assert.equal(run(args('fault', 'clean'), 0).match(/IMPROVEMENT/g)?.length, 3);
+});
