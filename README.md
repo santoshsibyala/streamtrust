@@ -18,7 +18,7 @@ StreamTrust is a CI check for streaming applications such as AI chat. Its reusab
 - **Repeated runs.** Each scenario runs N times and the report shows every repetition, because cancellation and retry bugs are often intermittent.
 - **Your contract, written down.** An adapter implements your app's start, stream, cancel, retry and saved-state operations; StreamTrust invokes the adapter scenarios and writes JSON, JUnit, Markdown and HTML reports.
 
-**Version:** `0.17.0`, an early 0.x release for independent teams. APIs and report formats may change before 1.0. The CLI is dependency-free, ESM, and requires Node.js 22+. MIT licensed. Browser and database libraries belong to your adapter and are not installed by StreamTrust.
+**Version:** `0.18.0`, an early 0.x release for independent teams. APIs and report formats may change before 1.0. The CLI is dependency-free, ESM, and requires Node.js 22+. MIT licensed. Browser and database libraries belong to your adapter and are not installed by StreamTrust.
 
 ## Compare two application versions
 
@@ -59,6 +59,16 @@ report `junit.xml` still contains one case per repetition.
 - In CI, retain reports from `verify` even on exit 1 so the comparison can explain
   the failure. Stop on exit 2. A matching name cannot prove identical adapter code
   or configuration. Keep the original reports for investigation.
+
+## Assertion history (0.18.0)
+
+Keep the original JSON artifacts. Pass at least two distinct runs of the same recorded revision, image, verifier, adapter, checks, policy and repetition count. Use a new output folder with an existing parent.
+
+```sh
+streamtrust history monday/report.json tuesday/report.json --output trend
+```
+
+Read history.md or history.json for raw assertion failures by date. INTERMITTENT means both outcomes were observed. Different environments, fixtures or timing may explain the variation. Policy targets are marked. History is descriptive (0 for a completed analysis, 2 for invalid inputs), so keep the original verify gate. Unsupported or incomplete runs are rejected. Store the input artifacts privately.
 
 ## Expected differences (0.13.0)
 

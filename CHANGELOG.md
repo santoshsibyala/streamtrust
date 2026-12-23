@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.17.0 (unreleased)
+## 0.18.0 (unreleased)
+
+- Compare repeated observations at one revision and list intermittent assertions.
+
+## 0.17.0
 
 - Add comparison.junit.xml alongside comparison JSON and Markdown.
 

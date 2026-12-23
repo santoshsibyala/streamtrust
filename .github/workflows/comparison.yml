@@ -96,5 +96,7 @@ jobs:
             ${{ runner.temp }}/consumer/reports/*/comparison.json
             ${{ runner.temp }}/consumer/reports/*/comparison.md
             ${{ runner.temp }}/consumer/reports/*/comparison.junit.xml
+            ${{ runner.temp }}/consumer/reports/*/history.json
+            ${{ runner.temp }}/consumer/reports/*/history.md
           if-no-files-found: error
           retention-days: 7

@@ -230,7 +230,8 @@ test('comparison JUnit tracks failure, recovery and cleanup', async (t) => {
   const file = join(dir, 'reports/comparison/comparison.junit.xml');
   assert.equal(run().status, 1);
   assert.match(await readFile(file, 'utf8'), /failures="1".*\n.*REGRESSION/);
-  await writeFile(join(dir,'new/report.json'),'{}');assert.equal(run().status,2);
+  await writeFile(join(dir, 'new/report.json'), '{}');
+  assert.equal(run().status, 2);
   await assert.rejects(readFile(file), { code: 'ENOENT' });
   const clean = await pair(t, [['shown']], [[]]);
   assert.equal(clean.run().status, 0);
@@ -241,4 +242,34 @@ test('comparison JUnit tracks failure, recovery and cleanup', async (t) => {
     ),
     /failures="0"/,
   );
+});
+
+test('history identifies mixed raw outcomes without pooling builds or copied runs', async (t) => {
+  const {
+    dir,
+    reports: [a, b],
+  } = await pair(t, [[], []], [['saved'], []]);
+  const { analyzeHistory, history } = await import('../src/history.js');
+  assert.throws(() => analyzeHistory([a, b]), /revision/);
+  b.metadata.commit = a.metadata.commit;
+  const h = analyzeHistory([a, b]);
+  assert.equal(h.intermittent, 1);
+  assert.equal(
+    h.checks.find((c) => c.assertion === 'saved').status,
+    'INTERMITTENT',
+  );
+  assert.throws(() => analyzeHistory([a, a]), /distinct/);
+  await writeFile(join(dir, 'b.json'), JSON.stringify(b));
+  const args = [
+    join(dir, 'old/report.json'),
+    join(dir, 'b.json'),
+    '--output',
+    join(dir, 'trend'),
+  ];
+  assert.equal(await history(args), 0);
+  assert.doesNotMatch(
+    await readFile(join(dir, 'trend/history.json'), 'utf8'),
+    /SECRET/,
+  );
+  await assert.rejects(history(args), { code: 'EEXIST' });
 });
