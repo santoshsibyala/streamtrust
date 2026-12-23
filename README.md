@@ -18,7 +18,7 @@ StreamTrust is a CI check for streaming applications such as AI chat. Its reusab
 - **Repeated runs.** Each scenario runs N times and the report shows every repetition, because cancellation and retry bugs are often intermittent.
 - **Your contract, written down.** An adapter implements your app's start, stream, cancel, retry and saved-state operations; StreamTrust invokes the adapter scenarios and writes JSON, JUnit, Markdown and HTML reports.
 
-**Version:** `0.16.0`, an early 0.x release for independent teams. APIs and report formats may change before 1.0. The CLI is dependency-free, ESM, and requires Node.js 22+. MIT licensed. Browser and database libraries belong to your adapter and are not installed by StreamTrust.
+**Version:** `0.17.0`, an early 0.x release for independent teams. APIs and report formats may change before 1.0. The CLI is dependency-free, ESM, and requires Node.js 22+. MIT licensed. Browser and database libraries belong to your adapter and are not installed by StreamTrust.
 
 ## Compare two application versions
 
@@ -32,11 +32,17 @@ npx --no-install streamtrust compare --baseline reports/before/report.json \
 ```
 
 This reads two distinct local verification reports without running either app. It prints
-a Markdown summary and writes `comparison.md` and `comparison.json` in the output
+a Markdown summary and writes `comparison.md`, `comparison.json` and `comparison.junit.xml` in the output
 directory (default `reports/comparison`). Use a dedicated directory per job. Reports
 include run IDs in JSON and Git revisions when available. Use public-safe adapter,
 scenario and assertion names. Raw observations, error text and policy reasons stay
 out of the comparison.
+
+Import `comparison.junit.xml` for one case per scenario. Any blocked candidate
+repetition fails that case, including unsupported coverage. A scenario with only
+reviewed expected differences is skipped. Keep the CLI exit code as the gate
+because a harness error can prevent file creation. The separate verification
+report `junit.xml` still contains one case per repetition.
 
 - `REGRESSION` means more blocked repetitions or more failures of any named
   assertion, including unexpected passes under a policy. A new failure takes
@@ -382,7 +388,3 @@ StreamTrust is free and open source. You can help by:
 ## License
 
 StreamTrust is available under the [MIT license](LICENSE).
-
-### JUnit for upgrade checks (0.17.0)
-
-Verification already emits `junit.xml` per repetition. Import `comparison.junit.xml` from the comparison directory for one case per scenario. A blocked candidate fails the comparison case. Keep the CLI exit code as the gate since a harness error may prevent file creation.
