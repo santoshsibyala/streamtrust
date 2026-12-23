@@ -1,147 +1,16 @@
-name: Portal workflow checks
+name: StreamTrust · nextchat
 on:
   push:
-    branches:
-      - test/portal-workflows
+    branches: [test/portal-workflows]
 permissions:
   contents: read
 jobs:
-  effects:
+  verify:
     runs-on: ubuntu-latest
     timeout-minutes: 70
     env:
-      STREAMTRUST_LIBRECHAT_ROOT: ${{ github.workspace }}/app
-      STREAMTRUST_LIBRECHAT_COMMIT: d4e85d2205c78413ee27d631d7e3b7313556f21d
-      STREAMTRUST_LIBRECHAT_SUITES: effects
-    steps:
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with:
-          node-version: "24"
-          package-manager-cache: false
-      - name: Prepare isolated browser adapter
-        run: |
-          npx --yes streamtrust@0.16.0 init integration --preset librechat
-          (cd integration && npm pkg set dependencies.streamtrust=0.16.0)
-          node integration/setup.mjs
-      - uses: santoshsibyala/streamtrust-action@55c0fdd77a6095044909e52205fdcc7ea07827b9
-        with:
-          version: 0.16.0
-          adapter: ./integration/adapter.mjs
-          install-dependencies: "true"
-          repetitions: "3"
-          timeout-ms: "2400000"
-          artifact-name: streamtrust-librechat
-          fail-on: failures
-  citations:
-    runs-on: ubuntu-latest
-    timeout-minutes: 70
-    env:
-      STREAMTRUST_RAGFLOW_ROOT: ${{ github.workspace }}/app
-      STREAMTRUST_RAGFLOW_VERSION: v1.1.0
-    steps:
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with:
-          node-version: "22"
-          package-manager-cache: false
-      - name: Prepare isolated browser adapter
-        run: |
-          npx --yes streamtrust@0.16.0 init integration --preset ragflow
-          (cd integration && npm pkg set dependencies.streamtrust=0.16.0)
-          git clone --depth 1 --branch v1.1.0 https://github.com/infiniflow/ragflow.git app
-      - uses: santoshsibyala/streamtrust-action@55c0fdd77a6095044909e52205fdcc7ea07827b9
-        with:
-          version: 0.16.0
-          adapter: ./integration/adapter.mjs
-          install-dependencies: "true"
-          repetitions: "3"
-          timeout-ms: "2400000"
-          artifact-name: streamtrust-ragflow
-          fail-on: failures
-  upgrade:
-    name: upgrade
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    env:
-      BASELINE_SHA: 8d3da9bbb220a0a96be9330a2e1cbd385fb786d5
-      CANDIDATE_SHA: d4e85d2205c78413ee27d631d7e3b7313556f21d
-      STREAMTRUST_LIBRECHAT_SUITES: chat,agents,mcp
-    steps:
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with:
-          node-version: "24"
-          package-manager-cache: false
-      - name: Install published CLI and one shared adapter
-        run: |
-          mkdir "$RUNNER_TEMP/consumer"
-          cd "$RUNNER_TEMP/consumer"
-          npm init -y
-          npm install --save-exact streamtrust@0.16.0
-          node_modules/.bin/streamtrust init integration --preset librechat
-          cd integration
-          npm install
-          npx --no-install playwright install --with-deps chromium
-      - name: Build and verify both pinned releases
-        working-directory: ${{ runner.temp }}/consumer
-        run: |
-          verify_build() {
-            export STREAMTRUST_LIBRECHAT_ROOT="$RUNNER_TEMP/$1"
-            export STREAMTRUST_LIBRECHAT_COMMIT="$2"
-            node integration/setup.mjs
-            node_modules/.bin/streamtrust verify --adapter integration/adapter.mjs \
-              --output "reports/$1" --repetitions 3 --timeout-ms 900000 || {
-                code=$?
-                [ "$code" -eq 1 ] || exit "$code"
-              }
-          }
-          verify_build baseline "$BASELINE_SHA"
-          verify_build candidate "$CANDIDATE_SHA"
-      - name: Compare completed reports
-        working-directory: ${{ runner.temp }}/consumer
-        run: |
-          node_modules/.bin/streamtrust compare --baseline reports/baseline/report.json --candidate reports/candidate/report.json --output reports/upgrade
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always()
-        with:
-          name: librechat-upgrade
-          path: ${{ runner.temp }}/consumer/reports/
-          if-no-files-found: error
-  open-webui:
-    runs-on: ubuntu-latest
-    timeout-minutes: 70
-    steps:
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with:
-          node-version: "22"
-          package-manager-cache: false
-      - name: Prepare isolated browser adapter
-        run: |
-          npx --yes streamtrust@0.16.0 init integration --preset open-webui
-          (cd integration && npm pkg set dependencies.streamtrust=0.16.0)
-          cat > integration/selected.mjs <<'JS'
-          import create from './adapter.mjs'
-          export default async options => {
-            const adapter = await create(options)
-            const selected = ["persistence"]
-            if (!selected.every(s => adapter.scenarios.includes(s))) throw Error('Preset mismatch')
-            adapter.scenarios = selected
-            return adapter
-          }
-          JS
-      - uses: santoshsibyala/streamtrust-action@55c0fdd77a6095044909e52205fdcc7ea07827b9
-        with:
-          version: 0.16.0
-          adapter: ./integration/selected.mjs
-          install-dependencies: "true"
-          repetitions: "1"
-          timeout-ms: "2400000"
-          artifact-name: streamtrust-open-webui
-          fail-on: failures
-  nextchat:
-    runs-on: ubuntu-latest
-    timeout-minutes: 70
-    env:
-      STREAMTRUST_NEXTCHAT_ROOT: ${{ github.workspace }}/app
-      STREAMTRUST_NEXTCHAT_REF: 1d3dc331512929a4b1d3e82354e72acce33b5c7a
+      STREAMTRUST_NEXTCHAT_ROOT: '${{ github.workspace }}/app'
+      STREAMTRUST_NEXTCHAT_REF: '1d3dc331512929a4b1d3e82354e72acce33b5c7a'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -151,13 +20,13 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
-          node-version: "22"
+          node-version: '22'
           package-manager-cache: false
       - name: Prepare isolated browser adapter
         run: |
           npx --yes streamtrust@0.16.0 init integration --preset nextchat
           (cd integration && npm pkg set dependencies.streamtrust=0.16.0)
-          cd app && npx --yes --package=yarn@1.22.22 -- yarn install --frozen-lockfile --ignore-scripts
+          (cd app && npx --yes --package=yarn@1.22.22 -- yarn install --frozen-lockfile --ignore-scripts)
           cat > integration/selected.mjs <<'JS'
           import create from './adapter.mjs'
           export default async options => {
@@ -168,44 +37,12 @@ jobs:
             return adapter
           }
           JS
-      - uses: santoshsibyala/streamtrust-action@55c0fdd77a6095044909e52205fdcc7ea07827b9
+      - uses: santoshsibyala/streamtrust-action@55c0fdd77a6095044909e52205fdcc7ea07827b9 # v1.2.2
         with:
-          version: 0.16.0
+          version: '0.16.0'
           adapter: ./integration/selected.mjs
-          install-dependencies: "true"
-          repetitions: "1"
-          timeout-ms: "2400000"
+          install-dependencies: 'true'
+          repetitions: '1'
+          timeout-ms: '2400000'
           artifact-name: streamtrust-nextchat
-          fail-on: failures
-  vercel-ai:
-    runs-on: ubuntu-latest
-    timeout-minutes: 70
-    steps:
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with:
-          node-version: "22"
-          package-manager-cache: false
-      - name: Prepare isolated browser adapter
-        run: |
-          npx --yes streamtrust@0.16.0 init integration --preset vercel-ai
-          (cd integration && npm pkg set dependencies.streamtrust=0.16.0)
-          node integration/setup.mjs
-          cat > integration/selected.mjs <<'JS'
-          import create from './adapter.mjs'
-          export default async options => {
-            const adapter = await create(options)
-            const selected = ["persistence"]
-            if (!selected.every(s => adapter.scenarios.includes(s))) throw Error('Preset mismatch')
-            adapter.scenarios = selected
-            return adapter
-          }
-          JS
-      - uses: santoshsibyala/streamtrust-action@55c0fdd77a6095044909e52205fdcc7ea07827b9
-        with:
-          version: 0.16.0
-          adapter: ./integration/selected.mjs
-          install-dependencies: "true"
-          repetitions: "1"
-          timeout-ms: "2400000"
-          artifact-name: streamtrust-vercel-ai
           fail-on: failures
