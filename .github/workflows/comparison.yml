@@ -73,5 +73,6 @@ jobs:
           path: |
             ${{ runner.temp }}/consumer/reports/*/comparison.json
             ${{ runner.temp }}/consumer/reports/*/comparison.md
+            ${{ runner.temp }}/consumer/reports/*/comparison.junit.xml
           if-no-files-found: error
           retention-days: 7

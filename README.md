@@ -382,3 +382,7 @@ StreamTrust is free and open source. You can help by:
 ## License
 
 StreamTrust is available under the [MIT license](LICENSE).
+
+### JUnit for upgrade checks (0.17.0)
+
+Verification already emits `junit.xml` per repetition. Import `comparison.junit.xml` from the comparison directory for one case per scenario. A blocked candidate fails the comparison case. Keep the CLI exit code as the gate since a harness error may prevent file creation.

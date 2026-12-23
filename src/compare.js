@@ -1,3 +1,4 @@
+import { comparisonJUnit } from './comparison-junit.js';
 import {
   readFile,
   writeFile,
@@ -304,7 +305,8 @@ export async function compareFiles(values, outputDir) {
     const input = await realpath(values.get(flag)).catch(() => null);
     requireMatch(
       input !== join(folder, 'comparison.json') &&
-        input !== join(folder, 'comparison.md'),
+        input !== join(folder, 'comparison.md') &&
+        input !== join(folder, 'comparison.junit.xml'),
       'Choose a separate output path for comparison reports',
     );
   }
@@ -317,6 +319,8 @@ export async function compareFiles(values, outputDir) {
   try {
     const json = join(outputDir, 'comparison.json');
     const md = join(outputDir, 'comparison.md');
+    const xml = join(outputDir, 'comparison.junit.xml');
+    await rm(xml, { force: true });
     await rm(json, { force: true });
     await rm(md, { force: true });
     const result = compareReports(
@@ -324,6 +328,7 @@ export async function compareFiles(values, outputDir) {
       await load('--candidate'),
     );
     const summary = markdown(result);
+    await writeFile(xml, comparisonJUnit(result), { flag: 'wx' });
     await writeFile(md, summary, { flag: 'wx' });
     await writeFile(json, JSON.stringify(result, null, 2) + '\n', {
       flag: 'wx',

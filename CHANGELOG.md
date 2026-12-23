@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.16.0 (unreleased)
+## 0.17.0 (unreleased)
+
+- Add comparison.junit.xml alongside comparison JSON and Markdown.
+
+## 0.16.0
 
 - Added `streamtrust compare` for two verification reports. Markdown and JSON show changes in blocked runs, assertion failures, coverage and expected differences. The candidate retains its CI verdict. Incompatible or incomplete runs exit 2.
 
