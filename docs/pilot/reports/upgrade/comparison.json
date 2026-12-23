@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "version": "0.16.0",
+  "verifierVersion": "0.16.0",
+  "adapter": "LibreChat",
+  "repetitions": 3,
+  "baseline": {
+    "runId": "5051aee1-c100-48bc-95bf-a438c44ae483",
+    "exitCode": 0,
+    "revision": "8d3da9bbb220a0a96be9330a2e1cbd385fb786d5"
+  },
+  "candidate": {
+    "runId": "6027ae43-1db1-4a2e-918f-7de387dfd456",
+    "exitCode": 0,
+    "revision": "d4e85d2205c78413ee27d631d7e3b7313556f21d"
+  },
+  "scenarios": [
+    {
+      "scenario": "persistence",
+      "outcome": "UNCHANGED",
+      "baselineBlocked": 0,
+      "candidateBlocked": 0,
+      "baselineExpected": 0,
+      "candidateExpected": 0,
+      "changes": []
+    },
+    {
+      "scenario": "cancellation",
+      "outcome": "UNCHANGED",
+      "baselineBlocked": 0,
+      "candidateBlocked": 0,
+      "baselineExpected": 0,
+      "candidateExpected": 0,
+      "changes": []
+    },
+    {
+      "scenario": "regeneration",
+      "outcome": "UNCHANGED",
+      "baselineBlocked": 0,
+      "candidateBlocked": 0,
+      "baselineExpected": 0,
+      "candidateExpected": 0,
+      "changes": []
+    },
+    {
+      "scenario": "error-retry",
+      "outcome": "UNCHANGED",
+      "baselineBlocked": 0,
+      "candidateBlocked": 0,
+      "baselineExpected": 0,
+      "candidateExpected": 0,
+      "changes": []
+    },
+    {
+      "scenario": "agent.create-reload",
+      "outcome": "UNCHANGED",
+      "baselineBlocked": 0,
+      "candidateBlocked": 0,
+      "baselineExpected": 0,
+      "candidateExpected": 0,
+      "changes": []
+    },
+    {
+      "scenario": "agent.instruction-delivery",
+      "outcome": "UNCHANGED",
+      "baselineBlocked": 0,
+      "candidateBlocked": 0,
+      "baselineExpected": 0,
+      "candidateExpected": 0,
+      "changes": []
+    },
+    {
+      "scenario": "agent.multi-step",
+      "outcome": "UNCHANGED",
+      "baselineBlocked": 0,
+      "candidateBlocked": 0,
+      "baselineExpected": 0,
+      "candidateExpected": 0,
+      "changes": []
+    },
+    {
+      "scenario": "agent.stop-between-steps",
+      "outcome": "UNCHANGED",
+      "baselineBlocked": 0,
+      "candidateBlocked": 0,
+      "baselineExpected": 0,
+      "candidateExpected": 0,
+      "changes": []
+    },
+    {
+      "scenario": "mcp.tool-discovery",
+      "outcome": "UNCHANGED",
+      "baselineBlocked": 0,
+      "candidateBlocked": 0,
+      "baselineExpected": 0,
+      "candidateExpected": 0,
+      "changes": []
+    },
+    {
+      "scenario": "mcp.tool-execution",
+      "outcome": "UNCHANGED",
+      "baselineBlocked": 0,
+      "candidateBlocked": 0,
+      "baselineExpected": 0,
+      "candidateExpected": 0,
+      "changes": []
+    },
+    {
+      "scenario": "mcp.error-recovery",
+      "outcome": "UNCHANGED",
+      "baselineBlocked": 0,
+      "candidateBlocked": 0,
+      "baselineExpected": 0,
+      "candidateExpected": 0,
+      "changes": []
+    },
+    {
+      "scenario": "mcp.duplicate-execution",
+      "outcome": "UNCHANGED",
+      "baselineBlocked": 0,
+      "candidateBlocked": 0,
+      "baselineExpected": 0,
+      "candidateExpected": 0,
+      "changes": []
+    }
+  ],
+  "exitCode": 0
+}
