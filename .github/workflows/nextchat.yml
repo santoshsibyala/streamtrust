@@ -1,6 +1,7 @@
 name: NextChat integration
 on:
   workflow_dispatch:
+  workflow_call:
   pull_request:
     paths:
       - 'examples/nextchat/**'

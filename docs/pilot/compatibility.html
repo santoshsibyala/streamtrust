@@ -2,8 +2,15 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Compatibility | StreamTrust</title><link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="compatibility.css"></head>
 <body><nav><a class="brand" href="index.html"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#096c58"/><path d="M8 12h14M8 18h8M8 24h5M18 22l4 4 7-10" fill="none" stroke="#aef6d8" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>StreamTrust</a><div class="row"><a class="wide" href="index.html#start">Get started</a><a href="help.html">Help</a><a href="https://github.com/santoshsibyala/streamtrust">GitHub ↗</a></div></nav><main>
+<header><span class="tag">StreamTrust · Compatibility lab</span>
+<h1>What passed on each build?</h1><p>These are our own Ubuntu tests with synthetic data. They measure specific builds and do not establish independent adoption.</p>
+<p>Weekly on Mondays. A daily check also queues one new stable LibreChat tag at a time. Schedules use Run Now. The Vercel row is a reference app.</p>
+<a href="generate.html">Build a workflow</a> · <a href="https://github.com/santoshsibyala/streamtrust/actions/workflows/lab.yml">Lab runs and controls ↗</a>
+<p id="fresh" role="status">Loading results…</p></header>
+<section id="live" aria-label="Compatibility lab"></section>
+<script src="lab.js" defer></script>
 <header><span class="tag">Compatibility &nbsp; / &nbsp; GitHub Actions</span>
-<h1>What passed in CI?</h1>
+<h2>Archived snapshot · December 2026</h2>
 <p>Check the exact revision before comparing results with your app. Each row links to a GitHub run. Expand it to see the individual checks.</p>
 <p><a href="compare.html">See the 0.16.0 LibreChat upgrade comparison →</a></p><div class="legend">Snapshot through 2026-12-20 UTC &nbsp; · &nbsp; <a href="compatibility.json">Download results (JSON)</a></div></header>
 <div class="filters" hidden><button data-filter="all" aria-pressed="true">All results</button><button data-filter="apps" aria-pressed="false">Application builds</button><button data-filter="examples" aria-pressed="false">Examples</button></div>
@@ -57,7 +64,7 @@ const filters=document.querySelector('.filters');
 filters.hidden=false;
 for (const button of filters.children) button.onclick=()=>{
  for (const other of filters.children) other.setAttribute('aria-pressed',String(other===button));
- for (const card of document.querySelectorAll('article')) {
+ for (const card of document.querySelectorAll('section[aria-label="CI results"] article')) {
  const app=!!card.querySelector('.pin a');
  card.hidden=button.dataset.filter==='apps'?!app:button.dataset.filter==='examples'?app:false;
  }

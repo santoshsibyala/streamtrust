@@ -1,0 +1,486 @@
+{
+  "app": "librechat",
+  "profile": "v0.8.9",
+  "revision": [
+    "d4e85d2205c78413ee27d631d7e3b7313556f21d"
+  ],
+  "cli": [
+    "0.16.0"
+  ],
+  "status": "PASS",
+  "expected": 93,
+  "issues": [],
+  "run": {
+    "conclusion": "success",
+    "headSha": "8db7fb333c693c254d0f1a4b7dc7a1026e43d5b1",
+    "startedAt": "2026-12-22T23:29:55Z",
+    "url": "https://github.com/santoshsibyala/streamtrust/actions/runs/51198092947"
+  },
+  "results": [
+    {
+      "scenario": "persistence",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "cancellation",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "regeneration",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "error-retry",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "persistence",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "cancellation",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "regeneration",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "error-retry",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "persistence",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "cancellation",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "regeneration",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "error-retry",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "agent.create-reload",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "agent.instruction-delivery",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "agent.multi-step",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "agent.stop-between-steps",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "mcp.tool-discovery",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "mcp.tool-execution",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "mcp.error-recovery",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "mcp.duplicate-execution",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "agent.create-reload",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "agent.instruction-delivery",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "agent.multi-step",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "agent.stop-between-steps",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "mcp.tool-discovery",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "mcp.tool-execution",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "mcp.error-recovery",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "mcp.duplicate-execution",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "agent.create-reload",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "agent.instruction-delivery",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "agent.multi-step",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "agent.stop-between-steps",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "mcp.tool-discovery",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "mcp.tool-execution",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "mcp.error-recovery",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "mcp.duplicate-execution",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "mcp.disconnect-during-execution",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "mcp.complete-while-disconnected",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "mcp.lost-acknowledgment",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "mcp.idempotent-retry",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "mcp.crash-after-commit",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "mcp.disconnect-during-execution",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "mcp.complete-while-disconnected",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "mcp.lost-acknowledgment",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "mcp.idempotent-retry",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "mcp.crash-after-commit",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "mcp.disconnect-during-execution",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "mcp.complete-while-disconnected",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "mcp.lost-acknowledgment",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "mcp.idempotent-retry",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "mcp.crash-after-commit",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "prompt.create-reload",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "prompt.variable-substitution",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "prompt.update-version",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "prompt.access-isolation",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "prompt.create-reload",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "prompt.variable-substitution",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "prompt.update-version",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "prompt.access-isolation",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "prompt.create-reload",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "prompt.variable-substitution",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "prompt.update-version",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "prompt.access-isolation",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "memory.create-reload",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "memory.cross-conversation",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "memory.update",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "memory.delete",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "memory.access-isolation",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "memory.create-reload",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "memory.cross-conversation",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "memory.update",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "memory.delete",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "memory.access-isolation",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "memory.create-reload",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "memory.cross-conversation",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "memory.update",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "memory.delete",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "memory.access-isolation",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "schedule.create-reload",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "schedule.execute",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "schedule.pause-resume",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "schedule.delete",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "schedule.duplicate-execution",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "schedule.create-reload",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "schedule.execute",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "schedule.pause-resume",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "schedule.delete",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "schedule.duplicate-execution",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "schedule.create-reload",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "schedule.execute",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "schedule.pause-resume",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "schedule.delete",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "schedule.duplicate-execution",
+      "repetition": 3,
+      "classification": "PASS"
+    }
+  ]
+}

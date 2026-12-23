@@ -1,0 +1,31 @@
+name: StreamTrust · librechat
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    env:
+      STREAMTRUST_LIBRECHAT_ROOT: '${{ github.workspace }}/app'
+      STREAMTRUST_LIBRECHAT_COMMIT: 'd4e85d2205c78413ee27d631d7e3b7313556f21d'
+      STREAMTRUST_LIBRECHAT_SUITES: 'effects'
+    steps:
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Prepare isolated browser adapter
+        run: |
+          npx --yes streamtrust@0.16.0 init integration --preset librechat
+          (cd integration && npm pkg set dependencies.streamtrust=0.16.0)
+          node integration/setup.mjs
+      - uses: santoshsibyala/streamtrust-action@55c0fdd77a6095044909e52205fdcc7ea07827b9 # v1.2.2
+        with:
+          version: '0.16.0'
+          adapter: ./integration/adapter.mjs
+          install-dependencies: 'true'
+          repetitions: '3'
+          timeout-ms: '2400000'
+          artifact-name: streamtrust-librechat
+          fail-on: failures

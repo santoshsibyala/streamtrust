@@ -77,3 +77,7 @@ Compare [clean schedules](reports/pass/index.html) and the [simulated regression
 Use the [checklist](checklist.md), [feedback form](feedback.md) and optional [case study](case-study.md). Review any report before sharing. Build logs can contain sensitive details. Nothing in this kit sends feedback automatically.
 
 [Preset contracts](https://github.com/santoshsibyala/streamtrust/tree/v0.13.0/examples/librechat) • [Action](https://github.com/santoshsibyala/streamtrust-action/tree/v1.2.0) • [StreamTrust](https://github.com/santoshsibyala/streamtrust)
+
+## Live lab maintenance
+
+Use scripts/lab.py to reduce safe artifacts. The older scripts/compatibility.py renderer produces the historical snapshot only. Do not run it over the live page. Weekly and manual runs use the five preset workflows. The separate daily job checks stable LibreChat tags above v0.8.9. Tests have read-only access. Only a separate main-branch job publishes reduced JSON to lab-results. A failed workflow can leave the last dated results visible. See Actions for aborted runs. Negative controls are in the linked workflows, outside the scenario totals.

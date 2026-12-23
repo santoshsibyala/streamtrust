@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Workflow generator | StreamTrust</title><link rel="stylesheet" href="portal.css"><script type="module" src="generator.js"></script></head>
+<body><nav><a class="brand" href="index.html"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#096c58"/><path d="M8 12h14M8 18h8M8 24h5M18 22l4 4 7-10" fill="none" stroke="#aef6d8" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>StreamTrust</a><div class="row"><a class="wide" href="index.html#start">Get started</a><a href="help.html">Help</a><a href="https://github.com/santoshsibyala/streamtrust">GitHub ↗</a></div></nav>
+<style>
+main{padding:42px 0}h1{font-size:clamp(40px,5vw,62px)}.work{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:24px;margin:30px 0}#settings{border:1px solid #c9dbd5;background:white;border-radius:20px;padding:24px}label{display:block;padding:7px 0;overflow-wrap:anywhere}label[hidden]{display:none}input{accent-color:#086857;width:17px;height:17px}select,button{font:inherit;padding:9px;border:1px solid #adc7c0;border-radius:9px;background:white;color:#11483d;cursor:pointer}select{width:100%}button:disabled{opacity:.5}fieldset{border:none;border-block:1px solid #dce6e2;margin:18px 0;padding:12px 0}legend{font-weight:bold}pre{height:480px;overflow:auto;padding:18px;white-space:pre;font-size:14px;background:#102f31;color:#e4fcf1;border-radius:14px}.work .row{flex-wrap:wrap;gap:10px}#status{font-size:14px}#info{font-size:15px}@media(max-width:780px){.work{grid-template-columns:minmax(0,1fr)}pre{height:350px}}
+</style>
+<main><span class="tag">GitHub Actions · StreamTrust 0.16.0</span>
+<h1>Build a workflow</h1>
+<p>Choose a preset and review the YAML. Everything is generated in this tab. No GitHub sign-in or repository access required.</p>
+<div class="work"><section id="settings">
+<label for="app"><strong>1. Application</strong></label><select id="app"></select><p id="info"></p>
+<label><input id="own" type="checkbox"> Use my trusted app repository at the selected workflow ref instead of the pinned build</label>
+<label><input id="legacy" type="checkbox"> Use v0.27.2 instead of v1.1.0</label>
+<fieldset><legend>2. Checks or suites</legend><div id="choices"></div></fieldset>
+<label for="runs">Runs per scenario</label><select id="runs"><option>1</option><option selected>3</option><option>5</option></select></section>
+<section><div class="row"><strong>3. Review YAML</strong><button id="copy">Copy</button><button class="btn" id="download">Download</button></div>
+<pre tabindex="0"><code id="preview"></code></pre><div id="status" role="status"></div></section></div>
+<h2>Run and inspect</h2><ol><li>Review the code and pins. The default tests a public build or bundled example. Only select your own checkout in a trusted LibreChat or NextChat repository.</li><li>Commit the file under <code>.github/workflows/</code> on the default branch. Use a disposable Ubuntu runner. This consumes Actions minutes and may download large images.</li><li>Open Actions, choose the workflow and select Run workflow. Read the job summary and download the artifact for JSON, HTML and JUnit XML. Keep failures for review. A harness error means the test could not finish.</li></ol>
+<p><a href="compatibility.html">See tested builds</a> · <a href="compare.html">Compare two reports</a></p></main></body></html>

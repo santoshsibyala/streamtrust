@@ -1,0 +1,53 @@
+name: Compare LibreChat builds
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  compare:
+    name: LibreChat v0.8.9-rc1 to v0.8.9
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BASELINE_SHA: 8d3da9bbb220a0a96be9330a2e1cbd385fb786d5
+      CANDIDATE_SHA: d4e85d2205c78413ee27d631d7e3b7313556f21d
+      STREAMTRUST_LIBRECHAT_SUITES: chat,agents,mcp
+    steps:
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install published CLI and one shared adapter
+        run: |
+          mkdir "$RUNNER_TEMP/consumer"
+          cd "$RUNNER_TEMP/consumer"
+          npm init -y
+          npm install --save-exact streamtrust@0.16.0
+          node_modules/.bin/streamtrust init integration --preset librechat
+          cd integration
+          npm install
+          npx --no-install playwright install --with-deps chromium
+      - name: Build and verify both pinned releases
+        working-directory: ${{ runner.temp }}/consumer
+        run: |
+          verify_build() {
+            export STREAMTRUST_LIBRECHAT_ROOT="$RUNNER_TEMP/$1"
+            export STREAMTRUST_LIBRECHAT_COMMIT="$2"
+            node integration/setup.mjs
+            node_modules/.bin/streamtrust verify --adapter integration/adapter.mjs \
+              --output "reports/$1" --repetitions 3 --timeout-ms 900000 || {
+                code=$?
+                [ "$code" -eq 1 ] || exit "$code"
+              }
+          }
+          verify_build baseline "$BASELINE_SHA"
+          verify_build candidate "$CANDIDATE_SHA"
+      - name: Compare completed reports
+        working-directory: ${{ runner.temp }}/consumer
+        run: |
+          node_modules/.bin/streamtrust compare --baseline reports/baseline/report.json --candidate reports/candidate/report.json --output reports/upgrade
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: librechat-upgrade
+          path: ${{ runner.temp }}/consumer/reports/
+          if-no-files-found: error

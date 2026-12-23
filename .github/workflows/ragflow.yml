@@ -1,6 +1,7 @@
 name: RAGFlow citation persistence
 on:
   workflow_dispatch:
+  workflow_call:
   pull_request:
     paths:
       - 'examples/ragflow/**'

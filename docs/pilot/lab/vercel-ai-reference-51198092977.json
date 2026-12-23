@@ -1,0 +1,81 @@
+{
+  "app": "vercel-ai",
+  "profile": "reference",
+  "revision": [
+    "7.0.138"
+  ],
+  "cli": [
+    "0.16.0"
+  ],
+  "status": "PASS",
+  "expected": 12,
+  "issues": [],
+  "run": {
+    "conclusion": "success",
+    "headSha": "8db7fb333c693c254d0f1a4b7dc7a1026e43d5b1",
+    "startedAt": "2026-12-22T23:29:55Z",
+    "url": "https://github.com/santoshsibyala/streamtrust/actions/runs/51198092977"
+  },
+  "results": [
+    {
+      "scenario": "persistence",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "cancellation",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "regeneration",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "error-retry",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "persistence",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "cancellation",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "regeneration",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "error-retry",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "persistence",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "cancellation",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "regeneration",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "error-retry",
+      "repetition": 3,
+      "classification": "PASS"
+    }
+  ]
+}
