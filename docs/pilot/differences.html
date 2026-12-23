@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Expected differences | StreamTrust</title><link rel="stylesheet" href="portal.css"><script defer src="portal.js"></script></head>
 <body><nav><a class="brand" href="index.html"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#096c58"/><path d="M8 12h14M8 18h8M8 24h5M18 22l4 4 7-10" fill="none" stroke="#aef6d8" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>StreamTrust</a><div class="row"><a class="wide" href="index.html#start">Get started</a><a href="help.html">Help</a><a href="https://github.com/santoshsibyala/streamtrust">GitHub ↗</a></div></nav>
-<main><div class="doc"><a href="index.html#start">← All paths</a><article><span class="tag">LibreChat · CLI 0.16.0</span>
+<main><div class="doc"><a href="index.html#start">← All paths</a><article><span class="tag">LibreChat · CLI 0.19.0</span>
 <h1>When a patch changes the UI</h1>
 <p>Suppose your team deliberately hides a saved memory after reload. You still need to know if the app lost it. This exercise simulates a hidden entry on stock LibreChat v0.8.9 and checks that the database retained it.</p>
 <p><a href="reports/expected/index.html">Inspect the local report</a> · <a href="differences.json" download>Download the example rule</a></p>
@@ -13,7 +13,7 @@ export STREAMTRUST_LIBRECHAT_COMMIT=current
 export STREAMTRUST_LIBRECHAT_SUITES=memory
 npx --no-install -c 'node -v'
 npm init -y
-npm install --save-dev --save-exact streamtrust@0.16.0
+npm install --save-dev --save-exact streamtrust@0.19.0
 npx --no-install streamtrust init integration --preset librechat
 (cd integration &amp;&amp; npm install &amp;&amp; npx playwright install --with-deps chromium)</code></pre>
 <h2>2. Record one exception</h2>
@@ -35,8 +35,8 @@ npx --no-install streamtrust init integration --preset librechat
 <p>This command should exit 1. The scenario fails with <strong>UNEXPECTED_PASS</strong> because the rule is obsolete. Review and remove it.</p>
 <h2>Use it on your own fork</h2>
 <p>Start without rules or simulated faults. Review each difference and keep only intentional exceptions. Another failure of the same assertion can match the rule, even if the cause changes. Write a separate assertion for any new behavior you need to guarantee.</p>
-<p>The <a href="ci.html">standard workflows</a> use Action v1.2.2 and start without exceptions. For a reviewed memory rule in your LibreChat fork, save <code>differences.json</code> at the root of the fork. In the manual workflow, add this line under <code>with</code> in the Check LibreChat step. It applies only when you select the memory suite.</p>
+<p>The <a href="ci.html">standard workflows</a> use Action v1.2.3 and start without exceptions. For a reviewed memory rule in your LibreChat fork, save <code>differences.json</code> at the root of the fork. In the manual workflow, add this line under <code>with</code> in the Check LibreChat step. It applies only when you select the memory suite.</p>
 <pre><code>expected-differences: ${{ inputs.suite == 'memory' &amp;&amp; './app/differences.json' || '' }}</code></pre>
-<p>Keep simulated faults out of your workflow. The job summary lists expected differences separately and the step exposes <code>expected-difference-count</code>. <a href="https://github.com/santoshsibyala/streamtrust/blob/v0.16.0/examples/librechat/README.md">LibreChat preset reference ↗</a></p>
+<p>Keep simulated faults out of your workflow. The job summary lists expected differences separately and the step exposes <code>expected-difference-count</code>. <a href="https://github.com/santoshsibyala/streamtrust/blob/v0.19.0/examples/librechat/README.md">LibreChat preset reference ↗</a></p>
 </article></div></main>
-<footer><span>StreamTrust 0.16.0 · MIT license</span><a href="feedback.html">Private feedback form</a><a href="https://github.com/santoshsibyala/streamtrust/issues">GitHub Issues ↗</a></footer></body></html>
+<footer><span>StreamTrust 0.19.0 · MIT license</span><a href="feedback.html">Private feedback form</a><a href="https://github.com/santoshsibyala/streamtrust/issues">GitHub Issues ↗</a></footer></body></html>

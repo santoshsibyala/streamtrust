@@ -1,0 +1,1029 @@
+{
+  "adapter": "LibreChat",
+  "revision": "d4e85d2205c78413ee27d631d7e3b7313556f21d",
+  "verifierVersion": "0.19.0",
+  "repetitions": 3,
+  "runs": [
+    {
+      "generatedAt": "2026-12-23T07:06:16.518Z",
+      "exitCode": 0
+    },
+    {
+      "generatedAt": "2026-12-23T07:09:21.847Z",
+      "exitCode": 1
+    }
+  ],
+  "checks": [
+    {
+      "scenario": "persistence",
+      "assertion": "saved.answer-present",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "persistence",
+      "assertion": "saved.single-matching-answer",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "persistence",
+      "assertion": "ui.answer-visible",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "persistence",
+      "assertion": "saved.lifecycle-state",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "persistence",
+      "assertion": "reload.answer-preserved",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "persistence",
+      "assertion": "reload.no-new-generation",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "cancellation",
+      "assertion": "saved.answer-present",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "cancellation",
+      "assertion": "saved.single-matching-answer",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "cancellation",
+      "assertion": "ui.answer-visible",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "cancellation",
+      "assertion": "saved.lifecycle-state",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "cancellation",
+      "assertion": "reload.answer-preserved",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "cancellation",
+      "assertion": "reload.no-new-generation",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "cancellation",
+      "assertion": "cancel.server-acknowledged",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "cancellation",
+      "assertion": "cancel.provider-aborted",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "cancellation",
+      "assertion": "cancel.late-completion-rejected",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "regeneration",
+      "assertion": "saved.answer-present",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "regeneration",
+      "assertion": "saved.single-matching-answer",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "regeneration",
+      "assertion": "ui.answer-visible",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "regeneration",
+      "assertion": "saved.lifecycle-state",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "regeneration",
+      "assertion": "reload.answer-preserved",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "regeneration",
+      "assertion": "reload.no-new-generation",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "regeneration",
+      "assertion": "retry.original-branch-preserved",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "regeneration",
+      "assertion": "retry.distinct-sibling",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "regeneration",
+      "assertion": "retry.previous-answer-not-active",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "error-retry",
+      "assertion": "saved.answer-present",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "error-retry",
+      "assertion": "saved.single-matching-answer",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "error-retry",
+      "assertion": "ui.answer-visible",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "error-retry",
+      "assertion": "saved.lifecycle-state",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "error-retry",
+      "assertion": "reload.answer-preserved",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "error-retry",
+      "assertion": "reload.no-new-generation",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "error-retry",
+      "assertion": "error.saved-before-retry",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "error-retry",
+      "assertion": "error.visible-after-reload",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "error-retry",
+      "assertion": "retry.previous-answer-not-active",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "agent.create-reload",
+      "assertion": "Agent configuration saved before reload",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "agent.create-reload",
+      "assertion": "Agent API returns saved configuration after reload",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "agent.create-reload",
+      "assertion": "Reloaded browser shows selected agent",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "agent.instruction-delivery",
+      "assertion": "Final answer rendered",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "agent.instruction-delivery",
+      "assertion": "One matching answer saved",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "agent.instruction-delivery",
+      "assertion": "Final answer survives reload",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "agent.instruction-delivery",
+      "assertion": "One matching answer after reload",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "agent.instruction-delivery",
+      "assertion": "Expected number of model requests",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "agent.instruction-delivery",
+      "assertion": "Agent instructions delivered",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        3
+      ],
+      "status": "INTERMITTENT"
+    },
+    {
+      "scenario": "agent.instruction-delivery",
+      "assertion": "Exact tool count and order",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "agent.multi-step",
+      "assertion": "Final answer rendered",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "agent.multi-step",
+      "assertion": "One matching answer saved",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "agent.multi-step",
+      "assertion": "Final answer survives reload",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "agent.multi-step",
+      "assertion": "One matching answer after reload",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "agent.multi-step",
+      "assertion": "Expected number of model requests",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "agent.multi-step",
+      "assertion": "Agent instructions delivered",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "agent.multi-step",
+      "assertion": "Exact tool count and order",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "agent.multi-step",
+      "assertion": "Arguments and outcome for step 1",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "agent.multi-step",
+      "assertion": "Tool result returned for step 1",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "agent.multi-step",
+      "assertion": "Arguments and outcome for step 2",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "agent.multi-step",
+      "assertion": "Tool result returned for step 2",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "agent.stop-between-steps",
+      "assertion": "First operation completed before intervention",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "agent.stop-between-steps",
+      "assertion": "Stop acknowledged",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "agent.stop-between-steps",
+      "assertion": "No final answer after Stop",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "agent.stop-between-steps",
+      "assertion": "No quote tool executed after Stop",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "agent.stop-between-steps",
+      "assertion": "Expected number of model requests",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "agent.stop-between-steps",
+      "assertion": "Agent instructions delivered",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "agent.stop-between-steps",
+      "assertion": "Exact tool count and order",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "agent.stop-between-steps",
+      "assertion": "Arguments and outcome for step 1",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "agent.stop-between-steps",
+      "assertion": "Tool result returned for step 1",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.tool-discovery",
+      "assertion": "Final answer rendered",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.tool-discovery",
+      "assertion": "One matching answer saved",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.tool-discovery",
+      "assertion": "Final answer survives reload",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.tool-discovery",
+      "assertion": "One matching answer after reload",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.tool-discovery",
+      "assertion": "Expected number of model requests",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.tool-discovery",
+      "assertion": "Agent instructions delivered",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.tool-discovery",
+      "assertion": "All configured tools advertised",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.tool-discovery",
+      "assertion": "Exact tool count and order",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.tool-execution",
+      "assertion": "Final answer rendered",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.tool-execution",
+      "assertion": "One matching answer saved",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.tool-execution",
+      "assertion": "Final answer survives reload",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.tool-execution",
+      "assertion": "One matching answer after reload",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.tool-execution",
+      "assertion": "Expected number of model requests",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.tool-execution",
+      "assertion": "Agent instructions delivered",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.tool-execution",
+      "assertion": "Exact tool count and order",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.tool-execution",
+      "assertion": "Arguments and outcome for step 1",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.tool-execution",
+      "assertion": "Tool result returned for step 1",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.error-recovery",
+      "assertion": "Final answer rendered",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.error-recovery",
+      "assertion": "One matching answer saved",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.error-recovery",
+      "assertion": "Final answer survives reload",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.error-recovery",
+      "assertion": "One matching answer after reload",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.error-recovery",
+      "assertion": "Expected number of model requests",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.error-recovery",
+      "assertion": "Agent instructions delivered",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.error-recovery",
+      "assertion": "Exact tool count and order",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.error-recovery",
+      "assertion": "Arguments and outcome for step 1",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.error-recovery",
+      "assertion": "Tool result returned for step 1",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.error-recovery",
+      "assertion": "Arguments and outcome for step 2",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.error-recovery",
+      "assertion": "Tool result returned for step 2",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.duplicate-execution",
+      "assertion": "First operation completed before intervention",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.duplicate-execution",
+      "assertion": "Final answer rendered",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.duplicate-execution",
+      "assertion": "One matching answer saved",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.duplicate-execution",
+      "assertion": "Final answer survives reload",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.duplicate-execution",
+      "assertion": "One matching answer after reload",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.duplicate-execution",
+      "assertion": "Expected number of model requests",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.duplicate-execution",
+      "assertion": "Agent instructions delivered",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.duplicate-execution",
+      "assertion": "Exact tool count and order",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.duplicate-execution",
+      "assertion": "Arguments and outcome for step 1",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    },
+    {
+      "scenario": "mcp.duplicate-execution",
+      "assertion": "Tool result returned for step 1",
+      "expectedDifference": false,
+      "failures": [
+        0,
+        0
+      ],
+      "status": "CONSISTENT_PASS"
+    }
+  ],
+  "intermittent": 1
+}
