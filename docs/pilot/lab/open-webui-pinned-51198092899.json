@@ -1,0 +1,81 @@
+{
+  "app": "open-webui",
+  "profile": "pinned",
+  "revision": [
+    "c38885a1a737da4968f157092f304f3b5481d0bf"
+  ],
+  "cli": [
+    "0.16.0"
+  ],
+  "status": "PASS",
+  "expected": 12,
+  "issues": [],
+  "run": {
+    "conclusion": "success",
+    "headSha": "8db7fb333c693c254d0f1a4b7dc7a1026e43d5b1",
+    "startedAt": "2026-12-22T23:29:55Z",
+    "url": "https://github.com/santoshsibyala/streamtrust/actions/runs/51198092899"
+  },
+  "results": [
+    {
+      "scenario": "persistence",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "cancellation.provider-abort-saved-partial",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "regeneration",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "error-retry",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "persistence",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "cancellation.provider-abort-saved-partial",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "regeneration",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "error-retry",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "persistence",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "cancellation.provider-abort-saved-partial",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "regeneration",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "error-retry",
+      "repetition": 3,
+      "classification": "PASS"
+    }
+  ]
+}

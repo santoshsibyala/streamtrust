@@ -24,3 +24,4 @@ li span{font-family:monospace}
 li b{flex-shrink:0}
 aside{padding:32px 0 56px}
 @media(max-width:850px){article{grid-template-columns:1fr auto;padding:17px;gap:12px}.scope{grid-column:1/-1;grid-row:2}.score{text-align:right}.proof{grid-column:1/-1}.proof br{display:none}.proof a{margin-right:10px}header{padding-top:30px}.filters button{padding:8px 11px}li{flex-wrap:wrap}.pin{font-size:13px}}
+#live .scope{min-width:0;overflow-wrap:anywhere}#live .pin{font-size:13px}#live article{grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto auto}@media(max-width:850px){#live article{grid-template-columns:minmax(0,1fr) auto}}

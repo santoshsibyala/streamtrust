@@ -1,0 +1,51 @@
+{
+  "app": "ragflow",
+  "profile": "v1.1.0",
+  "revision": [
+    "43ee1ef65c11b15f6979c7a487fed7cc47a3da98"
+  ],
+  "cli": [
+    "0.16.0"
+  ],
+  "status": "PASS",
+  "expected": 6,
+  "issues": [],
+  "run": {
+    "conclusion": "success",
+    "headSha": "8db7fb333c693c254d0f1a4b7dc7a1026e43d5b1",
+    "startedAt": "2026-12-22T23:29:55Z",
+    "url": "https://github.com/santoshsibyala/streamtrust/actions/runs/51198092965"
+  },
+  "results": [
+    {
+      "scenario": "citation.regenerate-reload",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "citation.multi-regenerate-reload",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "citation.regenerate-reload",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "citation.multi-regenerate-reload",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "citation.regenerate-reload",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "citation.multi-regenerate-reload",
+      "repetition": 3,
+      "classification": "PASS"
+    }
+  ]
+}

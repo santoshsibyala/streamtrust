@@ -1,0 +1,84 @@
+name: Compatibility lab
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * 1'
+    - cron: '37 6 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: compatibility-lab
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+      sha: ${{ steps.plan.outputs.sha }}
+      start: ${{ steps.plan.outputs.start }}
+    steps:
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DAILY: ${{ github.event.schedule == '37 6 * * *' }}
+        run: |
+          echo "start=$(date -u +%FT%TZ)" >> "$GITHUB_OUTPUT"
+          if [ "$DAILY" = true ]; then
+            git ls-remote --refs --tags https://github.com/LibreChat-AI/LibreChat.git > tags
+            gh api "repos/$GITHUB_REPOSITORY/contents/lab.json?ref=lab-results" -H 'Accept: application/vnd.github.raw+json' > history.json
+            python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json,re,subprocess
+          done={r['profile'] for r in json.load(open('history.json')) if r['app']=='librechat' and r['status']!='INCOMPLETE'}
+          for tag in sorted(re.findall(r'refs/tags/(v\d+\.\d+\.\d+)$',open('tags').read(),re.M),key=lambda s:tuple(map(int,s[1:].split('.')))):
+              if tuple(map(int,tag[1:].split('.')))>(0,8,9) and tag not in done:
+                  sha=subprocess.check_output(['git','ls-remote','https://github.com/LibreChat-AI/LibreChat.git','refs/tags/'+tag,'refs/tags/'+tag+'^{}'],text=True).splitlines()[-1].split()[0]
+                  assert re.fullmatch('[0-9a-f]{40}',sha)
+                  print('tag='+tag);print('sha='+sha);break
+          PY
+          fi
+  librechat:
+    needs: plan
+    if: github.event.schedule != '37 6 * * *' || needs.plan.outputs.tag != ''
+    uses: ./.github/workflows/librechat.yml
+    with:
+      release: ${{ needs.plan.outputs.tag }}
+      revision: ${{ needs.plan.outputs.sha }}
+  ragflow:
+    needs: plan
+    if: github.event.schedule != '37 6 * * *'
+    uses: ./.github/workflows/ragflow.yml
+  vercel-ai:
+    needs: plan
+    if: github.event.schedule != '37 6 * * *'
+    uses: ./.github/workflows/vercel-ai.yml
+  open-webui:
+    needs: plan
+    if: github.event.schedule != '37 6 * * *'
+    uses: ./.github/workflows/open-webui.yml
+  nextchat:
+    needs: plan
+    if: github.event.schedule != '37 6 * * *'
+    uses: ./.github/workflows/nextchat.yml
+  snapshot:
+    needs: [plan, librechat, nextchat, open-webui, ragflow, vercel-ai]
+    if: always() && !cancelled() && github.ref == 'refs/heads/main' && needs.plan.result == 'success' && needs.librechat.result != 'skipped'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: '*safe-reports*'
+          path: data
+      - name: Validate and publish reduced results on lab-results only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LAB_START: ${{ needs.plan.outputs.start }}
+          TAG: ${{ needs.plan.outputs.tag }}
+        run: |
+          python3 scripts/lab.py data "$TAG"
+          python3 scripts/publish-lab.py

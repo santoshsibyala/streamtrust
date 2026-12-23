@@ -1,0 +1,81 @@
+{
+  "app": "nextchat",
+  "profile": "pinned",
+  "revision": [
+    "1d3dc331512929a4b1d3e82354e72acce33b5c7a"
+  ],
+  "cli": [
+    "0.16.0"
+  ],
+  "status": "PASS",
+  "expected": 12,
+  "issues": [],
+  "run": {
+    "conclusion": "success",
+    "headSha": "8db7fb333c693c254d0f1a4b7dc7a1026e43d5b1",
+    "startedAt": "2026-12-22T23:29:55Z",
+    "url": "https://github.com/santoshsibyala/streamtrust/actions/runs/51198093024"
+  },
+  "results": [
+    {
+      "scenario": "persistence.saved-turn",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "cancellation.saved-partial",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "regeneration.replace-turn",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "error-retry.replace-turn-same-session",
+      "repetition": 1,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "persistence.saved-turn",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "cancellation.saved-partial",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "regeneration.replace-turn",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "error-retry.replace-turn-same-session",
+      "repetition": 2,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "persistence.saved-turn",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "cancellation.saved-partial",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "regeneration.replace-turn",
+      "repetition": 3,
+      "classification": "PASS"
+    },
+    {
+      "scenario": "error-retry.replace-turn-same-session",
+      "repetition": 3,
+      "classification": "PASS"
+    }
+  ]
+}

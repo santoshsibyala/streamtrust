@@ -43,7 +43,7 @@ def rows(data):
         if wf=='librechat':
             labels=['default-pin-chat'] if 'only' in name else ['v0.8.9-'+s for s in ['chat','agents,mcp','prompts','memory','schedules','effects']]
             files=[root/('librechat-safe-reports-'+s)/'librechat/report.json' for s in labels]
-        if wf=='ragflow': files=[root/'ragflow-safe-reports/ragflow/report.json']
+        if wf=='ragflow': files=[root/'ragflow-safe-reports-v1.1.0/ragflow/report.json']
         if wf=='published-action': files=[root/'published-action-http-sse/report.json']
         scenarios={}
         versions=set()
@@ -106,7 +106,7 @@ def render(items):
 <header><span class="tag">Compatibility &nbsp; / &nbsp; GitHub Actions</span>
 <h1>What passed in CI?</h1>
 <p>Check the exact revision before comparing results with your app. Each row links to a GitHub run. Expand it to see the individual checks.</p>
-<div class="legend">Snapshot through {latest} UTC &nbsp; · &nbsp; <a href="compatibility.json">Download results (JSON)</a></div></header>
+<div class="legend">Snapshot through {latest} UTC &nbsp; · &nbsp; <a href="compatibility-archive.json">Download results (JSON)</a></div></header>
 <div class="filters" hidden><button data-filter="all" aria-pressed="true">All results</button><button data-filter="apps" aria-pressed="false">Application builds</button><button data-filter="examples" aria-pressed="false">Examples</button></div>
 <section aria-label="CI results">{''.join(cards)}</section>
 <aside><h2>Reading the results</h2><p>Each run is one repetition of a scenario. Counts show baseline passes over attempts. Intentional faults and policy controls are excluded. Review flags any other outcome or an unsuccessful workflow.</p><p>These are controlled tests on pinned versions. They do not establish compatibility with your deployment. The snapshot stays dated until the next verified refresh.</p>
@@ -123,7 +123,6 @@ for (const button of filters.children) button.onclick=()=>{{
 }};
 </script></body></html>'''
 
-if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('data',type=Path)
     p.add_argument('--runs',nargs=6,help=', '.join(workflows))
@@ -132,5 +131,5 @@ if __name__=='__main__':
     if a.runs: collect(a.data,a.runs,a.gh)
     items=rows(a.data)
     page=render(items)
-    (portal/'compatibility.json').write_text(json.dumps(items,indent=2)+'\n')
-    (portal/'compatibility.html').write_text(page+'\n')
+    (portal/'compatibility-archive.json').write_text(json.dumps(items,indent=2)+'\n')
+    (portal/'compatibility-archive.html').write_text(page+'\n')

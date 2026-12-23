@@ -1,6 +1,14 @@
 name: LibreChat integration
 on:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      release:
+        type: string
+        default: ''
+      revision:
+        type: string
+        default: ''
   pull_request:
     paths:
       - 'examples/librechat/**'
@@ -19,31 +27,33 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - target: v0.8.9
+          - target: ${{ inputs.release || 'v0.8.9' }}
             suites: 'effects'
-            commit: d4e85d2205c78413ee27d631d7e3b7313556f21d
+            commit: ${{ inputs.revision || 'd4e85d2205c78413ee27d631d7e3b7313556f21d' }}
           - target: default-pin
             suites: 'chat'
             commit: a378657583567310c841d652b0f6b00c83e2bd6b
-          - target: v0.8.9
+          - target: ${{ inputs.release || 'v0.8.9' }}
             suites: 'chat'
-            commit: d4e85d2205c78413ee27d631d7e3b7313556f21d
-          - target: v0.8.9
+            commit: ${{ inputs.revision || 'd4e85d2205c78413ee27d631d7e3b7313556f21d' }}
+          - target: ${{ inputs.release || 'v0.8.9' }}
             suites: 'agents,mcp'
-            commit: d4e85d2205c78413ee27d631d7e3b7313556f21d
-          - target: v0.8.9
+            commit: ${{ inputs.revision || 'd4e85d2205c78413ee27d631d7e3b7313556f21d' }}
+          - target: ${{ inputs.release || 'v0.8.9' }}
             suites: 'prompts'
-            commit: d4e85d2205c78413ee27d631d7e3b7313556f21d
-          - target: v0.8.9
+            commit: ${{ inputs.revision || 'd4e85d2205c78413ee27d631d7e3b7313556f21d' }}
+          - target: ${{ inputs.release || 'v0.8.9' }}
             suites: 'memory'
-            commit: d4e85d2205c78413ee27d631d7e3b7313556f21d
-          - target: v0.8.9
+            commit: ${{ inputs.revision || 'd4e85d2205c78413ee27d631d7e3b7313556f21d' }}
+          - target: ${{ inputs.release || 'v0.8.9' }}
             suites: 'schedules'
-            commit: d4e85d2205c78413ee27d631d7e3b7313556f21d
+            commit: ${{ inputs.revision || 'd4e85d2205c78413ee27d631d7e3b7313556f21d' }}
     env:
       STREAMTRUST_LIBRECHAT_COMMIT: ${{ matrix.commit }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "24"
