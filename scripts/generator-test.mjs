@@ -20,3 +20,4 @@ for (const [app, [, checks]] of Object.entries(apps)) {
   assert.throws(() => workflow(app, [], 3));
   assert.throws(() => workflow(app, ["unknown"], 3));
 }
+assert.match(workflow('nextchat',['persistence.saved-turn'],1),/\(cd app && [^\n]+\)\n +cat > integration/)

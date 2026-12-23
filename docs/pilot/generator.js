@@ -69,7 +69,7 @@ function workflow(app, checks, reps, own = false, legacy = false) {
   const setup = libre
     ? "node integration/setup.mjs"
     : next
-      ? "cd app && npx --yes --package=yarn@1.22.22 -- yarn install --frozen-lockfile --ignore-scripts"
+      ? "(cd app && npx --yes --package=yarn@1.22.22 -- yarn install --frozen-lockfile --ignore-scripts)"
       : rag
         ? "git clone --depth 1 --branch " +
           tag +
