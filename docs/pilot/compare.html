@@ -2,18 +2,19 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Compare two builds | StreamTrust</title><link rel="stylesheet" href="portal.css"><script defer src="portal.js"></script></head>
 <body><nav><a class="brand" href="index.html"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#096c58"/><path d="M8 12h14M8 18h8M8 24h5M18 22l4 4 7-10" fill="none" stroke="#aef6d8" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>StreamTrust</a><div class="row"><a class="wide" href="index.html#start">Get started</a><a href="help.html">Help</a><a href="https://github.com/santoshsibyala/streamtrust">GitHub ↗</a></div></nav>
-<main><div class="doc"><a href="index.html#start">← All paths</a><article><span class="tag">StreamTrust 0.16.0</span>
+<main><div class="doc"><a href="index.html#start">← All paths</a><article><span class="tag">StreamTrust 0.19.0</span>
 <h1>Compare two builds</h1>
 <p>Run the same checks before and after an upgrade. The comparison reads two local JSON files. It does not start the apps or upload the reports.</p>
 <h2>Try a deliberate regression</h2>
 <p>Start in a fresh directory with Node.js 22+ and npm. Leave STREAMTRUST_BASE_URL, STREAMTRUST_API_TOKEN and STREAMTRUST_DEMO_FAULT unset. This example uses a temporary local HTTP service. The second run deliberately drops saved answers.</p>
-<pre><code>npx --yes streamtrust@0.16.0 init
-npx --yes streamtrust@0.16.0 verify --adapter streamtrust/adapter.mjs --output reports/baseline --repetitions 1
-STREAMTRUST_DEMO_FAULT=drop-save npx --yes streamtrust@0.16.0 verify --adapter streamtrust/adapter.mjs --output reports/candidate --repetitions 1</code></pre>
+<pre><code>npx --yes streamtrust@0.19.0 init
+npx --yes streamtrust@0.19.0 verify --adapter streamtrust/adapter.mjs --output reports/baseline --repetitions 1
+STREAMTRUST_DEMO_FAULT=drop-save npx --yes streamtrust@0.19.0 verify --adapter streamtrust/adapter.mjs --output reports/candidate --repetitions 1</code></pre>
 <p>The last command should exit 1. Keep both reports. Run the next command separately.</p>
 <h2 id="command">Read the difference</h2>
-<pre><code>npx --yes streamtrust@0.16.0 compare --baseline reports/baseline/report.json --candidate reports/candidate/report.json --output reports/comparison</code></pre>
+<pre><code>npx --yes streamtrust@0.19.0 compare --baseline reports/baseline/report.json --candidate reports/candidate/report.json --output reports/comparison</code></pre>
 <p>Expect three regressions and exit 1 in this demo. Read <code>reports/comparison/comparison.md</code> or use <code>comparison.json</code> for automation.</p>
+<p>Import <code>reports/comparison/comparison.junit.xml</code> in your CI test viewer for one result per scenario. The following exit codes apply to the default comparison.</p>
 <ul>
 <li><strong>Exit 0</strong> means the candidate passed or had only reviewed expected differences.</li>
 <li><strong>Exit 1</strong> means a candidate failure, unsupported scenario or unexpected pass still blocks CI. A pre-existing failure also blocks.</li>
@@ -22,8 +23,26 @@ STREAMTRUST_DEMO_FAULT=drop-save npx --yes streamtrust@0.16.0 verify --adapter s
 <h2>Compare your own upgrade</h2>
 <p>Use <a href="guide.html">two LibreChat checkouts</a> or run the <a href="https://github.com/santoshsibyala/streamtrust-action">GitHub Action</a> once per build. Give each run a separate output path and artifact name. Keep both reports even on exit 1. Stop on exit 2. Save the extracted report files at the paths above and run the comparison command.</p>
 <p>Use the same CLI, adapter, fixtures, suites, repetitions and <a href="differences.html">assertion rules</a>. Check the recorded revisions. A rise in failures warrants investigation. Timing and environment changes can also affect the result.</p>
+<h2 id="policy">Allow a reviewed baseline failure</h2>
+<p>Strict comparison blocks existing failures. If a team accepts a specific baseline failure, save the exact scenario, assertion and a shareable reason in <code>policy.json</code>. This example matches the <a href="reports/policy-carried/comparison.json">LibreChat fault demonstration</a>. It will be rejected against the clean HTTP baseline above.</p>
+<pre><code>{
+  "version": 1,
+  "allowExisting": [{
+    "scenario": "agent.instruction-delivery",
+    "assertion": "Agent instructions delivered",
+    "reason": "CI fixture: missing instructions"
+  }]
+}</code></pre>
+<p>Use two distinct verification reports with the same checks and repetition count. Replace the paths below with your own.</p>
+<pre><code>npx --yes streamtrust@0.19.0 compare --baseline old/report.json --candidate new/report.json --policy policy.json --output reports/reviewed</code></pre>
+<p>All remaining failures in a scenario must be covered. New failures, higher failure counts and more blocked repetitions still block CI. Invalid or stale rules exit 2. Remove a rule when the next baseline no longer has that failure.</p>
+<p>In the controlled test, the same assertion failed 3/3 times in both runs. The candidate retained exit 1 and the reviewed comparison exited 0. <a href="reports/policy-carried/comparison.junit.xml">JUnit</a> marked the scenario skipped. A <a href="reports/policy-new/comparison.json">different fault</a> still blocked the comparison.</p>
+<h2 id="history">Find intermittent assertions</h2>
+<p>Use two or more distinct runs of the same recorded revision, image, adapter, CLI, rules, checks and repetition count. The HTTP demo omits the revision. Use a preset that records it, such as LibreChat. Choose a fresh output folder.</p>
+<pre><code>npx --yes streamtrust@0.19.0 history monday/report.json tuesday/report.json --output trend</code></pre>
+<p>Open <code>trend/history.md</code> or <code>trend/history.json</code>. In the <a href="reports/drop-instructions-history/history.json">LibreChat history</a>, we deliberately removed instructions in the second run. The assertion went from 0/3 failures to 3/3. <code>INTERMITTENT</code> means both outcomes occurred. It cannot tell you why. Keep verification as your CI gate.</p>
 <h2>What happened on Ubuntu?</h2>
 <p>LibreChat v0.8.9-rc1 and v0.8.9 each passed 36/36 runs across chat, agents and MCP. In separate synthetic tests, duplicate tickets and missing instructions each blocked one scenario in all three repetitions. Both returned to passing when compared back to the clean candidate.</p>
-<p><a href="https://github.com/santoshsibyala/streamtrust/actions/runs/51198093028">Inspect the Ubuntu run</a> · <a href="reports/upgrade/comparison.json">Clean comparison</a> · <a href="reports/duplicate-ticket-comparison/comparison.json">Duplicate ticket</a> · <a href="reports/drop-instructions-comparison/comparison.json">Missing instructions</a></p>
+<p><a href="https://github.com/santoshsibyala/streamtrust/actions/runs/51271436112">Inspect the Ubuntu run</a> · <a href="reports/upgrade/comparison.json">Clean comparison</a> · <a href="reports/duplicate-ticket-comparison/comparison.json">Duplicate ticket</a> · <a href="reports/drop-instructions-comparison/comparison.json">Missing instructions</a></p>
 </article></div></main>
-<footer><span>StreamTrust 0.16.0 · MIT license</span><a href="feedback.html">Private feedback form</a><a href="https://github.com/santoshsibyala/streamtrust/issues">GitHub Issues ↗</a></footer></body></html>
+<footer><span>StreamTrust 0.19.0 · MIT license</span><a href="feedback.html">Private feedback form</a><a href="https://github.com/santoshsibyala/streamtrust/issues">GitHub Issues ↗</a></footer></body></html>

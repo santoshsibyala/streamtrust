@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
-  "version": "0.16.0",
-  "verifierVersion": "0.16.0",
+  "version": "0.19.0",
+  "verifierVersion": "0.19.0",
   "adapter": "LibreChat",
   "repetitions": 3,
   "baseline": {
-    "runId": "5051aee1-c100-48bc-95bf-a438c44ae483",
+    "runId": "763bc85e-eeed-4989-9c7f-646b8cab671d",
     "exitCode": 0,
     "revision": "8d3da9bbb220a0a96be9330a2e1cbd385fb786d5"
   },
   "candidate": {
-    "runId": "bf27f7d4-a7d2-4fef-9f7f-fc1a69b4796e",
+    "runId": "b314f2f2-a267-490a-b115-6fdbcccf8192",
     "exitCode": 1,
     "revision": "d4e85d2205c78413ee27d631d7e3b7313556f21d"
   },

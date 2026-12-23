@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "version": "0.19.0",
+  "verifierVersion": "0.19.0",
+  "adapter": "LibreChat",
+  "repetitions": 3,
+  "baseline": {
+    "runId": "3a5f49b3-f5c3-430b-a510-d9829f6b3f6f",
+    "exitCode": 1,
+    "revision": "d4e85d2205c78413ee27d631d7e3b7313556f21d"
+  },
+  "candidate": {
+    "runId": "6b3e7f45-7d07-436e-ae2f-cfeb1bc27474",
+    "exitCode": 1,
+    "revision": "d4e85d2205c78413ee27d631d7e3b7313556f21d"
+  },
+  "scenarios": [
+    {
+      "scenario": "persistence",
+      "outcome": "UNCHANGED",
+      "baselineBlocked": 0,
+      "candidateBlocked": 0,
+      "baselineExpected": 0,
+      "candidateExpected": 0,
+      "changes": [],
+      "blockedByPolicy": false,
+      "carried": []
+    },
+    {
+      "scenario": "cancellation",
+      "outcome": "UNCHANGED",
+      "baselineBlocked": 0,
+      "candidateBlocked": 0,
+      "baselineExpected": 0,
+      "candidateExpected": 0,
+      "changes": [],
+      "blockedByPolicy": false,
+      "carried": []
+    },
+    {
+      "scenario": "regeneration",
+      "outcome": "UNCHANGED",
+      "baselineBlocked": 0,
+      "candidateBlocked": 0,
+      "baselineExpected": 0,
+      "candidateExpected": 0,
+      "changes": [],
+      "blockedByPolicy": false,
+      "carried": []
+    },
+    {
+      "scenario": "error-retry",
+      "outcome": "UNCHANGED",
+      "baselineBlocked": 0,
+      "candidateBlocked": 0,
+      "baselineExpected": 0,
+      "candidateExpected": 0,
+      "changes": [],
+      "blockedByPolicy": false,
+      "carried": []
+    },
+    {
+      "scenario": "agent.create-reload",
+      "outcome": "UNCHANGED",
+      "baselineBlocked": 0,
+      "candidateBlocked": 0,
+      "baselineExpected": 0,
+      "candidateExpected": 0,
+      "changes": [],
+      "blockedByPolicy": false,
+      "carried": []
+    },
+    {
+      "scenario": "agent.instruction-delivery",
+      "outcome": "PERSISTING_FAILURE",
+      "baselineBlocked": 3,
+      "candidateBlocked": 3,
+      "baselineExpected": 0,
+      "candidateExpected": 0,
+      "changes": [
+        {
+          "assertion": "Agent instructions delivered",
+          "kind": "FAIL",
+          "baseline": 3,
+          "candidate": 3
+        }
+      ],
+      "blockedByPolicy": false,
+      "carried": [
+        {
+          "assertion": "Agent instructions delivered",
+          "reason": "CI fixture: missing instructions"
+        }
+      ]
+    },
+    {
+      "scenario": "agent.multi-step",
+      "outcome": "UNCHANGED",
+      "baselineBlocked": 0,
+      "candidateBlocked": 0,
+      "baselineExpected": 0,
+      "candidateExpected": 0,
+      "changes": [],
+      "blockedByPolicy": false,
+      "carried": []
+    },
+    {
+      "scenario": "agent.stop-between-steps",
+      "outcome": "UNCHANGED",
+      "baselineBlocked": 0,
+      "candidateBlocked": 0,
+      "baselineExpected": 0,
+      "candidateExpected": 0,
+      "changes": [],
+      "blockedByPolicy": false,
+      "carried": []
+    },
+    {
+      "scenario": "mcp.tool-discovery",
+      "outcome": "UNCHANGED",
+      "baselineBlocked": 0,
+      "candidateBlocked": 0,
+      "baselineExpected": 0,
+      "candidateExpected": 0,
+      "changes": [],
+      "blockedByPolicy": false,
+      "carried": []
+    },
+    {
+      "scenario": "mcp.tool-execution",
+      "outcome": "UNCHANGED",
+      "baselineBlocked": 0,
+      "candidateBlocked": 0,
+      "baselineExpected": 0,
+      "candidateExpected": 0,
+      "changes": [],
+      "blockedByPolicy": false,
+      "carried": []
+    },
+    {
+      "scenario": "mcp.error-recovery",
+      "outcome": "UNCHANGED",
+      "baselineBlocked": 0,
+      "candidateBlocked": 0,
+      "baselineExpected": 0,
+      "candidateExpected": 0,
+      "changes": [],
+      "blockedByPolicy": false,
+      "carried": []
+    },
+    {
+      "scenario": "mcp.duplicate-execution",
+      "outcome": "UNCHANGED",
+      "baselineBlocked": 0,
+      "candidateBlocked": 0,
+      "baselineExpected": 0,
+      "candidateExpected": 0,
+      "changes": [],
+      "blockedByPolicy": false,
+      "carried": []
+    }
+  ],
+  "exitCode": 0,
+  "policyVersion": 1
+}

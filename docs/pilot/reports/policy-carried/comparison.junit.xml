@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="StreamTrust comparison" tests="12" failures="0" errors="0" skipped="1">
+<testcase classname="LibreChat" name="persistence"></testcase>
+<testcase classname="LibreChat" name="cancellation"></testcase>
+<testcase classname="LibreChat" name="regeneration"></testcase>
+<testcase classname="LibreChat" name="error-retry"></testcase>
+<testcase classname="LibreChat" name="agent.create-reload"></testcase>
+<testcase classname="LibreChat" name="agent.instruction-delivery"><skipped message="Reviewed exception"/></testcase>
+<testcase classname="LibreChat" name="agent.multi-step"></testcase>
+<testcase classname="LibreChat" name="agent.stop-between-steps"></testcase>
+<testcase classname="LibreChat" name="mcp.tool-discovery"></testcase>
+<testcase classname="LibreChat" name="mcp.tool-execution"></testcase>
+<testcase classname="LibreChat" name="mcp.error-recovery"></testcase>
+<testcase classname="LibreChat" name="mcp.duplicate-execution"></testcase>
+</testsuite>
