@@ -273,3 +273,71 @@ test('history identifies mixed raw outcomes without pooling builds or copied run
   );
   await assert.rejects(history(args), { code: 'EEXIST' });
 });
+
+test('policy can carry one known failure without hiding new or increased failures', async (t) => {
+  const rule = { scenario: 'retry', assertion: 'saved', reason: 'PATCH-42' };
+  const policy = { version: 1, allowExisting: [rule] };
+  const { applyRegressionPolicy } = await import('../src/regression-policy.js');
+  const { dir, run, reports } = await pair(t, [['saved'], []], [['saved'], []]);
+  await writeFile(join(dir, 'policy.json'), JSON.stringify(policy));
+  assert.equal(run().status, 1);
+  const child = run('--policy', 'policy.json');
+  assert.equal(child.status, 0);
+  assert.match(child.stdout, /PATCH-42/);
+  const json = JSON.parse(
+    await readFile(join(dir, 'reports/comparison/comparison.json')),
+  );
+  assert.equal(json.candidate.exitCode, 1);
+  assert.equal(json.exitCode, 0);
+  assert.match(
+    await readFile(
+      join(dir, 'reports/comparison/comparison.junit.xml'),
+      'utf8',
+    ),
+    /skipped="1"/,
+  );
+  for (const runs of [
+    [['shown'], []],
+    [['saved'], ['saved']],
+    [null, null],
+  ]) {
+    const { reports: r } = await pair(t, [['saved'], []], runs);
+    const c = compareReports(...r);
+    if (runs[0] === null) assert.throws(() => applyRegressionPolicy(c, policy));
+    else assert.equal(applyRegressionPolicy(c, policy).exitCode, 1);
+  }
+  for (const bad of [
+    {},
+    { ...policy, extra: true },
+    { version: 1, allowExisting: [rule, rule] },
+    { version: 1, allowExisting: [{ ...rule, assertion: 'shown' }] },
+  ])
+    assert.throws(() => applyRegressionPolicy(compareReports(...reports), bad));
+});
+
+test('policy cannot waive an increase in blocked runs even with unchanged assertion counts', async (t) => {
+  const { applyRegressionPolicy } = await import('../src/regression-policy.js');
+  const allowExisting = ['saved', 'shown'].map(assertion => ({
+    scenario: 'retry', assertion, reason: 'Reviewed',
+  }));
+  const { reports } = await pair(t, [['saved', 'shown'], []], [['saved'], ['shown']]);
+  const result = applyRegressionPolicy(compareReports(...reports), { version: 1, allowExisting });
+  assert.equal(result.exitCode, 1);
+  assert.deepEqual(result.scenarios[0].carried, []);
+});
+
+test('policy allows recovery but cannot waive an unexpected pass or an unlisted failure', async (t) => {
+  const { applyRegressionPolicy } = await import('../src/regression-policy.js');
+  const rule = { scenario: 'retry', assertion: 'saved', reason: 'Reviewed' };
+  const policy = { version: 1, allowExisting: [rule] };
+  for (const [candidate, expected] of [[[], 0], [['saved', 'shown'], 1]]) {
+    const { reports } = await pair(t, [['saved', 'shown']], [candidate]);
+    const result = applyRegressionPolicy(compareReports(...reports), policy);
+    assert.equal(result.exitCode, expected);
+    assert.deepEqual(result.scenarios[0].carried, []);
+  }
+  const { reports } = await pair(t, [['saved']], [['saved']], [
+    { ...rule, adapter: 'Chat', assertion: 'shown' },
+  ]);
+  assert.equal(applyRegressionPolicy(compareReports(...reports), policy).exitCode, 1);
+});

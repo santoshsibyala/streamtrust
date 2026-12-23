@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.18.0 (unreleased)
+## 0.19.0 (unreleased)
+
+- Use `compare --policy policy.json` to allow reviewed, non-worsening baseline failures by exact scenario and assertion. JSON preserves the original verdict, Markdown lists reasons and JUnit marks carried scenarios skipped. Strict candidate gating remains the default.
+
+## 0.18.0
 
 - Compare repeated observations at one revision and list intermittent assertions.
 

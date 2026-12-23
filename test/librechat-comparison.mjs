@@ -1,7 +1,7 @@
 // Run in a clean consumer with the packed CLI and a disposable candidate checkout.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 function run(args, expected, fault = '') {
   const result = spawnSync(process.execPath, ['node_modules/streamtrust/bin/streamtrust.js', ...args], {
@@ -11,9 +11,9 @@ function run(args, expected, fault = '') {
   assert.equal(result.status, expected, args.join(' '));
 }
 
-function compare(before, after, output, expected) {
+function compare(before, after, output, expected, ...options) {
   run(['compare', '--baseline', 'reports/' + before + '/report.json',
-    '--candidate', 'reports/' + after + '/report.json', '--output', 'reports/' + output], expected);
+    '--candidate', 'reports/' + after + '/report.json', '--output', 'reports/' + output, ...options], expected);
   const result = JSON.parse(readFileSync('reports/' + output + '/comparison.json', 'utf8'));
   assert.equal(result.exitCode, expected);
   assert.equal(result.repetitions, 3);
@@ -64,3 +64,23 @@ for (const [fault, scenario, assertion] of [
   assert.equal(restored.scenarios.find(s => s.scenario === scenario).outcome, 'IMPROVEMENT');
   console.log('Confirmed regression and recovery:', fault);
 }
+
+// Compare independent executions of the same fault, then substitute a different fault.
+const rule = { scenario: 'agent.instruction-delivery', assertion: 'Agent instructions delivered',
+  reason: 'CI fixture: missing instructions' };
+writeFileSync('policy.json', JSON.stringify({ version: 1, allowExisting: [rule] }));
+run(['verify', '--adapter', 'integration/adapter.mjs', '--repetitions', '3',
+  '--timeout-ms', '900000', '--output', 'reports/repeated'], 1, 'drop-instructions');
+const policy = ['--policy', 'policy.json'];
+compare('drop-instructions', 'repeated', 'policy-strict', 1);
+const carried = compare('drop-instructions', 'repeated', 'policy-carried', 0, ...policy);
+assert.equal(carried.candidate.exitCode, 1);
+assert.deepEqual(carried.scenarios.find(s => s.scenario === rule.scenario).carried,
+  [{ assertion: rule.assertion, reason: rule.reason }]);
+assert.ok(readFileSync('reports/policy-carried/comparison.md', 'utf8').includes(rule.reason));
+const blocked = compare('drop-instructions', 'duplicate-ticket', 'policy-new', 1, ...policy);
+assert.deepEqual(blocked.scenarios.filter(s => s.blockedByPolicy).map(s => s.scenario),
+  ['mcp.duplicate-execution']);
+run(['compare', '--baseline', 'reports/baseline/report.json', '--candidate',
+  'reports/repeated/report.json', '--output', 'reports/policy-stale', ...policy], 2);
+console.log('Verified strict, carried, new regression and stale policy controls');
