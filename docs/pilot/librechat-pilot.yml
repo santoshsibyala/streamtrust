@@ -34,17 +34,17 @@ jobs:
           node-version: '24'
       - name: Generate adapter outside the application
         run: |
-          npx --yes streamtrust@0.13.0 init integration --preset librechat
-          (cd integration && npm pkg set dependencies.streamtrust=0.13.0)
+          npx --yes streamtrust@0.16.0 init integration --preset librechat
+          (cd integration && npm pkg set dependencies.streamtrust=0.16.0)
       - name: Install and build the selected LibreChat revision
         run: |
           git -C app rev-parse HEAD
           node integration/setup.mjs
       - name: Check LibreChat
-        uses: santoshsibyala/streamtrust-action@5b9b247686fc3efc40dd19e13e5f8358066c8172 # v1.2.0
+        uses: santoshsibyala/streamtrust-action@55c0fdd77a6095044909e52205fdcc7ea07827b9 # v1.2.2
         with:
           adapter: ./integration/adapter.mjs
-          version: '0.13.0'
+          version: '0.16.0'
           install-dependencies: 'true'
           repetitions: '3'
           timeout-ms: '900000'
