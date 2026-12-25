@@ -1,0 +1,53 @@
+name: Cherry Studio desktop recovery
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'examples/cherry-studio/**'
+      - 'test/cherry-studio*.mjs'
+      - 'src/**'
+      - 'package.json'
+      - '.github/workflows/cherry-studio.yml'
+permissions:
+  contents: read
+jobs:
+  cherry-studio:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Fetch pinned Apple silicon release
+        working-directory: ${{ runner.temp }}
+        run: |
+          test "$(uname -m)" = arm64
+          curl --retry 3 -fsSL https://github.com/CherryHQ/cherry-studio/releases/download/v2.2.12/Cherry-Studio-2.2.12-mac-arm64.zip -o cherry.zip
+          echo '186d1643146a8a0c70b5e97547564387df5af55b2bb0077cd1eb07a609c19576  cherry.zip' | shasum -a 256 -c -
+          ditto -xk cherry.zip app
+          echo "STREAMTRUST_CHERRY_APP=$RUNNER_TEMP/app/Cherry Studio.app" >> "$GITHUB_ENV"
+      - name: Install packed candidate
+        run: |
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP"
+          mkdir "$RUNNER_TEMP/consumer"
+          cd "$RUNNER_TEMP/consumer"
+          npm init -y
+          npm install --save-dev "$RUNNER_TEMP/streamtrust-$(node -p "require('$GITHUB_WORKSPACE/package.json').version").tgz"
+          npx --no-install streamtrust init cherry-studio
+          (cd cherry-studio && npm install)
+      - name: Check all four desktop scenarios
+        working-directory: ${{ runner.temp }}/consumer
+        run: npx --no-install streamtrust verify --adapter cherry-studio/adapter.mjs --repetitions 3 --timeout-ms 900000 --output reports/baseline
+      - name: Check targeted failures
+        working-directory: ${{ runner.temp }}/consumer
+        run: node "$GITHUB_WORKSPACE/test/cherry-studio-controls.mjs"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: cherry-studio-reports
+          path: ${{ runner.temp }}/consumer/reports/*/*
+          retention-days: 7

@@ -18,7 +18,7 @@ StreamTrust is a CI check for streaming applications such as AI chat. Its reusab
 - **Repeated runs.** Each scenario runs N times and the report shows every repetition, because cancellation and retry bugs are often intermittent.
 - **Your contract, written down.** An adapter implements your app's start, stream, cancel, retry and saved-state operations; StreamTrust invokes the adapter scenarios and writes JSON, JUnit, Markdown and HTML reports.
 
-**Version:** `0.19.0`, an early 0.x release for independent teams. APIs and report formats may change before 1.0. The CLI is dependency-free, ESM, and requires Node.js 22+. MIT licensed. Browser and database libraries belong to your adapter and are not installed by StreamTrust.
+**Version:** `0.20.0`, an early 0.x release for independent teams. APIs and report formats may change before 1.0. The CLI is dependency-free, ESM, and requires Node.js 22+. MIT licensed. Browser and database libraries belong to your adapter and are not installed by StreamTrust.
 
 ## Compare two application versions
 
@@ -180,6 +180,10 @@ Generate the Open WebUI preset with `npx streamtrust init open-webui`. The adapt
 ## RAGFlow integration
 
 Run `npx --no-install streamtrust init ragflow` after installing the candidate to test whether original and regenerated answers retain their citation mappings after reload, including single citations and out-of-order, repeated citations within each answer. This preset uses Docker Compose, Chromium and a separate RAGFlow v1.1.0 checkout by default. Set `STREAMTRUST_RAGFLOW_VERSION=v0.27.2` with the matching checkout for the older version used by Olares Market chart 1.0.38. See the [setup and controls](examples/ragflow/README.md) and [CI workflow](.github/workflows/ragflow.yml).
+
+## Cherry Studio desktop integration
+
+Run `npx streamtrust init cherry-studio` on macOS Apple silicon to test Cherry Studio v2.2.12. The [desktop preset](examples/cherry-studio/README.md) checks Pause, orderly shutdown, forced termination and assistant switching with a controlled provider, disposable profiles and SQLite reads. A forced quit should show an interruption warning after restart. The partial text is expected to be lost on this build.
 
 ## Run from source
 
@@ -394,7 +398,7 @@ The published StreamTrust CLI has zero runtime dependencies: its package metadat
 
 These are the direct adapter dependencies, not a complete inventory of their transitive dependencies, browser binaries or database binaries; those retain their respective licenses.
 
-The presets drive separate [RAGFlow](https://github.com/infiniflow/ragflow), [LibreChat](https://github.com/LibreChat-AI/LibreChat), [NextChat](https://github.com/ChatGPTNextWeb/NextChat) and [Open WebUI](https://github.com/open-webui/open-webui) applications. Those applications are not bundled with StreamTrust and remain under their own licenses. The `vercel-ai` preset instead includes a minimal StreamTrust reference app under this repository's MIT license; it installs its own dependencies, including the [Vercel AI SDK](https://github.com/vercel/ai) (`ai` 7.0.138, Apache-2.0). The reference app's dependencies retain their own licenses; it is not the Vercel Chatbot template.
+The presets drive separate [Cherry Studio](https://github.com/CherryHQ/cherry-studio), [RAGFlow](https://github.com/infiniflow/ragflow), [LibreChat](https://github.com/LibreChat-AI/LibreChat), [NextChat](https://github.com/ChatGPTNextWeb/NextChat) and [Open WebUI](https://github.com/open-webui/open-webui) applications. Those applications are not bundled with StreamTrust and remain under their own licenses. The `vercel-ai` preset instead includes a minimal StreamTrust reference app under this repository's MIT license; it installs its own dependencies, including the [Vercel AI SDK](https://github.com/vercel/ai) (`ai` 7.0.138, Apache-2.0). The reference app's dependencies retain their own licenses; it is not the Vercel Chatbot template.
 
 ## Help StreamTrust grow
 

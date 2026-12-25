@@ -369,3 +369,20 @@ test('ragflow validates the profile before writing and prints matching setup', a
   assert.match(selected.text, /--branch v0\.27\.2 /);
   assert.match(selected.text, /ragflow-v0\.27\.2/);
 });
+
+test('Cherry Studio scaffolds the standalone Electron preset without a Chromium download', async t => {
+  const cwd = await mkdtemp(join(tmpdir(), 'streamtrust-cherry-'));
+  t.after(() => rm(cwd, { recursive: true, force: true }));
+  for (const args of [['cherry-studio'], ['desktop', '--preset', 'cherry-studio']]) {
+    const result = await run(['init', ...args], cwd);
+    assert.equal(result.code, 0, result.text);
+    assert.match(result.text, /Cherry Studio v2\.2\.12/);
+    assert.doesNotMatch(result.text, /playwright install/);
+    const dir = join(cwd, args[0]);
+    const manifest = JSON.parse(await readFile(join(dir, 'package.json')));
+    assert.deepEqual(manifest, { private: true, dependencies: { playwright: '1.64.1' } });
+    for (const file of ['adapter.mjs', 'checks.mjs', 'desktop.mjs', 'fixture.mjs', 'README.md'])
+      assert.deepEqual(await readFile(join(dir, file)), await readFile(new URL('../examples/cherry-studio/' + file, import.meta.url)));
+  }
+  assert.equal((await run(['init', 'cherry-studio'], cwd)).code, 2);
+});
