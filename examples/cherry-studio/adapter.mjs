@@ -55,7 +55,7 @@ async function observe({ binary, signal, home, kind, trial, fault }) {
       await delay(400);
     } else {
       await app.quit(kind);
-      observed.closed = state(home, before);
+      if (kind !== 'kill') observed.closed = state(home, before);
       phase = 'restart';
       app = await launch(binary, home, signal);
     }

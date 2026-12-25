@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.20.0 (unreleased)
+## 0.20.1
+
+- Cherry Studio crash recovery requires an interrupted turn and a visible restart warning. Retaining partial text no longer fails the check. The report records the synthetic marker on disk and on screen separately.
+- A pending turn may already contain checkpointed text. Pause and orderly quit still require the correct partial reply.
+- Refresh a generated adapter in a fresh directory with `npx --yes streamtrust@0.20.1 init desktop --preset cherry-studio`. Updating the CLI alone leaves existing adapters unchanged.
+- Thanks to [Luv Udeshi for the suggestion](https://github.com/CherryHQ/cherry-studio/discussions/28392#discussioncomment-20744558).
+
+## 0.20.0
 
 - Add `streamtrust init cherry-studio` for Cherry Studio v2.2.12 on macOS Apple silicon. Four desktop checks compare the UI and SQLite after Pause and restart, orderly quit during streaming, forced termination and assistant switching.
 - Use an isolated profile and a local synthetic provider. Crash recovery checks the interruption state, without requiring partial-text retention after a forced kill.

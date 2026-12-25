@@ -5,17 +5,17 @@
 <main><div class="doc"><a href="index.html#start">← All paths</a><article><h1>Test Cherry Studio desktop recovery</h1>
 <p>Use the English Cherry Studio v2.2.12 app on an Apple silicon Mac with native Node.js 22+, npm and sqlite3. Use an isolated desktop session and close other copies first. The test opens windows and forcibly terminates its own test instance during the crash check.</p>
 <h2>Run four checks</h2>
-<p>Start in an empty folder. Follow the <a href="https://github.com/santoshsibyala/streamtrust/tree/v0.20.0/examples/cherry-studio">pinned download and checksum instructions</a> to extract the app into the app folder. The preset creates disposable profiles and uses a local provider with synthetic replies. No model keys are required.</p>
+<p>Start in an empty folder. Follow the <a href="https://github.com/santoshsibyala/streamtrust/tree/v0.20.1/examples/cherry-studio">pinned download and checksum instructions</a> to extract the app into the app folder. The preset creates disposable profiles and uses a local provider with synthetic replies. No model keys are required.</p>
 <pre><code class="language-sh">export STREAMTRUST_CHERRY_APP="$PWD/app/Cherry Studio.app"
-npx --yes streamtrust@0.20.0 init cherry-studio
+npx --yes streamtrust@0.20.1 init cherry-studio
 (cd cherry-studio &amp;&amp; npm install)
-npx --yes streamtrust@0.20.0 verify --adapter cherry-studio/adapter.mjs --repetitions 3 --timeout-ms 900000
+npx --yes streamtrust@0.20.1 verify --adapter cherry-studio/adapter.mjs --repetitions 3 --timeout-ms 900000
 </code></pre>
 <h2>Read the result</h2>
-<p>Open <code>reports/streamtrust/index.html</code>. Pause and orderly quit should preserve the partial reply. Switching assistants should restore it only in the original topic. Forced termination should leave an interrupted turn with no partial text. This expectation is specific to the tested release.</p>
-<p>StreamTrust’s <a href="https://github.com/santoshsibyala/streamtrust/actions/runs/51835453348/job/160259736260">macOS run</a> passed 12 trials. Four simulated observation faults each failed only the intended assertion. This is a project-run test. It does not establish third-party adoption.</p>
+<p>Open <code>reports/streamtrust/index.html</code>. Pause and orderly quit should preserve the partial reply. Switching assistants should restore it only in the original topic. After forced termination, the original turn must be marked interrupted and show a restart warning. CLI 0.20.1 records the first-chunk marker in SQLite and on screen separately in <code>partialInStorage</code> and <code>partialOnScreen</code>. Either outcome is acceptable. Generate a fresh adapter to pick up the change.</p>
+<p>StreamTrust’s <a href="https://github.com/santoshsibyala/streamtrust/actions/runs/51835453348/job/160259736260">earlier macOS run</a> with CLI 0.20.0 passed 12 trials. Four simulated observation faults each failed only the intended assertion. This is a project-run test. It does not establish third-party adoption.</p>
 <p><a href="reports/cherry-studio/index.html">Inspect the baseline report</a> · <a href="reports/cherry-studio/report.json">JSON</a> · <a href="reports/cherry-studio/junit.xml">JUnit</a></p>
 <h2>Run on GitHub Actions</h2>
 <p><a download href="workflows/cherry-studio.yml">Download the macOS workflow</a>. Save it under <code>.github/workflows/</code> on your default branch and use Run workflow. It downloads the pinned app, verifies its checksum and runs the four baseline scenarios. Allow for macOS runner availability and billing.</p>
 </article></div></main>
-<footer><span>StreamTrust 0.20.0 · MIT license</span><a href="feedback.html">Private feedback form</a><a href="https://github.com/santoshsibyala/streamtrust/issues">GitHub Issues ↗</a></footer></body></html>
+<footer><span>StreamTrust 0.20.1 · MIT license</span><a href="feedback.html">Private feedback form</a><a href="https://github.com/santoshsibyala/streamtrust/issues">GitHub Issues ↗</a></footer></body></html>

@@ -1,6 +1,6 @@
-# StreamTrust 0.20.0 (local candidate)
+# StreamTrust 0.20.1
 
-Verify the packed Cherry Studio preset and all four controls on a hosted Apple silicon runner before release.
+Use a fresh Cherry Studio adapter and baseline for the revised crash recovery assertions.
 
 # StreamTrust 0.16.0 (local candidate)
 

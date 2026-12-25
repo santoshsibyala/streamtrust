@@ -25,8 +25,10 @@ All four contracts are Cherry Studio specific. Each trial starts from a separate
 |---|---|
 | desktop.stop-restart | Click Pause (Stop), check saved text and paused status, quit and reopen the same profile. The partial must survive on disk and on screen. |
 | desktop.quit-streaming | Request orderly shutdown during streaming and choose Interrupt and quit. Verify the paused partial on disk before reopening and again in the UI and SQLite. |
-| desktop.crash-recovery | Kill the test main process while streaming. Expect an unfinished pending row, then an error with the restart interruption notice and no restored partial. |
+| desktop.crash-recovery | Kill the test main process while streaming. After restart, require the interrupted turn in SQLite and the visible restart warning. Partial text may survive or disappear. |
 | desktop.assistant-switch | Pause, open a chat under Bravo, check the partial is absent there, then return to the original Cherie topic. Verify its saved and displayed partial. |
+
+Starting with 0.20.1, crash recovery records the synthetic first-chunk marker separately in `evidence.partialInStorage` and `evidence.partialOnScreen`. These booleans do not affect the verdict. They indicate marker retention, not an exact transcript match. The existing `savedAfter` field tests an exact paused reply, so it is false for an interrupted turn. Earlier crash reports have two extra assertions. Regenerate the adapter in a fresh directory with `npx --yes streamtrust@0.20.1 init desktop --preset cherry-studio` and port local edits before comparing runs.
 
 Orderly shutdown uses SIGTERM and requires exit 0. Forced termination uses SIGKILL. The crash expectation describes this build's behavior. A pass does not imply crash-proof persistence. These checks exclude temporary chats, power loss, other platforms and server billing. UI automation and startup errors are inconclusive (exit 2). Reports contain check outcomes, flags and counts. No profile databases or conversation screenshots are exported.
 
