@@ -22,6 +22,8 @@ const PRESETS = {
   ].map((name) => [`vercel-ai/${name}`, name]),
   'open-webui': ['adapter.mjs', 'provider.mjs', 'README.md'].map(
     (name) => [`open-webui/${name}`, name]),
+  'cherry-studio': ['adapter.mjs', 'checks.mjs', 'desktop.mjs', 'fixture.mjs', 'README.md'].map(
+    (name) => [`cherry-studio/${name}`, name]),
   ragflow: ['adapter.mjs', 'compat.mjs', 'stack.mjs', 'fixture.mjs', 'checks.mjs', 'setup.mjs', 'README.md'].map(
     (name) => [`ragflow/${name}`, name]),
   nextchat: ['adapter.mjs', 'provider.mjs', 'README.md'].map(
@@ -30,7 +32,7 @@ const PRESETS = {
 export function presets() { return Object.keys(PRESETS); }
 function presetFiles(preset) { return PRESETS[preset]; }
 const HELP = () =>
-  `StreamTrust ${VERSION}\n\nUsage:\n  streamtrust init [directory] [--preset <name>]\n  streamtrust init nextchat|open-webui|ragflow\n  streamtrust verify --adapter ./streamtrust/adapter.mjs [options]\n  streamtrust history first/report.json second/report.json --output new-folder\n  streamtrust compare --baseline old/report.json --candidate new/report.json [--policy policy.json] [--output reports/comparison]\n\nOptions:\n  --expected-differences <file>  Exact assertion rules (JSON, opt-in)\n  --output <directory>    Reports (default: reports/streamtrust)\n  --repetitions <1-1000>   Repetitions per scenario (default: 3)\n  --timeout-ms <integer>  Total run deadline including setup/cleanup (default: 300000)\n  --help                 Show help\n  --version              Show version\n\nPresets: ${presets().join(', ')} (default: http)\n\nExit codes: 0 pass or expected differences; 1 failed/unsupported checks or unexpected passes; 2 setup, timeout or harness error.\nAdapters execute trusted local code. JavaScript ESM (.mjs) works without dependencies.\n`;
+  `StreamTrust ${VERSION}\n\nUsage:\n  streamtrust init [directory] [--preset <name>]\n  streamtrust init nextchat|open-webui|ragflow|cherry-studio\n  streamtrust verify --adapter ./streamtrust/adapter.mjs [options]\n  streamtrust history first/report.json second/report.json --output new-folder\n  streamtrust compare --baseline old/report.json --candidate new/report.json [--policy policy.json] [--output reports/comparison]\n\nOptions:\n  --expected-differences <file>  Exact assertion rules (JSON, opt-in)\n  --output <directory>    Reports (default: reports/streamtrust)\n  --repetitions <1-1000>   Repetitions per scenario (default: 3)\n  --timeout-ms <integer>  Total run deadline including setup/cleanup (default: 300000)\n  --help                 Show help\n  --version              Show version\n\nPresets: ${presets().join(', ')} (default: http)\n\nExit codes: 0 pass or expected differences; 1 failed/unsupported checks or unexpected passes; 2 setup, timeout or harness error.\nAdapters execute trusted local code. JavaScript ESM (.mjs) works without dependencies.\n`;
 export async function main(args) {
   let outputDir;
   try {
@@ -45,7 +47,7 @@ export async function main(args) {
     if (args[0] === 'init') {
       const initArgs = args.slice(1);
       const presetIndex = initArgs.indexOf('--preset');
-      let preset = initArgs.length === 1 && ['nextchat', 'open-webui', 'ragflow'].includes(initArgs[0]) ? initArgs[0] : 'http';
+      let preset = initArgs.length === 1 && ['nextchat', 'open-webui', 'ragflow', 'cherry-studio'].includes(initArgs[0]) ? initArgs[0] : 'http';
       if (presetIndex !== -1) {
         preset = initArgs[presetIndex + 1];
         initArgs.splice(presetIndex, 2);
@@ -88,7 +90,11 @@ export async function main(args) {
         throw error;
       }
       if (preset !== 'http') {
-        console.log(`Created ${dir}\n${installCommand(dir, dependencies(preset))}`);
+        console.log(`Created ${dir}\n${installCommand(dir, dependencies(preset), preset !== 'cherry-studio')}`);
+        if (preset === 'cherry-studio') {
+          console.log('Requires macOS arm64, sqlite3 and Cherry Studio v2.2.12. See the generated README.');
+          if (!process.env.STREAMTRUST_CHERRY_APP) console.log("export STREAMTRUST_CHERRY_APP='/Applications/Cherry Studio.app'");
+        }
         if (preset === 'nextchat' && !process.env.STREAMTRUST_NEXTCHAT_ROOT) {
           console.log('export STREAMTRUST_NEXTCHAT_ROOT="$PWD/.cache/NextChat"');
           console.log('git clone https://github.com/ChatGPTNextWeb/NextChat.git "$STREAMTRUST_NEXTCHAT_ROOT"');

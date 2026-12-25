@@ -14,7 +14,7 @@ export function quote(value) {
   return "'" + value.replaceAll("'", "'\\''") + "'";
 }
 
-export function installCommand(dir, required = dependencies()) {
+export function installCommand(dir, required = dependencies(), chromium = true) {
   let declared = {};
   try {
     const manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
@@ -24,5 +24,5 @@ export function installCommand(dir, required = dependencies()) {
   const install = missing.length
     ? 'npm install --save-exact ' + missing.map(([name, version]) => name + '@' + version).join(' ')
     : 'npm install';
-  return '(cd ' + quote(dir) + ' && ' + install + ' && npx playwright install --with-deps chromium)';
+  return '(cd ' + quote(dir) + ' && ' + install + (chromium ? ' && npx playwright install --with-deps chromium)' : ')');
 }

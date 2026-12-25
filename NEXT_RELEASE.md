@@ -1,3 +1,7 @@
+# StreamTrust 0.20.0 (local candidate)
+
+Verify the packed Cherry Studio preset and all four controls on a hosted Apple silicon runner before release.
+
 # StreamTrust 0.16.0 (local candidate)
 
 Verify comparison reports, negative controls and the LibreChat upgrade example before release.

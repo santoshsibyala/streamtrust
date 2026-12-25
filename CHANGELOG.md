@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.19.0 (unreleased)
+## 0.20.0 (unreleased)
+
+- Add `streamtrust init cherry-studio` for Cherry Studio v2.2.12 on macOS Apple silicon. Four desktop checks compare the UI and SQLite after Pause and restart, orderly quit during streaming, forced termination and assistant switching.
+- Use an isolated profile and a local synthetic provider. Crash recovery checks the interruption state, without requiring partial-text retention after a forced kill.
+- Include four opt-in observation faults for testing individual assertions. No new CLI runtime dependencies.
+
+## 0.19.0
 
 - Use `compare --policy policy.json` to allow reviewed, non-worsening baseline failures by exact scenario and assertion. JSON preserves the original verdict, Markdown lists reasons and JUnit marks carried scenarios skipped. Strict candidate gating remains the default.
 

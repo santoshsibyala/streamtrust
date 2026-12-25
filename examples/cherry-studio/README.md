@@ -1,0 +1,50 @@
+# Cherry Studio desktop checks
+
+This preset drives the English macOS Apple silicon build of [Cherry Studio v2.2.12](https://github.com/CherryHQ/cherry-studio/releases/tag/v2.2.12) with Playwright over Electron CDP. It opens real windows and quits or forcibly terminates **only the test instance**. Run in an isolated desktop session with other Cherry Studio instances closed. No model account, keys, external inference or separate Chromium download is needed. Cherry Studio may perform its own update checks.
+
+## Setup
+
+Use native arm64 Node 22+, macOS with a graphical session and the system sqlite3. From an empty project with the CLI installed, download and check the separate app bundle.
+
+```sh
+curl -fL https://github.com/CherryHQ/cherry-studio/releases/download/v2.2.12/Cherry-Studio-2.2.12-mac-arm64.zip -o cherry.zip
+echo '186d1643146a8a0c70b5e97547564387df5af55b2bb0077cd1eb07a609c19576  cherry.zip' | shasum -a 256 -c - && ditto -xk cherry.zip app
+export STREAMTRUST_CHERRY_APP="$PWD/app/Cherry Studio.app"
+npx --no-install streamtrust init cherry-studio
+(cd cherry-studio && npm install)
+npx --no-install streamtrust verify --adapter cherry-studio/adapter.mjs --repetitions 3 --timeout-ms 900000
+```
+
+The default bundle path is /Applications/Cherry Studio.app. To customize the adapter directory, use `streamtrust init desktop --preset cherry-studio`. Run one verifier at a time. The application is distributed separately.
+
+## What counts as a pass
+
+All four contracts are Cherry Studio specific. Each trial starts from a separate copy of a fresh, empty normal topic database. The adapter sets up a second assistant and a loopback OpenAI-compatible provider in the disposable LM Studio slot. It never requires an existing profile. The provider sends six deltas then holds the connection open. The test waits for visible partial text and the Pause button. It checks the same assistant message and topic in Data/cherrystudio.sqlite, the original prompt on screen and a single generation request.
+
+| Scenario | Intervention and expected result |
+|---|---|
+| desktop.stop-restart | Click Pause (Stop), check saved text and paused status, quit and reopen the same profile. The partial must survive on disk and on screen. |
+| desktop.quit-streaming | Request orderly shutdown during streaming and choose Interrupt and quit. Verify the paused partial on disk before reopening and again in the UI and SQLite. |
+| desktop.crash-recovery | Kill the test main process while streaming. Expect an unfinished pending row, then an error with the restart interruption notice and no restored partial. |
+| desktop.assistant-switch | Pause, open a chat under Bravo, check the partial is absent there, then return to the original Cherie topic. Verify its saved and displayed partial. |
+
+Orderly shutdown uses SIGTERM and requires exit 0. Forced termination uses SIGKILL. The crash expectation describes this build's behavior. A pass does not imply crash-proof persistence. These checks exclude temporary chats, power loss, other platforms and server billing. UI automation and startup errors are inconclusive (exit 2). Reports contain check outcomes, flags and counts. No profile databases or conversation screenshots are exported.
+
+## Negative controls and CI
+
+The [macOS workflow](../../.github/workflows/cherry-studio.yml) installs the packed candidate and checks each control independently. Example for the generated folder:
+
+```sh
+STREAMTRUST_FIXTURE_FAULT=missing-interruption npx --no-install streamtrust verify --adapter cherry-studio/adapter.mjs --repetitions 1 --output reports/missing-interruption
+```
+
+Expect exit 1 and exactly one failed assertion. These controls simulate incorrect observations after real interactions. They are not upstream defects.
+
+| Fault | Observation changed |
+|---|---|
+| lost-stopped-text | Remove the partial from the reopened screen. |
+| lost-quit-text | Drop the text from the final saved-message observation. |
+| missing-interruption | Remove the restart warning from the screen observation. |
+| wrong-topic | Substitute a different topic identity after switching. |
+
+Leave STREAMTRUST_FIXTURE_FAULT unset for ordinary runs. See [the community discussion](https://github.com/CherryHQ/cherry-studio/discussions/28392#discussioncomment-20740484) for the recovery expectations.
