@@ -4,7 +4,7 @@
 <body><nav><a class="brand" href="index.html"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#096c58"/><path d="M8 12h14M8 18h8M8 24h5M18 22l4 4 7-10" fill="none" stroke="#aef6d8" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>StreamTrust</a><div class="row"><a class="wide" href="index.html#start">Get started</a><a href="help.html">Help</a><a href="https://github.com/santoshsibyala/streamtrust">GitHub ↗</a></div></nav>
 <main>
 <section class="hero">
-<div><span class="tag">Developer guide &nbsp; / &nbsp; v0.19.0</span><h1>What did your chat app <em>actually save?</em></h1>
+<div><span class="tag">Developer guide &nbsp; / &nbsp; v0.20.0</span><h1>What did your chat app <em>actually save?</em></h1>
 <p>Stop a reply, retry it, then reload. StreamTrust checks whether the conversation your users see matches what your app saved.</p>
 <div class="row"><a class="btn" href="quickstart.html">Run the demo →</a><a href="#watch">▷ Watch 72 seconds</a></div><p><a href="generate.html">Build a GitHub Actions workflow →</a></p><p><a href="compatibility.html">Explore the compatibility lab →</a></p><p><a href="compare.html">Compare two builds →</a></p></div>
 <div class="screen"><div class="bar"><strong>Local HTTP/SSE demo</strong><small>3 / 3 passed</small></div><div class="rows">
@@ -15,7 +15,7 @@
 <section class="block" id="start"><h2>Where do you want to start?</h2>
 <div class="paths"><a class="path" href="quickstart.html"><div class="bar"><span class="icon"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l6 6-6 6M13 18h7"/></svg></span><span class="num">01</span></div><h3>Try the demo</h3><p>Run three checks locally with Node.js. No browser setup, database or model key required.</p><b>Get the commands →</b></a><a class="path" href="guide.html"><div class="bar"><span class="icon"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v12H9l-5 4zM8 10l3 3 5-5"/></svg></span><span class="num">02</span></div><h3>Test LibreChat</h3><p>Compare two revisions of your fork. Start with chat, then check agents, tools, prompts, memory, schedules or MCP side effects.</p><b>Check an upgrade →</b></a><a class="path" href="adapter.html"><div class="bar"><span class="icon"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6l-5 6 5 6m10-12 5 6-5 6M14 3l-4 18"/></svg></span><span class="num">03</span></div><h3>Connect your app</h3><p>Start with a working adapter. Replace the demo calls with your own stream, Stop control and saved history.</p><b>Build an adapter →</b></a></div></section>
 <section class="block split" id="compare">
-<div><span class="tag">Upgrade testing · CLI 0.19.0</span>
+<div><span class="tag">Upgrade testing · CLI 0.20.0</span>
 <h2>What changed after the upgrade?</h2>
 <p>Compare two reports to see which checks started failing, which recovered and where coverage changed. Export JUnit XML, inspect intermittent failures and decide which existing failures can carry forward.</p>
 <a class="btn" href="compare.html">Compare two reports →</a></div>
@@ -23,14 +23,22 @@
 <div class="rows"><div class="result"><span>36 / 36</span>v0.8.9-rc1 baseline</div>
 <div class="result"><span>36 / 36</span>v0.8.9 candidate</div></div>
 <div class="end">12 scenarios × 3 runs<a href="reports/upgrade/comparison.json">View JSON ↗</a></div></div></section>
-<section class="block split" id="ragflow"><div><span class="tag">RAGFlow v1.1.0 · CLI 0.19.0</span>
+<section class="block split" id="cherry-studio">
+<div><span class="tag">Cherry Studio v2.2.12 · macOS Apple silicon</span>
+<h2>What survives a desktop restart?</h2>
+<p>Pause a reply or quit during generation. Compare the reopened conversation with SQLite. After a forced quit, look for an interruption warning instead of a saved partial.</p>
+<a href="cherry-studio.html">Test desktop recovery →</a></div>
+<div class="screen"><div class="bar"><strong>GitHub-hosted macOS</strong><small>12 / 12 passed</small></div>
+<div class="rows"><div class="result"><span>3 / 3</span>Pause and restart</div><div class="result"><span>3 / 3</span>Quit while streaming</div><div class="result"><span>3 / 3</span>Crash recovery</div><div class="result"><span>3 / 3</span>Switch assistants</div></div>
+<div class="end">StreamTrust CI · CLI 0.20.0<a href="reports/cherry-studio/index.html">Inspect the run ↗</a></div></div></section>
+<section class="block split" id="ragflow"><div><span class="tag">RAGFlow v1.1.0 · CLI 0.20.0</span>
 <h2>Does each citation still open the right passage?</h2>
 <p>Regenerate an answer with different sources, then reload. Check that repeated citations in both answers point to their original passages.</p>
 <a href="ragflow.html">Run the citation checks →</a></div>
 <div class="screen"><div class="bar"><strong>RAGFlow on Ubuntu</strong><small>3 runs each</small></div>
 <div class="rows"><div class="result"><span>3 / 3</span>Single citation per answer</div><div class="result"><span>3 / 3</span>Repeated citations in reverse order</div></div>
 <div class="end">Sample · CLI 0.14.0<a href="reports/ragflow/index.html">Inspect the run ↗</a></div></div></section>
-<section class="block split" id="differences"><div><span class="tag">Patched LibreChat · CLI 0.19.0</span>
+<section class="block split" id="differences"><div><span class="tag">Patched LibreChat · CLI 0.20.0</span>
 <h2>Did the UI change on purpose?</h2><p>Your patch hides a memory after reload. The database should still hold it. Declare the one difference you expect and keep the storage check active.</p>
 <a href="differences.html">Try the memory example →</a></div>
 <div class="screen"><div class="bar"><strong>Simulated UI change</strong><small>Exit 0</small></div>
@@ -43,4 +51,4 @@
 <section class="block"><span class="tag">MCP side effects · LibreChat v0.8.9</span><h2>Did Retry create a second ticket?</h2><p>With a stable key, the synthetic tool returned the original ticket in all three retries. With deduplication disabled, the retry created a second ticket. After the tool process exited, one ticket remained but none of the three retries recovered.</p><a href="guide.html#effects">Run the five checks →</a> · <a href="reports/effects/index.html">Ubuntu report</a> · <a href="reports/unsafe-retry/report.json">Injected failure (JSON)</a></section>
 <section class="block call"><h2>Ready for the next upgrade?</h2><p>Run the checks on a schedule, a release tag or a trusted pull request. Start with an optional check while you learn what your team expects.</p><a href="ci.html">Set up recurring CI</a> · <a href="checklist.html">Upgrade checklist</a> · <a href="help.html">Troubleshoot setup</a></section>
 <p><a download href="StreamTrust-Pilot-0.11.0.zip">Download the 0.11.0 offline kit</a> · <a href="case-study.html">Optional case study</a></p></main>
-<footer><span>StreamTrust 0.19.0 · MIT license</span><a href="feedback.html">Private feedback form</a><a href="https://github.com/santoshsibyala/streamtrust/issues">GitHub Issues ↗</a></footer></body></html>
+<footer><span>StreamTrust 0.20.0 · MIT license</span><a href="feedback.html">Private feedback form</a><a href="https://github.com/santoshsibyala/streamtrust/issues">GitHub Issues ↗</a></footer></body></html>

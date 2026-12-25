@@ -15,8 +15,8 @@ for (const [app, [, checks]] of Object.entries(apps)) {
     assert(file.includes(check));
     assert.match(file, /contents: read/);
     assert.match(file, /install-dependencies: 'true'/);
-    assert.ok(file.includes("version: '0.19.0'"));
-    assert.ok(file.includes('streamtrust-action@6b21f75d8ee75cd874d20a5e9afe8f5c90956f3f'));
+    assert.ok(file.includes("version: '0.20.0'"));
+    assert.ok(file.includes('streamtrust-action@8e1e4eee3dc2ce75045f86ec78194c2d9c91f449'));
   }
   assert.throws(() => workflow(app, [], 3));
   assert.throws(() => workflow(app, ["unknown"], 3));
