@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cherry Studio desktop recovery | StreamTrust</title><link rel="stylesheet" href="portal.css"><script defer src="portal.js"></script></head>
+<body><nav><a class="brand" href="index.html"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#096c58"/><path d="M8 12h14M8 18h8M8 24h5M18 22l4 4 7-10" fill="none" stroke="#aef6d8" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>StreamTrust</a><div class="row"><a class="wide" href="index.html#start">Get started</a><a href="help.html">Help</a><a href="https://github.com/santoshsibyala/streamtrust">GitHub ↗</a></div></nav>
+<main><div class="doc"><a href="index.html#start">← All paths</a><article><h1>Test Cherry Studio desktop recovery</h1>
+<p>Use the English Cherry Studio v2.2.12 app on an Apple silicon Mac with native Node.js 22+, npm and sqlite3. Use an isolated desktop session and close other copies first. The test opens windows and forcibly terminates its own test instance during the crash check.</p>
+<h2>Run four checks</h2>
+<p>Start in an empty folder. Follow the <a href="https://github.com/santoshsibyala/streamtrust/tree/v0.20.0/examples/cherry-studio">pinned download and checksum instructions</a> to extract the app into the app folder. The preset creates disposable profiles and uses a local provider with synthetic replies. No model keys are required.</p>
+<pre><code class="language-sh">export STREAMTRUST_CHERRY_APP="$PWD/app/Cherry Studio.app"
+npx --yes streamtrust@0.20.0 init cherry-studio
+(cd cherry-studio &amp;&amp; npm install)
+npx --yes streamtrust@0.20.0 verify --adapter cherry-studio/adapter.mjs --repetitions 3 --timeout-ms 900000
+</code></pre>
+<h2>Read the result</h2>
+<p>Open <code>reports/streamtrust/index.html</code>. Pause and orderly quit should preserve the partial reply. Switching assistants should restore it only in the original topic. Forced termination should leave an interrupted turn with no partial text. This expectation is specific to the tested release.</p>
+<p>StreamTrust’s <a href="https://github.com/santoshsibyala/streamtrust/actions/runs/51835453348/job/160259736260">macOS run</a> passed 12 trials. Four simulated observation faults each failed only the intended assertion. This is a project-run test. It does not establish third-party adoption.</p>
+<p><a href="reports/cherry-studio/index.html">Inspect the baseline report</a> · <a href="reports/cherry-studio/report.json">JSON</a> · <a href="reports/cherry-studio/junit.xml">JUnit</a></p>
+<h2>Run on GitHub Actions</h2>
+<p><a download href="workflows/cherry-studio.yml">Download the macOS workflow</a>. Save it under <code>.github/workflows/</code> on your default branch and use Run workflow. It downloads the pinned app, verifies its checksum and runs the four baseline scenarios. Allow for macOS runner availability and billing.</p>
+</article></div></main>
+<footer><span>StreamTrust 0.20.0 · MIT license</span><a href="feedback.html">Private feedback form</a><a href="https://github.com/santoshsibyala/streamtrust/issues">GitHub Issues ↗</a></footer></body></html>

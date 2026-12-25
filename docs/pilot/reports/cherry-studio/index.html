@@ -1,0 +1,457 @@
+<!doctype html><meta charset="utf-8"><title>StreamTrust report</title><style>body{max-width:1000px;margin:40px auto;padding:20px;font:16px system-ui}pre{white-space:pre-wrap;overflow-wrap:anywhere}details{padding:12px;border:1px solid #ddd;margin:12px 0}</style><h1>Cherry Studio</h1><pre># Cherry Studio: external application verification
+
+Run: 0a85cb84-4496-461d-8d3c-b83b2f9ae6d2 · StreamTrust 0.20.0 · exit 0
+
+{&quot;PASS&quot;:12}
+
+| Scenario | Repetition | Result |
+|---|---:|---|
+| desktop.stop-restart | 1 | PASS |
+| desktop.quit-streaming | 1 | PASS |
+| desktop.crash-recovery | 1 | PASS |
+| desktop.assistant-switch | 1 | PASS |
+| desktop.stop-restart | 2 | PASS |
+| desktop.quit-streaming | 2 | PASS |
+| desktop.crash-recovery | 2 | PASS |
+| desktop.assistant-switch | 2 | PASS |
+| desktop.stop-restart | 3 | PASS |
+| desktop.quit-streaming | 3 | PASS |
+| desktop.crash-recovery | 3 | PASS |
+| desktop.assistant-switch | 3 | PASS |
+
+
+
+PASS covers only the adapter&apos;s declared assertions. FAIL needs review before attribution to an upstream defect. UNSUPPORTED is not a pass. HARNESS_ERROR is inconclusive. See report.json for evidence and junit.xml for CI results.
+</pre><a href="report.json">JSON evidence</a> · <a href="junit.xml">JUnit</a><details><summary>desktop.stop-restart #1: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;desktop.stop-restart&quot;,
+  &quot;repetition&quot;: 1,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 28850,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;One generation request&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Streaming turn is pending before intervention&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Original message and topic remain active&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Pause saved the partial reply&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Orderly shutdown saved the same partial&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Stopped partial survives restart&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;requests&quot;: 1,
+    &quot;savedAfter&quot;: true,
+    &quot;interrupted&quot;: false
+  }
+}</pre></details><details><summary>desktop.quit-streaming #1: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;desktop.quit-streaming&quot;,
+  &quot;repetition&quot;: 1,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 28460,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;One generation request&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Streaming turn is pending before intervention&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Original message and topic remain active&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Orderly shutdown saved the same partial&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;In-flight partial survives orderly quit&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;requests&quot;: 1,
+    &quot;savedAfter&quot;: true,
+    &quot;interrupted&quot;: false
+  }
+}</pre></details><details><summary>desktop.crash-recovery #1: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;desktop.crash-recovery&quot;,
+  &quot;repetition&quot;: 1,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 22139,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;One generation request&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Streaming turn is pending before intervention&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Original message and topic remain active&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Crash left an unfinished turn&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Restart reconciles the interrupted message&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;No partial restored after forced termination&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Restart shows the interruption notice&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;requests&quot;: 1,
+    &quot;savedAfter&quot;: false,
+    &quot;interrupted&quot;: true
+  }
+}</pre></details><details><summary>desktop.assistant-switch #1: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;desktop.assistant-switch&quot;,
+  &quot;repetition&quot;: 1,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 14450,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;One generation request&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Streaming turn is pending before intervention&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Original message and topic remain active&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Pause saved the partial reply&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Other assistant did not display the partial&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Partial survives assistant switching&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;requests&quot;: 1,
+    &quot;savedAfter&quot;: true,
+    &quot;interrupted&quot;: false
+  }
+}</pre></details><details><summary>desktop.stop-restart #2: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;desktop.stop-restart&quot;,
+  &quot;repetition&quot;: 2,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 21201,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;One generation request&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Streaming turn is pending before intervention&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Original message and topic remain active&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Pause saved the partial reply&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Orderly shutdown saved the same partial&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Stopped partial survives restart&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;requests&quot;: 1,
+    &quot;savedAfter&quot;: true,
+    &quot;interrupted&quot;: false
+  }
+}</pre></details><details><summary>desktop.quit-streaming #2: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;desktop.quit-streaming&quot;,
+  &quot;repetition&quot;: 2,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 18414,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;One generation request&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Streaming turn is pending before intervention&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Original message and topic remain active&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Orderly shutdown saved the same partial&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;In-flight partial survives orderly quit&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;requests&quot;: 1,
+    &quot;savedAfter&quot;: true,
+    &quot;interrupted&quot;: false
+  }
+}</pre></details><details><summary>desktop.crash-recovery #2: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;desktop.crash-recovery&quot;,
+  &quot;repetition&quot;: 2,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 18410,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;One generation request&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Streaming turn is pending before intervention&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Original message and topic remain active&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Crash left an unfinished turn&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Restart reconciles the interrupted message&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;No partial restored after forced termination&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Restart shows the interruption notice&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;requests&quot;: 1,
+    &quot;savedAfter&quot;: false,
+    &quot;interrupted&quot;: true
+  }
+}</pre></details><details><summary>desktop.assistant-switch #2: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;desktop.assistant-switch&quot;,
+  &quot;repetition&quot;: 2,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 15084,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;One generation request&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Streaming turn is pending before intervention&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Original message and topic remain active&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Pause saved the partial reply&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Other assistant did not display the partial&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Partial survives assistant switching&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;requests&quot;: 1,
+    &quot;savedAfter&quot;: true,
+    &quot;interrupted&quot;: false
+  }
+}</pre></details><details><summary>desktop.stop-restart #3: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;desktop.stop-restart&quot;,
+  &quot;repetition&quot;: 3,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 21898,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;One generation request&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Streaming turn is pending before intervention&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Original message and topic remain active&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Pause saved the partial reply&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Orderly shutdown saved the same partial&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Stopped partial survives restart&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;requests&quot;: 1,
+    &quot;savedAfter&quot;: true,
+    &quot;interrupted&quot;: false
+  }
+}</pre></details><details><summary>desktop.quit-streaming #3: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;desktop.quit-streaming&quot;,
+  &quot;repetition&quot;: 3,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 21840,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;One generation request&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Streaming turn is pending before intervention&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Original message and topic remain active&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Orderly shutdown saved the same partial&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;In-flight partial survives orderly quit&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;requests&quot;: 1,
+    &quot;savedAfter&quot;: true,
+    &quot;interrupted&quot;: false
+  }
+}</pre></details><details><summary>desktop.crash-recovery #3: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;desktop.crash-recovery&quot;,
+  &quot;repetition&quot;: 3,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 20354,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;One generation request&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Streaming turn is pending before intervention&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Original message and topic remain active&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Crash left an unfinished turn&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Restart reconciles the interrupted message&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;No partial restored after forced termination&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Restart shows the interruption notice&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;requests&quot;: 1,
+    &quot;savedAfter&quot;: false,
+    &quot;interrupted&quot;: true
+  }
+}</pre></details><details><summary>desktop.assistant-switch #3: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;desktop.assistant-switch&quot;,
+  &quot;repetition&quot;: 3,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 15326,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;One generation request&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Streaming turn is pending before intervention&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Original message and topic remain active&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Pause saved the partial reply&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Other assistant did not display the partial&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;Partial survives assistant switching&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;requests&quot;: 1,
+    &quot;savedAfter&quot;: true,
+    &quot;interrupted&quot;: false
+  }
+}</pre></details>

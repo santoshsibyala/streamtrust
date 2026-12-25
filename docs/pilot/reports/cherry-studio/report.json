@@ -1,0 +1,478 @@
+{
+  "schemaVersion": 1,
+  "version": "0.20.0",
+  "runId": "0a85cb84-4496-461d-8d3c-b83b2f9ae6d2",
+  "adapter": "Cherry Studio",
+  "generatedAt": "2026-12-25T19:39:58.003Z",
+  "repetitions": 3,
+  "scenarios": [
+    "desktop.stop-restart",
+    "desktop.quit-streaming",
+    "desktop.crash-recovery",
+    "desktop.assistant-switch"
+  ],
+  "metadata": {
+    "revision": "v2.2.12",
+    "platform": "darwin-arm64",
+    "negativeControl": "none",
+    "scope": "Normal topic in an isolated Electron profile. UI and SQLite after Pause, quit, crash or assistant switch."
+  },
+  "metadataAfter": {
+    "revision": "v2.2.12",
+    "platform": "darwin-arm64",
+    "negativeControl": "none",
+    "scope": "Normal topic in an isolated Electron profile. UI and SQLite after Pause, quit, crash or assistant switch."
+  },
+  "counts": {
+    "PASS": 12
+  },
+  "results": [
+    {
+      "scenario": "desktop.stop-restart",
+      "repetition": 1,
+      "classification": "PASS",
+      "durationMs": 28850,
+      "checks": [
+        {
+          "name": "One generation request",
+          "passed": true
+        },
+        {
+          "name": "Streaming turn is pending before intervention",
+          "passed": true
+        },
+        {
+          "name": "Original message and topic remain active",
+          "passed": true
+        },
+        {
+          "name": "Pause saved the partial reply",
+          "passed": true
+        },
+        {
+          "name": "Orderly shutdown saved the same partial",
+          "passed": true
+        },
+        {
+          "name": "Stopped partial survives restart",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "requests": 1,
+        "savedAfter": true,
+        "interrupted": false
+      }
+    },
+    {
+      "scenario": "desktop.quit-streaming",
+      "repetition": 1,
+      "classification": "PASS",
+      "durationMs": 28460,
+      "checks": [
+        {
+          "name": "One generation request",
+          "passed": true
+        },
+        {
+          "name": "Streaming turn is pending before intervention",
+          "passed": true
+        },
+        {
+          "name": "Original message and topic remain active",
+          "passed": true
+        },
+        {
+          "name": "Orderly shutdown saved the same partial",
+          "passed": true
+        },
+        {
+          "name": "In-flight partial survives orderly quit",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "requests": 1,
+        "savedAfter": true,
+        "interrupted": false
+      }
+    },
+    {
+      "scenario": "desktop.crash-recovery",
+      "repetition": 1,
+      "classification": "PASS",
+      "durationMs": 22139,
+      "checks": [
+        {
+          "name": "One generation request",
+          "passed": true
+        },
+        {
+          "name": "Streaming turn is pending before intervention",
+          "passed": true
+        },
+        {
+          "name": "Original message and topic remain active",
+          "passed": true
+        },
+        {
+          "name": "Crash left an unfinished turn",
+          "passed": true
+        },
+        {
+          "name": "Restart reconciles the interrupted message",
+          "passed": true
+        },
+        {
+          "name": "No partial restored after forced termination",
+          "passed": true
+        },
+        {
+          "name": "Restart shows the interruption notice",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "requests": 1,
+        "savedAfter": false,
+        "interrupted": true
+      }
+    },
+    {
+      "scenario": "desktop.assistant-switch",
+      "repetition": 1,
+      "classification": "PASS",
+      "durationMs": 14450,
+      "checks": [
+        {
+          "name": "One generation request",
+          "passed": true
+        },
+        {
+          "name": "Streaming turn is pending before intervention",
+          "passed": true
+        },
+        {
+          "name": "Original message and topic remain active",
+          "passed": true
+        },
+        {
+          "name": "Pause saved the partial reply",
+          "passed": true
+        },
+        {
+          "name": "Other assistant did not display the partial",
+          "passed": true
+        },
+        {
+          "name": "Partial survives assistant switching",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "requests": 1,
+        "savedAfter": true,
+        "interrupted": false
+      }
+    },
+    {
+      "scenario": "desktop.stop-restart",
+      "repetition": 2,
+      "classification": "PASS",
+      "durationMs": 21201,
+      "checks": [
+        {
+          "name": "One generation request",
+          "passed": true
+        },
+        {
+          "name": "Streaming turn is pending before intervention",
+          "passed": true
+        },
+        {
+          "name": "Original message and topic remain active",
+          "passed": true
+        },
+        {
+          "name": "Pause saved the partial reply",
+          "passed": true
+        },
+        {
+          "name": "Orderly shutdown saved the same partial",
+          "passed": true
+        },
+        {
+          "name": "Stopped partial survives restart",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "requests": 1,
+        "savedAfter": true,
+        "interrupted": false
+      }
+    },
+    {
+      "scenario": "desktop.quit-streaming",
+      "repetition": 2,
+      "classification": "PASS",
+      "durationMs": 18414,
+      "checks": [
+        {
+          "name": "One generation request",
+          "passed": true
+        },
+        {
+          "name": "Streaming turn is pending before intervention",
+          "passed": true
+        },
+        {
+          "name": "Original message and topic remain active",
+          "passed": true
+        },
+        {
+          "name": "Orderly shutdown saved the same partial",
+          "passed": true
+        },
+        {
+          "name": "In-flight partial survives orderly quit",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "requests": 1,
+        "savedAfter": true,
+        "interrupted": false
+      }
+    },
+    {
+      "scenario": "desktop.crash-recovery",
+      "repetition": 2,
+      "classification": "PASS",
+      "durationMs": 18410,
+      "checks": [
+        {
+          "name": "One generation request",
+          "passed": true
+        },
+        {
+          "name": "Streaming turn is pending before intervention",
+          "passed": true
+        },
+        {
+          "name": "Original message and topic remain active",
+          "passed": true
+        },
+        {
+          "name": "Crash left an unfinished turn",
+          "passed": true
+        },
+        {
+          "name": "Restart reconciles the interrupted message",
+          "passed": true
+        },
+        {
+          "name": "No partial restored after forced termination",
+          "passed": true
+        },
+        {
+          "name": "Restart shows the interruption notice",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "requests": 1,
+        "savedAfter": false,
+        "interrupted": true
+      }
+    },
+    {
+      "scenario": "desktop.assistant-switch",
+      "repetition": 2,
+      "classification": "PASS",
+      "durationMs": 15084,
+      "checks": [
+        {
+          "name": "One generation request",
+          "passed": true
+        },
+        {
+          "name": "Streaming turn is pending before intervention",
+          "passed": true
+        },
+        {
+          "name": "Original message and topic remain active",
+          "passed": true
+        },
+        {
+          "name": "Pause saved the partial reply",
+          "passed": true
+        },
+        {
+          "name": "Other assistant did not display the partial",
+          "passed": true
+        },
+        {
+          "name": "Partial survives assistant switching",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "requests": 1,
+        "savedAfter": true,
+        "interrupted": false
+      }
+    },
+    {
+      "scenario": "desktop.stop-restart",
+      "repetition": 3,
+      "classification": "PASS",
+      "durationMs": 21898,
+      "checks": [
+        {
+          "name": "One generation request",
+          "passed": true
+        },
+        {
+          "name": "Streaming turn is pending before intervention",
+          "passed": true
+        },
+        {
+          "name": "Original message and topic remain active",
+          "passed": true
+        },
+        {
+          "name": "Pause saved the partial reply",
+          "passed": true
+        },
+        {
+          "name": "Orderly shutdown saved the same partial",
+          "passed": true
+        },
+        {
+          "name": "Stopped partial survives restart",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "requests": 1,
+        "savedAfter": true,
+        "interrupted": false
+      }
+    },
+    {
+      "scenario": "desktop.quit-streaming",
+      "repetition": 3,
+      "classification": "PASS",
+      "durationMs": 21840,
+      "checks": [
+        {
+          "name": "One generation request",
+          "passed": true
+        },
+        {
+          "name": "Streaming turn is pending before intervention",
+          "passed": true
+        },
+        {
+          "name": "Original message and topic remain active",
+          "passed": true
+        },
+        {
+          "name": "Orderly shutdown saved the same partial",
+          "passed": true
+        },
+        {
+          "name": "In-flight partial survives orderly quit",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "requests": 1,
+        "savedAfter": true,
+        "interrupted": false
+      }
+    },
+    {
+      "scenario": "desktop.crash-recovery",
+      "repetition": 3,
+      "classification": "PASS",
+      "durationMs": 20354,
+      "checks": [
+        {
+          "name": "One generation request",
+          "passed": true
+        },
+        {
+          "name": "Streaming turn is pending before intervention",
+          "passed": true
+        },
+        {
+          "name": "Original message and topic remain active",
+          "passed": true
+        },
+        {
+          "name": "Crash left an unfinished turn",
+          "passed": true
+        },
+        {
+          "name": "Restart reconciles the interrupted message",
+          "passed": true
+        },
+        {
+          "name": "No partial restored after forced termination",
+          "passed": true
+        },
+        {
+          "name": "Restart shows the interruption notice",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "requests": 1,
+        "savedAfter": false,
+        "interrupted": true
+      }
+    },
+    {
+      "scenario": "desktop.assistant-switch",
+      "repetition": 3,
+      "classification": "PASS",
+      "durationMs": 15326,
+      "checks": [
+        {
+          "name": "One generation request",
+          "passed": true
+        },
+        {
+          "name": "Streaming turn is pending before intervention",
+          "passed": true
+        },
+        {
+          "name": "Original message and topic remain active",
+          "passed": true
+        },
+        {
+          "name": "Pause saved the partial reply",
+          "passed": true
+        },
+        {
+          "name": "Other assistant did not display the partial",
+          "passed": true
+        },
+        {
+          "name": "Partial survives assistant switching",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "requests": 1,
+        "savedAfter": true,
+        "interrupted": false
+      }
+    }
+  ],
+  "suiteErrors": [],
+  "complete": true,
+  "exitCode": 0
+}

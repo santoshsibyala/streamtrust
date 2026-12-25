@@ -3,6 +3,7 @@
 <title>Recurring CI | StreamTrust</title><link rel="stylesheet" href="portal.css"><script defer src="portal.js"></script></head>
 <body><nav><a class="brand" href="index.html"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#096c58"/><path d="M8 12h14M8 18h8M8 24h5M18 22l4 4 7-10" fill="none" stroke="#aef6d8" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>StreamTrust</a><div class="row"><a class="wide" href="index.html#start">Get started</a><a href="help.html">Help</a><a href="https://github.com/santoshsibyala/streamtrust">GitHub ↗</a></div></nav>
 <main><div class="doc"><a href="index.html#start">← All paths</a><article><h1>Run the checks again</h1>
+<p><a href="cherry-studio.html">Cherry Studio desktop checks and macOS workflow →</a></p>
 <p>Maintaining a patched build? <a href="differences.html">Declare an intentional difference</a> for one assertion while keeping other failures visible.</p>
 <p>First complete a <a href="guide.html">manual comparison</a>. If you can explain the baseline, choose one of these optional workflows for your LibreChat fork. Each file is complete. Save it under .github/workflows/ on the default branch. Keep manual dispatch available for investigation.</p>
 <h2>Weekly and release reviews</h2>
@@ -11,7 +12,7 @@
 <p><a download href="librechat-pr.yml">Download librechat-pr.yml</a>. Runs chat on the pull request merge commit when opened, updated or reopened. External fork PRs are skipped. Only use this where the team trusts all same-repository contributors and their build scripts. Do not use pull_request_target to build untrusted code.</p>
 <p><a href="compare.html">Compare two reports and try a simulated regression →</a></p><h2>Decide what should block a release</h2>
 <p>Start with optional jobs. Review the first failed assertion and preserve both artifacts. Exit 1 covers failed or unsupported checks. Exit 2 means fix the harness first. A failing run is not a deployment gate until you explicitly configure a required check.</p>
-<p>Run Action v1.2.3 once per build. Use a separate CLI step for <a href="compare.html#policy">regression policies</a> or <a href="compare.html#history">same-revision history</a>. The Action defaults to CLI 0.19.0.</p>
+<p>Run Action v1.2.4 once per build. Use a separate CLI step for <a href="compare.html#policy">regression policies</a> or <a href="compare.html#history">same-revision history</a>. The Action defaults to CLI 0.20.0.</p>
 <p>Both examples use temporary runners, read-only repository access and synthetic data. Review artifact visibility. Do not introduce production secrets. Scheduled and PR jobs consume CI minutes. Test your chosen triggers on a disposable fork before enabling them for the team.</p>
 </article></div></main>
-<footer><span>StreamTrust 0.19.0 · MIT license</span><a href="feedback.html">Private feedback form</a><a href="https://github.com/santoshsibyala/streamtrust/issues">GitHub Issues ↗</a></footer></body></html>
+<footer><span>StreamTrust 0.20.0 · MIT license</span><a href="feedback.html">Private feedback form</a><a href="https://github.com/santoshsibyala/streamtrust/issues">GitHub Issues ↗</a></footer></body></html>
