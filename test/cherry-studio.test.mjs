@@ -37,9 +37,9 @@ for (const kind of Object.keys(scenarios)) {
     if (kind === 'swap') assert.equal(classifyExternal(run({ away: false })), 'FAIL');
     if (kind === 'stop' || kind === 'swap')
       assert.equal(classifyExternal(run({ stopped: pending })), 'FAIL');
-    if (kind !== 'swap') assert.equal(classifyExternal(run({ closed: null })), 'FAIL');
+    if (kind === 'stop' || kind === 'quit') assert.equal(classifyExternal(run({ closed: null })), 'FAIL');
     if (kind === 'kill') {
-      assert.equal(classifyExternal(run({ screen: warning + expected })), 'FAIL');
+      assert.equal(classifyExternal(run({ screen: expected })), 'FAIL');
       assert.equal(classifyExternal(run({ after: { ...interrupted, interrupted: false } })), 'FAIL');
     } else {
       assert.equal(classifyExternal(run({ screen: expected + ' late' })), 'FAIL');
@@ -47,3 +47,31 @@ for (const kind of Object.keys(scenarios)) {
     }
   });
 }
+
+test('crash recovery records storage and screen retention independently of interruption', () => {
+  for (const disk of [false, true]) for (const ui of [false, true]) {
+    const observation = {
+      ...sample('kill'), before: { ...pending, text: expected }, closed: undefined,
+      after: { ...interrupted, text: disk ? expected : '' },
+      screen: ui ? expected + '\n' + warning : warning,
+    };
+    const result = evaluate('kill', observation);
+    assert.equal(classifyExternal(result), 'PASS');
+    assert.equal(result.evidence.partialInStorage, disk);
+    assert.equal(result.evidence.partialOnScreen, ui);
+    assert.doesNotMatch(JSON.stringify(result), /private|synthetic|This turn/);
+    const missing = evaluate('kill', { ...observation, screen: ui ? expected : '' });
+    assert.equal(classifyExternal(missing), 'FAIL');
+    assert.deepEqual(missing.checks.filter(c => !c.passed).map(c => c.name),
+      ['Restart shows the interruption notice']);
+    assert.equal(classifyExternal(evaluate('kill', { ...observation, after: paused })), 'FAIL');
+  }
+});
+
+test('a checkpoint while pending cannot substitute for a paused partial at orderly exit', () => {
+  const row = { ...pending, text: expected };
+  const run = closed => classifyExternal(evaluate('quit', { ...sample('quit'), before: row, closed }));
+  assert.equal(run(paused), 'PASS');
+  assert.equal(run(row), 'FAIL');
+  assert.equal(run({ ...paused, text: '' }), 'FAIL');
+});
