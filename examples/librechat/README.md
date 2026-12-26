@@ -2,6 +2,8 @@
 
 This preset runs a **built local LibreChat checkout**, native browser UI and real disposable MongoDB. A controlled OpenAI-compatible HTTP provider supplies synthetic text. No live model key or existing database is used. Four scenarios cover saved answers, Stop, regeneration branches, and retry after a provider disconnect. This is not an official LibreChat integration.
 
+For the v0.9.0-rc1 compatibility test, use a fresh 0.21.0 adapter and set `STREAMTRUST_LIBRECHAT_COMMIT=94707095c46a8b656f3a0e37ea8829fc5dbababe` with that exact checkout. It uses `/readyz`, Settings → Memories, Automations and the owner's expanded agent view. The default checkout is unchanged. Other revisions may need different navigation.
+
 ## Optional suites
 
 Generate a fresh adapter with StreamTrust 0.16.0. Start in an empty verification directory with Node 24 and npm 11. Keep your application checkout separate.

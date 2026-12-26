@@ -17,6 +17,7 @@ import { runMemory } from './memory-checks.mjs';
 import { runPrompt } from './prompt-checks.mjs';
 import { ensureFixtureModel } from './model-selection.mjs';
 
+const RC1 = '94707095c46a8b656f3a0e37ea8829fc5dbababe'; // v0.9.0-rc1
 const PIN = 'a378657583567310c841d652b0f6b00c83e2bd6b';
 export async function until(check, label, ms = 20000) {
   const end = Date.now() + ms;
@@ -69,6 +70,7 @@ async function createAdapter() {
     cwd: root,
     encoding: 'utf8',
   }).trim();
+  const rc1 = commit === RC1;
   const dirty = () =>
     execFileSync('git', ['status', '--porcelain', '--untracked-files=no'], {
       cwd: root,
@@ -197,7 +199,7 @@ async function createAdapter() {
             'LibreChat startup failed; check the build and port configuration',
           );
         try {
-          return (await fetch(baseUrl, { signal: AbortSignal.timeout(2000) }))
+          return (await fetch(rc1 ? baseUrl + '/readyz' : baseUrl, { signal: AbortSignal.timeout(2000) }))
             .ok;
         } catch {
           return false;
@@ -327,13 +329,14 @@ async function createAdapter() {
       },
       async run(scenario, { repetition }) {
         if (scenario.startsWith('schedule.'))
-          return runSchedule({ scenario, owner, baseUrl, db, provider, messages, textOf, observed });
+          return runSchedule({ rc1, scenario, owner, baseUrl, db, provider, messages, textOf, observed });
         if (scenario.startsWith('memory.'))
-          return runMemory({ scenario, owner, other, baseUrl, db, provider, until });
+          return runMemory({ rc1, scenario, owner, other, baseUrl, db, provider, until });
         if (scenario.startsWith('prompt.'))
           return runPrompt({ scenario, owner, other, baseUrl, db, provider, until });
         if (/^(agent|mcp)\./.test(scenario))
           return runAgent({
+            rc1,
             scenario,
             registration,
             getAuthorization,

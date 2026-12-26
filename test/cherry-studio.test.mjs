@@ -22,7 +22,7 @@ test('Cherry Studio controls select exactly one scenario and reject unknown faul
   for (const bad of ['typo', 'constructor', '__proto__']) assert.throws(() => select(bad), /Unknown/);
 });
 
-for (const kind of Object.keys(scenarios)) {
+for (const kind of ['stop', 'quit', 'kill', 'swap']) {
   test(scenarios[kind] + ' requires matching observations and returns only summary evidence', () => {
     const run = changes => evaluate(kind, { ...sample(kind), ...changes });
     const result = run({});
@@ -75,3 +75,47 @@ test('a checkpoint while pending cannot substitute for a paused partial at order
   assert.equal(run(row), 'FAIL');
   assert.equal(run({ ...paused, text: '' }), 'FAIL');
 });
+
+function quitSample(kind) {
+  const entries = (kind === 'live' ? ['one'] : ['one', 'two']).map(key => {
+    const prefix = 'synthetic ' + key;
+    const restored = kind === 'live' ? prefix + ' extra' : prefix;
+    return {
+      before: { ...pending, id: 'private-' + key, topic_id: 'topic-' + key },
+      requests: 1, active: true, advanced: true, prefix, restored,
+      sent: restored + ' later', screen: restored,
+    };
+  });
+  const closed = entries.map(e => ({ ...e.before, text: e.restored, status: 'paused' }));
+  return { entries, closed, after: structuredClone(closed).reverse() };
+}
+
+for (const kind of ['live', 'pair']) {
+  test(scenarios[kind] + ' requires active turns, durable partials and independent restoration', () => {
+    const passing = evaluate(kind, quitSample(kind));
+    assert.equal(classifyExternal(passing), 'PASS');
+    assert.doesNotMatch(JSON.stringify(passing), /private|synthetic|topic-/);
+    const reject = mutate => {
+      const data = quitSample(kind);
+      mutate(data);
+      assert.equal(classifyExternal(evaluate(kind, data)), 'FAIL');
+    };
+    reject(x => x.entries[0].active = false);
+    reject(x => x.entries[0].requests++);
+    reject(x => x.closed.pop());
+    reject(x => x.closed[0].status = 'pending');
+    reject(x => x.closed[0].text = x.entries[0].prefix.slice(0, -1));
+    reject(x => x.after[0].topic_id = 'wrong');
+    reject(x => x.after[0].id = 'wrong');
+    reject(x => x.entries[0].screen = '');
+    if (kind === 'live') {
+      reject(x => x.entries[0].advanced = false);
+      reject(x => x.closed[0].text += ' invented');
+      reject(x => x.after[0].text = x.entries[0].prefix);
+    } else {
+      reject(x => x.entries[0].screen += '\n' + x.entries[1].screen);
+      reject(x => x.entries[1].before.topic_id = x.entries[0].before.topic_id);
+      reject(x => x.closed[1].text = x.closed[0].text);
+    }
+  });
+}

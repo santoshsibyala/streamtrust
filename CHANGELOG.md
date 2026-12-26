@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.21.0
+
+- Cherry Studio v2.2.12 on macOS Apple silicon gains two orderly quit checks. One verifies that the saved reply starts with the text visible just before confirmation while more text arrives. The other checks both active topics independently. Both inspect SQLite before reopening and verify the restored UI and database.
+- Add targeted observation faults for a truncated prefix and a missing second topic. Thanks to [Luv Udeshi for suggesting both cases](https://github.com/CherryHQ/cherry-studio/discussions/28392#discussioncomment-20747966).
+- Adapt the LibreChat preset to the v0.9.0-rc1 endpoint picker, server readiness, memory and schedule navigation and expanded agent view. Keep the default revision and assertions.
+- Generate a fresh adapter to pick up these changes. Existing generated files are unchanged.
+
 ## 0.20.1
 
 - Cherry Studio crash recovery requires an interrupted turn and a visible restart warning. Retaining partial text no longer fails the check. The report records the synthetic marker on disk and on screen separately.

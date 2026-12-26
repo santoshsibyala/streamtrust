@@ -114,6 +114,7 @@ export async function agentRequest(registration, baseUrl, getAuthorization, requ
 }
 
 export async function runAgent({
+  rc1,
   scenario,
   registration,
   getAuthorization,
@@ -156,6 +157,9 @@ export async function runAgent({
     const input = page.getByRole('textbox', { name: 'Message input' });
     await page.goto(baseUrl + '/c/new?endpoint=agents&agent_id=' + id);
     await input.waitFor({ timeout: 10000 });
+    // rc1 can mount the composer before it has applied the agent from the URL.
+    if (rc1) await until(async () =>
+      (await page.locator('body').innerText()).includes(agent.name), 'selected agent');
     if (effect) return await runEffect({
       scenario, key, page, input, provider, ledger, messages, textOf, until, visible, observed,
     });
@@ -175,7 +179,7 @@ export async function runAgent({
       await page.reload();
       await input.waitFor();
       const response = await authenticated(headers =>
-        registration.request.get(endpoint + '/' + id, { headers }));
+        registration.request.get(endpoint + '/' + id + (rc1 ? '/expanded' : ''), { headers }));
       if (!response.ok()) throw new AgentSetupError('Could not read fixture agent (HTTP ' + response.status() + ')');
       check(
         'Agent API returns saved configuration after reload',

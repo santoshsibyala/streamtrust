@@ -23,11 +23,11 @@ async function until(check, label) {
 
 // Mirrors LibreChat's accessible option names and delayed selector display,
 // without running an application server or mocking Playwright's locators.
-async function fixture(page, { selected = true, ready = false, update = true } = {}) {
+async function fixture(page, { selected = true, ready = false, update = true, tree = false } = {}) {
   await page.setContent(`
     <style>.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }</style>
     <button aria-label="Select a model">${ready ? 'fixture-model' : 'Select model'}</button>
-    <div id="endpoint" hidden role="option">StreamTrust Fixture${selected ? '<span class="sr-only">selected</span>' : ''}</div>
+    <div id="endpoint" hidden role="${tree ? 'treeitem' : 'option'}" >StreamTrust Fixture${selected ? '<span class="sr-only">selected</span>' : ''}</div>
     <div id="model" hidden role="option">fixture-model${selected ? '<span class="sr-only">selected</span>' : ''}</div>
     <script>
     (() => {
@@ -67,6 +67,14 @@ test('LibreChat model selection handles accessible selected suffix and delayed r
         } finally { await page.close(); }
       });
     }
+    await t.test('rc1 tree endpoint with a leaf option', async () => {
+      const page = await browser.newPage();
+      try {
+        await fixture(page, { tree: true });
+        await ensureFixtureModel(page, until);
+        assert.deepEqual(await page.evaluate(() => window.clicks), ['selector', 'endpoint', 'model']);
+      } finally { await page.close(); }
+    });
     await t.test('already selected model does not reopen the menu', async () => {
       const page = await browser.newPage();
       try {
