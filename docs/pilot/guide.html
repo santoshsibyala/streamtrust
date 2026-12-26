@@ -60,7 +60,7 @@
 <p>Copy <a download href="librechat-pilot.yml">librechat-pilot.yml</a> to .github/workflows/librechat-pilot.yml on the default branch of a trusted LibreChat fork. The application revisions you test do not need to contain this file. Review the build scripts first. Use a disposable Ubuntu runner without application credentials or production data.</p>
 <p>In GitHub Actions choose <strong>LibreChat pilot → Run workflow</strong>. Keep “Use workflow from” on the default branch. In the separate ref field, enter a trusted branch, tag such as v0.8.9, or a full commit SHA from your fork. Blank selects the workflow commit. Choose chat, then repeat with the candidate ref and the same suite. In each run, open the summary and download the librechat-chat artifact. Extract it and open index.html. Compare metadata.commit in report.json with the SHA printed in the build step. The workflow runs only on manual dispatch. It does not deploy or enforce branch protection. A failed check marks that run red.</p>
 <p>One <a href="https://github.com/santoshsibyala/streamtrust/actions/runs/49980792718">hosted Ubuntu reference job</a> took 2 minutes 21 seconds using the earlier pinned checkout and four chat scenarios repeated three times. This is a single measurement. Your build may take longer.</p>
-<p>The workflow builds app/ with npm ci and npm run frontend. It generates integration/ alongside app/ and uses Action v1.2.6 candidate to install browser dependencies. Forks with different build commands need a matching build step. Allow up to 45 minutes per job, including 15 minutes for verification. These are limits, not timing estimates.</p>
+<p>The workflow builds app/ with npm ci and npm run frontend. It generates integration/ alongside app/ and uses Action v1.2.6 to install browser dependencies. Forks with different build commands need a matching build step. Allow up to 45 minutes per job, including 15 minutes for verification. These are limits, not timing estimates.</p>
 <details><summary>View or copy the manual workflow</summary>
 
 <pre><code class="language-yaml">name: LibreChat pilot
@@ -106,7 +106,7 @@ jobs:
           git -C app rev-parse HEAD
           node integration/setup.mjs
       - name: Check LibreChat
-        uses: santoshsibyala/streamtrust-action@e8bb49b12b509ecb785647038e6c09702a96da47 # v1.2.6 candidate
+        uses: santoshsibyala/streamtrust-action@9e25e15af5566c4788758543465cf63a81176417 # v1.2.6
         with:
           adapter: ./integration/adapter.mjs
           version: &#39;0.21.0&#39;
@@ -163,6 +163,6 @@ STREAMTRUST_LIBRECHAT_SUITES=schedules STREAMTRUST_FIXTURE_FAULT=duplicate-sched
 <li>HARNESS_ERROR or a setup error means the run is inconclusive (exit 2). Check Node, dependencies, checkout, browser and available ports. Do not label it an app regression.</li>
 </ul>
 <p>Use the <a href="checklist.html">checklist</a>, <a href="feedback.html">feedback form</a> and optional <a href="case-study.html">case study</a>. Review any report before sharing. Build logs can contain sensitive details. Nothing in this kit sends feedback automatically.</p>
-<p><a href="https://github.com/santoshsibyala/streamtrust/tree/v0.21.0/examples/librechat">Preset contracts</a> • <a href="https://github.com/santoshsibyala/streamtrust-action/tree/v1.2.6 candidate">Action</a> • <a href="https://github.com/santoshsibyala/streamtrust">StreamTrust</a></p>
+<p><a href="https://github.com/santoshsibyala/streamtrust/tree/v0.21.0/examples/librechat">Preset contracts</a> • <a href="https://github.com/santoshsibyala/streamtrust-action/tree/v1.2.6">Action</a> • <a href="https://github.com/santoshsibyala/streamtrust">StreamTrust</a></p>
 </article></div></main>
 <footer><span>StreamTrust 0.21.0 · MIT license</span><a href="feedback.html">Private feedback form</a><a href="https://github.com/santoshsibyala/streamtrust/issues">GitHub Issues ↗</a></footer></body></html>

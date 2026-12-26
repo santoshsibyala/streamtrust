@@ -35,7 +35,7 @@ npx --no-install streamtrust init integration --preset librechat
 <p>This command should exit 1. The scenario fails with <strong>UNEXPECTED_PASS</strong> because the rule is obsolete. Review and remove it.</p>
 <h2>Use it on your own fork</h2>
 <p>Start without rules or simulated faults. Review each difference and keep only intentional exceptions. Another failure of the same assertion can match the rule, even if the cause changes. Write a separate assertion for any new behavior you need to guarantee.</p>
-<p>The <a href="ci.html">standard workflows</a> use Action v1.2.6 candidate and start without exceptions. For a reviewed memory rule in your LibreChat fork, save <code>differences.json</code> at the root of the fork. In the manual workflow, add this line under <code>with</code> in the Check LibreChat step. It applies only when you select the memory suite.</p>
+<p>The <a href="ci.html">standard workflows</a> use Action v1.2.6 and start without exceptions. For a reviewed memory rule in your LibreChat fork, save <code>differences.json</code> at the root of the fork. In the manual workflow, add this line under <code>with</code> in the Check LibreChat step. It applies only when you select the memory suite.</p>
 <pre><code>expected-differences: ${{ inputs.suite == 'memory' &amp;&amp; './app/differences.json' || '' }}</code></pre>
 <p>Keep simulated faults out of your workflow. The job summary lists expected differences separately and the step exposes <code>expected-difference-count</code>. <a href="https://github.com/santoshsibyala/streamtrust/blob/v0.21.0/examples/librechat/README.md">LibreChat preset reference ↗</a></p>
 </article></div></main>

@@ -12,7 +12,7 @@
 <p><a download href="librechat-pr.yml">Download librechat-pr.yml</a>. Runs chat on the pull request merge commit when opened, updated or reopened. External fork PRs are skipped. Only use this where the team trusts all same-repository contributors and their build scripts. Do not use pull_request_target to build untrusted code.</p>
 <p><a href="compare.html">Compare two reports and try a simulated regression →</a></p><h2>Decide what should block a release</h2>
 <p>Start with optional jobs. Review the first failed assertion and preserve both artifacts. Exit 1 covers failed or unsupported checks. Exit 2 means fix the harness first. A failing run is not a deployment gate until you explicitly configure a required check.</p>
-<p>Run Action v1.2.6 candidate once per build. Use a separate CLI step for <a href="compare.html#policy">regression policies</a> or <a href="compare.html#history">same-revision history</a>. The Action defaults to CLI 0.21.0.</p>
+<p>Run Action v1.2.6 once per build. Use a separate CLI step for <a href="compare.html#policy">regression policies</a> or <a href="compare.html#history">same-revision history</a>. The Action defaults to CLI 0.21.0.</p>
 <p>Both examples use temporary runners, read-only repository access and synthetic data. Review artifact visibility. Do not introduce production secrets. Scheduled and PR jobs consume CI minutes. Test your chosen triggers on a disposable fork before enabling them for the team.</p>
 </article></div></main>
 <footer><span>StreamTrust 0.21.0 · MIT license</span><a href="feedback.html">Private feedback form</a><a href="https://github.com/santoshsibyala/streamtrust/issues">GitHub Issues ↗</a></footer></body></html>
