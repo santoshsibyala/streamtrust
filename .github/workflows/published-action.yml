@@ -24,7 +24,7 @@ jobs:
           npm_config_fund: 'false'
       - name: Verify published example and publish job summary
         id: verify
-        uses: santoshsibyala/streamtrust-action@430207e840bb9abdecd0d0e3bb50891ebf6e59b0 # v1.2.5 candidate
+        uses: santoshsibyala/streamtrust-action@0510c58d331a813f8a0b2ccf833116ad18f07872 # v1.2.5
         with:
           adapter: published-example/adapter.mjs
           node-version: '22'
