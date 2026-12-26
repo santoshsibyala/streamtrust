@@ -2,14 +2,14 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RAGFlow citations | StreamTrust</title><link rel="stylesheet" href="portal.css"><script defer src="portal.js"></script></head>
 <body><nav><a class="brand" href="index.html"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#096c58"/><path d="M8 12h14M8 18h8M8 24h5M18 22l4 4 7-10" fill="none" stroke="#aef6d8" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>StreamTrust</a><div class="row"><a class="wide" href="index.html#start">Get started</a><a href="help.html">Help</a><a href="https://github.com/santoshsibyala/streamtrust">GitHub ↗</a></div></nav>
-<main><div class="doc"><a href="index.html#start">← All paths</a><article><span class="tag">StreamTrust 0.20.0 · RAGFlow v1.1.0</span>
+<main><div class="doc"><a href="index.html#start">← All paths</a><article><span class="tag">StreamTrust 0.21.0 · RAGFlow v1.1.0</span>
 <h1>Check citations after Regenerate</h1>
 <p>A citation can keep its number and open the wrong passage. This preset compares the sources sent to the model, the references RAGFlow saved and the passages you see when you hover over each citation.</p>
 <p><a href="reports/ragflow/index.html">View the baseline report</a> · <a href="reports/first-chunk-preview/index.html">See a simulated preview failure</a></p>
-<p>The linked samples use CLI 0.14.0. For RAGFlow v0.27.2, follow the <a href="https://github.com/santoshsibyala/streamtrust/tree/v0.20.0/examples/ragflow">alternate version instructions</a> instead of the default setup below.</p><h2>1. Set up a fresh directory</h2>
+<p>The linked samples use CLI 0.14.0. For RAGFlow v0.27.2, follow the <a href="https://github.com/santoshsibyala/streamtrust/tree/v0.21.0/examples/ragflow">alternate version instructions</a> instead of the default setup below.</p><h2>1. Set up a fresh directory</h2>
 <p>Use Node.js 22 or newer, npm, Git and a local Docker installation with Compose v2 or later. Allow several GB for images. The local test used a Docker VM with about 9 GB of memory. The preset starts disposable services with synthetic passages and a scripted provider. No model key is needed.</p>
 <pre><code>npm init -y
-npm install --save-dev --save-exact streamtrust@0.20.0
+npm install --save-dev --save-exact streamtrust@0.21.0
 npx --no-install streamtrust init ragflow
 (cd ragflow &amp;&amp; npm install &amp;&amp; npx playwright install --with-deps chromium)
 export STREAMTRUST_RAGFLOW_ROOT="$PWD/.cache/ragflow-v1.1.0"
@@ -23,7 +23,7 @@ git clone --depth 1 --branch v1.1.0 https://github.com/infiniflow/ragflow.git "$
 <pre><code>STREAMTRUST_FIXTURE_FAULT=first-chunk-preview npx --no-install streamtrust verify --adapter ragflow/adapter.mjs --output reports/control --repetitions 1 --timeout-ms 900000</code></pre>
 <p>Expect exit 1 and one failed preview assertion. Leave the fault variable unset for normal runs.</p>
 <h2>Run in CI</h2>
-<p>Use the same setup on Ubuntu. Set <code>version: '0.20.0'</code> on the StreamTrust Action and pass the checkout path in the step environment. <a href="https://github.com/santoshsibyala/streamtrust/tree/v0.20.0/examples/ragflow">See the workflow example and all five controls ↗</a></p>
+<p>Use the same setup on Ubuntu. Set <code>version: '0.21.0'</code> on the StreamTrust Action and pass the checkout path in the step environment. <a href="https://github.com/santoshsibyala/streamtrust/tree/v0.21.0/examples/ragflow">See the workflow example and all five controls ↗</a></p>
 <p>Thanks to <a href="https://github.com/santoshsibyala/streamtrust/pull/28">Linn (@IMaLLinn)</a> for contributing the multi-citation check and two preview controls.</p>
 </article></div></main>
-<footer><span>StreamTrust 0.20.0 · MIT license</span><a href="feedback.html">Private feedback form</a><a href="https://github.com/santoshsibyala/streamtrust/issues">GitHub Issues ↗</a></footer></body></html>
+<footer><span>StreamTrust 0.21.0 · MIT license</span><a href="feedback.html">Private feedback form</a><a href="https://github.com/santoshsibyala/streamtrust/issues">GitHub Issues ↗</a></footer></body></html>

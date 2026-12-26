@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "version": "0.10.0",
-  "runId": "215a2006-2fca-436b-9957-d624b7e31b49",
+  "version": "0.21.0",
+  "runId": "3ac6ab03-a5d8-4d2e-a6b4-c653e450749e",
   "adapter": "Local HTTP/SSE demonstration",
-  "generatedAt": "2026-12-17T05:18:01.402Z",
+  "generatedAt": "2026-12-26T05:54:15.561Z",
   "repetitions": 1,
   "scenarios": [
     "persistence.http-sse",
@@ -28,7 +28,7 @@
       "scenario": "persistence.http-sse",
       "repetition": 1,
       "classification": "PASS",
-      "durationMs": 18,
+      "durationMs": 16,
       "checks": [
         {
           "name": "Terminal event indicates completed answer",
@@ -54,7 +54,7 @@
           "content": "The answer begins. The answer is complete."
         },
         "durable": {
-          "id": "d029cf3d-66b5-4a6f-85ad-e5e4dee52912",
+          "id": "58299920-c7c6-4d91-9e42-7629ccfd2771",
           "parentId": null,
           "status": "completed",
           "content": "The answer begins. The answer is complete."
@@ -65,7 +65,7 @@
       "scenario": "cancellation.http-sse",
       "repetition": 1,
       "classification": "PASS",
-      "durationMs": 12,
+      "durationMs": 5,
       "checks": [
         {
           "name": "Server accepts cancellation",
@@ -95,7 +95,7 @@
           "content": "The answer begins."
         },
         "durable": {
-          "id": "06ab0209-551d-43a9-9b67-3e8cae0ab46f",
+          "id": "b36be276-3256-4f66-bbf7-236da1aaad70",
           "parentId": null,
           "status": "cancelled",
           "content": "The answer begins."
@@ -109,7 +109,7 @@
       "scenario": "retry.http-sse",
       "repetition": 1,
       "classification": "PASS",
-      "durationMs": 6,
+      "durationMs": 5,
       "checks": [
         {
           "name": "Retry has a distinct identity linked to the original",
@@ -126,14 +126,14 @@
       ],
       "evidence": {
         "original": {
-          "id": "09061340-ff56-4a32-bfb0-358b4ec65986",
+          "id": "3d7f38fc-d5a0-4c10-9fc5-f3a615b76b93",
           "parentId": null,
           "status": "completed",
           "content": "The answer begins. The answer is complete."
         },
         "retry": {
-          "id": "d96cc3fa-7841-4b4e-8849-5aa45ac1514c",
-          "parentId": "09061340-ff56-4a32-bfb0-358b4ec65986",
+          "id": "15567f13-57af-4892-8017-5434c8d5999d",
+          "parentId": "3d7f38fc-d5a0-4c10-9fc5-f3a615b76b93",
           "status": "completed",
           "content": "The answer begins. The answer is complete."
         }

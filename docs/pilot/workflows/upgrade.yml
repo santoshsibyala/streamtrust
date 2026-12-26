@@ -21,7 +21,7 @@ jobs:
           mkdir "$RUNNER_TEMP/consumer"
           cd "$RUNNER_TEMP/consumer"
           npm init -y
-          npm install --save-exact streamtrust@0.20.0
+          npm install --save-exact streamtrust@0.21.0
           node_modules/.bin/streamtrust init integration --preset librechat
           cd integration
           npm install

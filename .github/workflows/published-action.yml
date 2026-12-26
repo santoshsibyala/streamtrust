@@ -17,14 +17,14 @@ jobs:
           node-version: '22'
           package-manager-cache: false
       - name: Initialize published HTTP/SSE example
-        run: npx --yes streamtrust@0.20.1 init published-example
+        run: npx --yes streamtrust@0.21.0 init published-example
         env:
           npm_config_ignore_scripts: 'true'
           npm_config_audit: 'false'
           npm_config_fund: 'false'
       - name: Verify published example and publish job summary
         id: verify
-        uses: santoshsibyala/streamtrust-action@0510c58d331a813f8a0b2ccf833116ad18f07872 # v1.2.5
+        uses: santoshsibyala/streamtrust-action@9e25e15af5566c4788758543465cf63a81176417 # v1.2.6
         with:
           adapter: published-example/adapter.mjs
           node-version: '22'
@@ -39,7 +39,7 @@ jobs:
           node <<'NODE'
           const assert = require('node:assert/strict');
           const report = JSON.parse(require('node:fs').readFileSync(process.env.REPORT));
-          assert.equal(report.version, '0.20.1');
+          assert.equal(report.version, '0.21.0');
           assert.equal(report.exitCode, 0);
           assert.equal(report.results.length, 9);
           assert.ok(report.results.every(row => row.classification === 'PASS'));
