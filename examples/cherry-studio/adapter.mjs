@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { executable, launch } from './desktop.mjs';
-import { configure, database, provider, state } from './fixture.mjs';
+import { configure, database, provider, state, turns } from './fixture.mjs';
 import { evaluate, scenarios, select } from './checks.mjs';
 
 const messages = app => app.page.getByRole('region', { name: 'Messages' });
@@ -22,7 +22,7 @@ async function returnToTopic(app, prompt) {
   return region.innerText();
 }
 
-async function observe({ binary, signal, home, kind, trial, fault }) {
+async function observe({ binary, signal, home, kind, trial, mock, fault }) {
   let app;
   let phase = 'startup';
   try {
@@ -31,11 +31,74 @@ async function observe({ binary, signal, home, kind, trial, fault }) {
     const expected = trial.marker + ' sample text. more words.';
     await app.page.locator('[contenteditable=true]').last().fill(trial.prompt);
     await app.button('Send').click();
-    await messages(app).getByText(expected, { exact: true }).waitFor();
+    if (kind === 'live') await messages(app).getByText(/delta1 /).waitFor();
+    else await messages(app).getByText(expected, { exact: true }).waitFor();
     await delay(350);
     if (!await app.button('Pause').isVisible() || !trial.active) throw Error('No active reply');
     const before = state(home);
     if (!before) throw Error('Missing initial turn');
+    if (kind === 'pair' || kind === 'live') {
+      const trials = [trial];
+      if (kind === 'pair') {
+        phase = 'second topic';
+        const group = app.page.getByRole('listbox').getByRole('button', { name: /^Cherie .*New Chat/ });
+        await group.hover();
+        await group.getByRole('button', { name: 'New Chat' }).click();
+        await messages(app).getByText(trial.prompt, { exact: true }).waitFor({ state: 'hidden' });
+        const second = mock.second('second-' + trial.token);
+        trials.push(second);
+        await app.page.locator('[contenteditable=true]').last().fill(second.prompt);
+        await app.button('Send').click();
+        await messages(app).getByText(second.marker + ' sample text. more words.', { exact: true }).waitFor();
+        await app.button('Pause').waitFor();
+        await delay(350);
+      }
+      phase = 'quit confirmation';
+      let entries;
+      await app.quit('quit', async () => {
+        const pending = turns(home);
+        const other = pending.find(row => row.id !== before.id);
+        if (trials.length !== pending.length || (kind === 'pair' && !other)) throw Error('Missing topic');
+        let prefix, advanced = false;
+        if (kind === 'live') {
+          const read = async () => (await messages(app).innerText()).split('\n')
+            .map(line => line.trim()).find(line => line.startsWith(trial.marker));
+          const first = await read();
+          if (!first) throw Error('Missing visible reply');
+          for (let i = 0; i < 30; i++) {
+            await delay(100);
+            prefix = await read();
+            advanced = prefix?.startsWith(first) && prefix.length > first.length;
+            if (advanced) break;
+          }
+          if (!advanced) throw Error('Stream did not advance');
+        }
+        entries = trials.map((t, i) => ({
+          before: i ? other : pending.find(row => row.id === before.id && row.topic_id === before.topic_id) ?? {},
+          active: t.active === 1, advanced, prefix: prefix ?? t.sent.trim(),
+        }));
+      });
+      phase = 'closed database';
+      const closed = turns(home);
+      phase = 'restart topics';
+      app = await launch(binary, home, signal);
+      for (const [i, entry] of entries.entries()) {
+        entry.screen = await returnToTopic(app, trials[i].prompt);
+        entry.restored = closed.find(row => row.id === entry.before.id)?.text;
+        entry.sent = trials[i].sent;
+      }
+      const after = turns(home);
+      entries.forEach((entry, i) => { entry.requests = trials[i].requests; });
+      // Corrupt only the pre-reopen observation. Leave the actual database intact.
+      if (fault === 'truncated-live-prefix' && closed[0]) closed[0].text = entries[0].prefix.slice(0, -1);
+      if (fault === 'lost-second-topic') {
+        const index = closed.findIndex(r => r.id === entries[1].before.id);
+        if (index >= 0) closed.splice(index, 1);
+      }
+      const result = evaluate(kind, { entries, closed, after });
+      await app.quit();
+      return result;
+    }
     const observed = { before, expected };
     phase = 'intervention';
     if (kind === 'stop' || kind === 'swap') {
@@ -103,7 +166,7 @@ export default async function create({ signal } = {}) {
     name: 'Cherry Studio', scenarios: selected, close,
     metadata: async () => ({
       revision: 'v2.2.12', platform: 'darwin-arm64', negativeControl: fault || 'none',
-      scope: 'Normal topic in an isolated Electron profile. UI and SQLite after Pause, quit, crash or assistant switch.',
+      scope: 'Normal topics in an isolated Electron profile. UI and SQLite after Pause, quit, crash or assistant switch.',
     }),
     async run(scenario, { repetition }) {
       const kind = Object.keys(scenarios).find(key => scenarios[key] === scenario);
@@ -111,8 +174,8 @@ export default async function create({ signal } = {}) {
       try {
         await mkdir(join(home, 'profile/Data'), { recursive: true });
         await copyFile(database(seed), database(home));
-        const trial = mock.begin(kind + repetition);
-        return await observe({ binary, signal, home, kind, trial, fault });
+        const trial = mock.begin(kind + repetition, kind === 'live');
+        return await observe({ binary, signal, home, kind, trial, mock, fault });
       } finally {
         await rm(home, { recursive: true, force: true, maxRetries: 3 });
       }

@@ -3,9 +3,13 @@ export const scenarios = {
   quit: 'desktop.quit-streaming',
   kill: 'desktop.crash-recovery',
   swap: 'desktop.assistant-switch',
+  live: 'desktop.quit-active-stream',
+  pair: 'desktop.quit-two-topics',
 };
 
 export const controls = {
+  'truncated-live-prefix': ['live', 'Quit saved the visible prefix before restart'],
+  'lost-second-topic': ['pair', 'Quit saved both topic replies before restart'],
   'lost-stopped-text': ['stop', 'Stopped partial survives restart'],
   'lost-quit-text': ['quit', 'In-flight partial survives orderly quit'],
   'missing-interruption': ['kill', 'Restart shows the interruption notice'],
@@ -19,6 +23,7 @@ export function select(fault) {
 }
 
 export function evaluate(kind, observation) {
+  if (kind === 'live' || kind === 'pair') return evaluateQuit(kind, observation);
   const { before, stopped, closed, after, expected, screen, requests, away } = observation;
   const checks = [];
   const check = (name, value) => checks.push({ name, passed: Boolean(value) });
@@ -48,4 +53,36 @@ export function evaluate(kind, observation) {
     evidence.partialOnScreen = screen.includes(marker);
   }
   return { checks, evidence };
+}
+
+// The pre-launch snapshot and the restored UI are independent observations.
+function evaluateQuit(kind, { entries, closed, after }) {
+  const live = kind === 'live';
+  const checks = [];
+  const check = (name, value) => checks.push({ name, passed: Boolean(value) });
+  const count = live ? 1 : 2;
+  const all = predicate => entries.length === count && entries.every(predicate);
+  const distinct = key => new Set(entries.map(e => e.before[key])).size === count;
+  check('One generation per topic', all(e => e.requests === 1));
+  check('Distinct pending turns active together at quit', distinct('id') && distinct('topic_id') &&
+    all(e => e.active && e.before.status === 'pending'));
+  if (live) check('Text advanced while quit confirmation was open', all(e => e.advanced));
+  function matches(rows, screen) {
+    return rows.length === count && all(e => {
+      const row = rows.find(r => r.id === e.before.id && r.topic_id === e.before.topic_id);
+      if (row?.status !== 'paused' || !e.prefix || !row.text.startsWith(e.prefix)) return false;
+      if (live ? !e.sent.startsWith(row.text) : row.text !== e.prefix) return false;
+      return !screen || (row.text === e.restored && e.screen.split('\n').some(line => line.trim() === row.text)
+        && !entries.some(other => other !== e && e.screen.includes(other.prefix)));
+    });
+  }
+  check(live ? 'Quit saved the visible prefix before restart' : 'Quit saved both topic replies before restart',
+    matches(closed, false));
+  check('Restart restores the same saved replies on screen and disk', matches(after, true));
+  return { checks, evidence: {
+    requests: entries.reduce((n, e) => n + e.requests, 0),
+    activeTopics: entries.filter(e => e.active).length,
+    savedTopics: closed.length,
+    restoredTopics: after.length,
+  } };
 }

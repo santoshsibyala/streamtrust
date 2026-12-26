@@ -24,6 +24,7 @@ export function matchesMemory(rows, key, value) {
 }
 
 export async function runMemory({
+  rc1,
   scenario,
   owner,
   other,
@@ -174,6 +175,11 @@ export async function runMemory({
     const list = page.getByRole('list', { name: 'Memories', exact: true });
     const button = page.getByRole('button', { name: 'Memories', exact: true });
     await page.getByRole('textbox', { name: 'Message input' }).waitFor();
+    if (rc1) {
+      await page.getByTestId('nav-user').click();
+      await page.getByTestId('nav-settings').click();
+      await page.getByRole('tab', { name: 'Memories', exact: true }).click();
+    }
     await list.or(button).first().waitFor();
     if (!(await list.isVisible())) await button.click();
     await list.waitFor();

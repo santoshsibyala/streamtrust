@@ -102,6 +102,7 @@ export function evaluateRuns(id, responses, rows, answers, calls) {
 }
 
 export async function runSchedule({
+  rc1,
   scenario,
   owner,
   baseUrl,
@@ -186,6 +187,12 @@ export async function runSchedule({
         await page.goto(baseUrl + '/c/new');
         async function visible() {
           await page.getByRole('textbox', { name: 'Message input' }).waitFor();
+          if (rc1) {
+            const schedule = page.getByText(config.name, { exact: true }).first();
+            if (!(await schedule.isVisible()))
+              await page.getByRole('button', { name: 'Automations', exact: true }).click();
+            return observed(() => schedule.isVisible());
+          }
           const options = { name: 'Scheduled chats', exact: true };
           const list = page.getByRole('list', options);
           const button = page.getByRole('button', options);

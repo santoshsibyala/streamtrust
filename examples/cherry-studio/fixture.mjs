@@ -24,34 +24,51 @@ COMMIT;`);
   if (rows.length !== 1 || rows[0].provider_id !== 'lmstudio') throw Error('Unexpected fixture');
 }
 
-export function state(home, original) {
+export function turns(home) {
   const rows = JSON.parse(sql(home, "pragma query_only=on; select id,topic_id,status,data from message where role='assistant' and deleted_at is null;") || '[]');
-  if (rows.length !== 1) return null;
-  const { id, topic_id, status, data } = rows[0];
+  return rows.map(readTurn);
+}
+
+function readTurn({ id, topic_id, status, data }) {
   const { parts } = JSON.parse(data);
   return {
-    id, topic_id, status, same: original?.id === id && original.topic_id === topic_id,
+    id, topic_id, status,
     text: parts.filter(p => p.type === 'text').map(p => p.text).join('').trim(),
     interrupted: parts.some(p => p.type === 'data-error' && p.data?.i18nKey === 'turn.orphaned_by_restart'),
   };
 }
 
+export function state(home, original) {
+  const rows = turns(home);
+  if (rows.length !== 1) return null;
+  const [row] = rows;
+  return { ...row, same: original?.id === row.id && original.topic_id === row.topic_id };
+}
+
+function* chunks(trial) {
+  yield* [trial.marker, ' ', 'sample ', 'text. ', 'more ', 'words. '];
+  if (trial.live) {
+    for (let n = 1; ; n++) yield 'delta' + n + ' ';
+  }
+}
+
 export async function provider() {
-  let current;
+  let trials = [];
   const server = createServer(async (req, res) => {
     try {
       let body = '';
       for await (const part of req) body += part;
-      if (!current || req.url !== '/v1/chat/completions' || !body.includes(current.prompt))
+      const trial = trials.find(t => body.includes(t.prompt));
+      if (!trial || req.url !== '/v1/chat/completions')
         return res.writeHead(404).end();
-      const trial = current;
       trial.requests++;
       trial.active++;
       res.on('close', () => trial.active--);
       res.writeHead(200, { 'Content-Type': 'text/event-stream' });
-      for (const content of [trial.marker, ' ', 'sample ', 'text. ', 'more ', 'words. ']) {
+      for (const content of chunks(trial)) {
         await delay(120);
         if (res.destroyed) return;
+        trial.sent += content;
         res.write('data: ' + JSON.stringify({
           id: 'chatcmpl-test', object: 'chat.completion.chunk', model: 'mock',
           created: Math.floor(Date.now()/1000),
@@ -65,10 +82,19 @@ export async function provider() {
   await once(server, 'listening');
   return {
     port: server.address().port,
-    begin(token) {
-      current = { prompt: 'AUDIT ' + token, marker: 'FIRST-CHUNK-' + token, requests: 0, active: 0 };
-      return current;
+    begin(token, live = false) {
+      trials = [makeTrial(token, live)];
+      return trials[0];
+    },
+    second(token) {
+      const next = makeTrial(token, false);
+      trials.push(next);
+      return next;
     },
     close() { server.close(); server.closeAllConnections(); },
   };
+}
+
+function makeTrial(token, live) {
+  return { token, prompt: 'AUDIT ' + token, marker: 'FIRST-CHUNK-' + token, requests: 0, active: 0, sent: '', live };
 }

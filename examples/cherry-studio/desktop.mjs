@@ -56,9 +56,14 @@ export async function launch(binary, home, signal, onboarding = false) {
         await page.getByRole('region', { name: 'Messages' }).waitFor({ state: 'attached' });
         return {
           page, button, close,
-          async quit(kind) {
+          async quit(kind, beforeClick) {
             child.kill(kind === 'kill' ? 'SIGKILL' : 'SIGTERM');
-            if (kind === 'quit') await button('Interrupt and quit').click();
+            if (kind === 'quit') {
+              const confirm = button('Interrupt and quit');
+              await confirm.waitFor();
+              await beforeClick?.();
+              await confirm.click();
+            }
             const timer = AbortSignal.timeout(20000);
             const status = await Promise.race([exit, new Promise(resolve =>
               timer.addEventListener('abort', () => resolve('timeout'), { once: true }))]);

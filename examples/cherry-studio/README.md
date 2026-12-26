@@ -19,16 +19,20 @@ The default bundle path is /Applications/Cherry Studio.app. To customize the ada
 
 ## What counts as a pass
 
-All four contracts are Cherry Studio specific. Each trial starts from a separate copy of a fresh, empty normal topic database. The adapter sets up a second assistant and a loopback OpenAI-compatible provider in the disposable LM Studio slot. It never requires an existing profile. The provider sends six deltas then holds the connection open. The test waits for visible partial text and the Pause button. It checks the same assistant message and topic in Data/cherrystudio.sqlite, the original prompt on screen and a single generation request.
+All six contracts are Cherry Studio specific. Each trial starts from a separate copy of a fresh, empty normal topic database. The adapter sets up a second assistant and a loopback OpenAI-compatible provider in the disposable LM Studio slot. It never requires an existing profile. The provider normally sends six deltas per topic and holds each connection open. The active-stream check keeps sending numbered deltas until disconnection. The test waits for visible partial text and the Pause button. It checks the same assistant message and topic in Data/cherrystudio.sqlite, the original prompt on screen and one generation request per topic.
 
 | Scenario | Intervention and expected result |
 |---|---|
 | desktop.stop-restart | Click Pause (Stop), check saved text and paused status, quit and reopen the same profile. The partial must survive on disk and on screen. |
 | desktop.quit-streaming | Request orderly shutdown during streaming and choose Interrupt and quit. Verify the paused partial on disk before reopening and again in the UI and SQLite. |
+| desktop.quit-active-stream | Require visible text to grow while the confirmation is open. Sample the visible prefix just before clicking Interrupt and quit. Before reopening, the paused text must contain that prefix at the start and be a prefix of the actual provider output. Allow extra in-flight text. Require the same saved text after restart in SQLite and on screen. |
+| desktop.quit-two-topics | Start two distinct normal topics. Both streams must be open and both turns pending at confirmation. Verify each paused answer against its own topic and message before reopening and after restart. Visit both topics and check that neither shows the other's answer. |
 | desktop.crash-recovery | Kill the test main process while streaming. After restart, require the interrupted turn in SQLite and the visible restart warning. Partial text may survive or disappear. |
 | desktop.assistant-switch | Pause, open a chat under Bravo, check the partial is absent there, then return to the original Cherie topic. Verify its saved and displayed partial. |
 
-Starting with 0.20.1, crash recovery records the synthetic first-chunk marker separately in `evidence.partialInStorage` and `evidence.partialOnScreen`. These booleans do not affect the verdict. They indicate marker retention, not an exact transcript match. The existing `savedAfter` field tests an exact paused reply, so it is false for an interrupted turn. Earlier crash reports have two extra assertions. Regenerate the adapter in a fresh directory with `npx --yes streamtrust@0.20.1 init desktop --preset cherry-studio` and port local edits before comparing runs.
+Starting with 0.20.1, crash recovery records the synthetic first-chunk marker separately in `evidence.partialInStorage` and `evidence.partialOnScreen`. These booleans do not affect the verdict. They indicate marker retention, not an exact transcript match. The existing `savedAfter` field tests an exact paused reply, so it is false for an interrupted turn. Earlier crash reports have two extra assertions. Regenerate the adapter in a fresh directory with `npx --yes streamtrust@0.21.0 init desktop --preset cherry-studio` and port local edits before comparing runs.
+
+The [two additional checks](https://github.com/CherryHQ/cherry-studio/discussions/28392#discussioncomment-20747966) in 0.21.0 separate continued token delivery from concurrency. The two-topic case holds both connections open after the scripted chunks. The active case samples rendered text, with surrounding whitespace trimmed. It does not require an exact final token count.
 
 Orderly shutdown uses SIGTERM and requires exit 0. Forced termination uses SIGKILL. The crash expectation describes this build's behavior. A pass does not imply crash-proof persistence. These checks exclude temporary chats, power loss, other platforms and server billing. UI automation and startup errors are inconclusive (exit 2). Reports contain check outcomes, flags and counts. No profile databases or conversation screenshots are exported.
 
@@ -44,6 +48,8 @@ Expect exit 1 and exactly one failed assertion. These controls simulate incorrec
 
 | Fault | Observation changed |
 |---|---|
+| truncated-live-prefix | Remove the last visible character from the pre-reopen observation while leaving the restart intact. |
+| lost-second-topic | Remove the second topic from the pre-reopen observation while leaving the restart intact. |
 | lost-stopped-text | Remove the partial from the reopened screen. |
 | lost-quit-text | Drop the text from the final saved-message observation. |
 | missing-interruption | Remove the restart warning from the screen observation. |

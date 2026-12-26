@@ -39,7 +39,7 @@ jobs:
           npm install --save-dev "$RUNNER_TEMP/streamtrust-$(node -p "require('$GITHUB_WORKSPACE/package.json').version").tgz"
           npx --no-install streamtrust init cherry-studio
           (cd cherry-studio && npm install)
-      - name: Check all four desktop scenarios
+      - name: Check all six desktop scenarios
         working-directory: ${{ runner.temp }}/consumer
         run: npx --no-install streamtrust verify --adapter cherry-studio/adapter.mjs --repetitions 3 --timeout-ms 900000 --output reports/baseline
       - name: Check targeted failures
