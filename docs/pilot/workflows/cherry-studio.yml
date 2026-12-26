@@ -18,12 +18,12 @@ jobs:
           echo '186d1643146a8a0c70b5e97547564387df5af55b2bb0077cd1eb07a609c19576  cherry.zip' | shasum -a 256 -c -
           ditto -xk cherry.zip app
           echo "STREAMTRUST_CHERRY_APP=$PWD/app/Cherry Studio.app" >> "$GITHUB_ENV"
-          npx --yes streamtrust@0.20.1 init cherry-studio
+          npx --yes streamtrust@0.21.0 init cherry-studio
           (cd cherry-studio && npm install)
-      - uses: santoshsibyala/streamtrust-action@8e1e4eee3dc2ce75045f86ec78194c2d9c91f449 # v1.2.4
+      - uses: santoshsibyala/streamtrust-action@e8bb49b12b509ecb785647038e6c09702a96da47 # v1.2.6 candidate
         with:
           adapter: cherry-studio/adapter.mjs
-          version: '0.20.1'
+          version: '0.21.0'
           repetitions: '3'
           timeout-ms: '900000'
           artifact-name: cherry-studio-recovery

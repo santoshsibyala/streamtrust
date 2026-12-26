@@ -1,6 +1,6 @@
 # Local HTTP/SSE demonstration: external application verification
 
-Run: 215a2006-2fca-436b-9957-d624b7e31b49 · StreamTrust 0.10.0 · exit 0
+Run: 3ac6ab03-a5d8-4d2e-a6b4-c653e450749e · StreamTrust 0.21.0 · exit 0
 
 {"PASS":3}
 

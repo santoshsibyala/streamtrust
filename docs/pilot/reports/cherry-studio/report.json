@@ -1,37 +1,39 @@
 {
   "schemaVersion": 1,
-  "version": "0.20.0",
-  "runId": "0a85cb84-4496-461d-8d3c-b83b2f9ae6d2",
+  "version": "0.21.0",
+  "runId": "48fd0a3e-5938-4b33-a530-780fb2597270",
   "adapter": "Cherry Studio",
-  "generatedAt": "2026-12-25T19:39:58.003Z",
+  "generatedAt": "2026-12-26T02:19:03.822Z",
   "repetitions": 3,
   "scenarios": [
     "desktop.stop-restart",
     "desktop.quit-streaming",
     "desktop.crash-recovery",
-    "desktop.assistant-switch"
+    "desktop.assistant-switch",
+    "desktop.quit-active-stream",
+    "desktop.quit-two-topics"
   ],
   "metadata": {
     "revision": "v2.2.12",
     "platform": "darwin-arm64",
     "negativeControl": "none",
-    "scope": "Normal topic in an isolated Electron profile. UI and SQLite after Pause, quit, crash or assistant switch."
+    "scope": "Normal topics in an isolated Electron profile. UI and SQLite after Pause, quit, crash or assistant switch."
   },
   "metadataAfter": {
     "revision": "v2.2.12",
     "platform": "darwin-arm64",
     "negativeControl": "none",
-    "scope": "Normal topic in an isolated Electron profile. UI and SQLite after Pause, quit, crash or assistant switch."
+    "scope": "Normal topics in an isolated Electron profile. UI and SQLite after Pause, quit, crash or assistant switch."
   },
   "counts": {
-    "PASS": 12
+    "PASS": 18
   },
   "results": [
     {
       "scenario": "desktop.stop-restart",
       "repetition": 1,
       "classification": "PASS",
-      "durationMs": 28850,
+      "durationMs": 31625,
       "checks": [
         {
           "name": "One generation request",
@@ -68,7 +70,7 @@
       "scenario": "desktop.quit-streaming",
       "repetition": 1,
       "classification": "PASS",
-      "durationMs": 28460,
+      "durationMs": 33742,
       "checks": [
         {
           "name": "One generation request",
@@ -101,7 +103,7 @@
       "scenario": "desktop.crash-recovery",
       "repetition": 1,
       "classification": "PASS",
-      "durationMs": 22139,
+      "durationMs": 30953,
       "checks": [
         {
           "name": "One generation request",
@@ -116,15 +118,7 @@
           "passed": true
         },
         {
-          "name": "Crash left an unfinished turn",
-          "passed": true
-        },
-        {
           "name": "Restart reconciles the interrupted message",
-          "passed": true
-        },
-        {
-          "name": "No partial restored after forced termination",
           "passed": true
         },
         {
@@ -135,14 +129,16 @@
       "evidence": {
         "requests": 1,
         "savedAfter": false,
-        "interrupted": true
+        "interrupted": true,
+        "partialInStorage": false,
+        "partialOnScreen": false
       }
     },
     {
       "scenario": "desktop.assistant-switch",
       "repetition": 1,
       "classification": "PASS",
-      "durationMs": 14450,
+      "durationMs": 19858,
       "checks": [
         {
           "name": "One generation request",
@@ -173,13 +169,77 @@
         "requests": 1,
         "savedAfter": true,
         "interrupted": false
+      }
+    },
+    {
+      "scenario": "desktop.quit-active-stream",
+      "repetition": 1,
+      "classification": "PASS",
+      "durationMs": 26792,
+      "checks": [
+        {
+          "name": "One generation per topic",
+          "passed": true
+        },
+        {
+          "name": "Distinct pending turns active together at quit",
+          "passed": true
+        },
+        {
+          "name": "Text advanced while quit confirmation was open",
+          "passed": true
+        },
+        {
+          "name": "Quit saved the visible prefix before restart",
+          "passed": true
+        },
+        {
+          "name": "Restart restores the same saved replies on screen and disk",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "requests": 1,
+        "activeTopics": 1,
+        "savedTopics": 1,
+        "restoredTopics": 1
+      }
+    },
+    {
+      "scenario": "desktop.quit-two-topics",
+      "repetition": 1,
+      "classification": "PASS",
+      "durationMs": 25426,
+      "checks": [
+        {
+          "name": "One generation per topic",
+          "passed": true
+        },
+        {
+          "name": "Distinct pending turns active together at quit",
+          "passed": true
+        },
+        {
+          "name": "Quit saved both topic replies before restart",
+          "passed": true
+        },
+        {
+          "name": "Restart restores the same saved replies on screen and disk",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "requests": 2,
+        "activeTopics": 2,
+        "savedTopics": 2,
+        "restoredTopics": 2
       }
     },
     {
       "scenario": "desktop.stop-restart",
       "repetition": 2,
       "classification": "PASS",
-      "durationMs": 21201,
+      "durationMs": 25790,
       "checks": [
         {
           "name": "One generation request",
@@ -216,7 +276,7 @@
       "scenario": "desktop.quit-streaming",
       "repetition": 2,
       "classification": "PASS",
-      "durationMs": 18414,
+      "durationMs": 25595,
       "checks": [
         {
           "name": "One generation request",
@@ -249,7 +309,7 @@
       "scenario": "desktop.crash-recovery",
       "repetition": 2,
       "classification": "PASS",
-      "durationMs": 18410,
+      "durationMs": 26712,
       "checks": [
         {
           "name": "One generation request",
@@ -264,15 +324,7 @@
           "passed": true
         },
         {
-          "name": "Crash left an unfinished turn",
-          "passed": true
-        },
-        {
           "name": "Restart reconciles the interrupted message",
-          "passed": true
-        },
-        {
-          "name": "No partial restored after forced termination",
           "passed": true
         },
         {
@@ -283,14 +335,16 @@
       "evidence": {
         "requests": 1,
         "savedAfter": false,
-        "interrupted": true
+        "interrupted": true,
+        "partialInStorage": false,
+        "partialOnScreen": false
       }
     },
     {
       "scenario": "desktop.assistant-switch",
       "repetition": 2,
       "classification": "PASS",
-      "durationMs": 15084,
+      "durationMs": 18889,
       "checks": [
         {
           "name": "One generation request",
@@ -321,13 +375,77 @@
         "requests": 1,
         "savedAfter": true,
         "interrupted": false
+      }
+    },
+    {
+      "scenario": "desktop.quit-active-stream",
+      "repetition": 2,
+      "classification": "PASS",
+      "durationMs": 23305,
+      "checks": [
+        {
+          "name": "One generation per topic",
+          "passed": true
+        },
+        {
+          "name": "Distinct pending turns active together at quit",
+          "passed": true
+        },
+        {
+          "name": "Text advanced while quit confirmation was open",
+          "passed": true
+        },
+        {
+          "name": "Quit saved the visible prefix before restart",
+          "passed": true
+        },
+        {
+          "name": "Restart restores the same saved replies on screen and disk",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "requests": 1,
+        "activeTopics": 1,
+        "savedTopics": 1,
+        "restoredTopics": 1
+      }
+    },
+    {
+      "scenario": "desktop.quit-two-topics",
+      "repetition": 2,
+      "classification": "PASS",
+      "durationMs": 23975,
+      "checks": [
+        {
+          "name": "One generation per topic",
+          "passed": true
+        },
+        {
+          "name": "Distinct pending turns active together at quit",
+          "passed": true
+        },
+        {
+          "name": "Quit saved both topic replies before restart",
+          "passed": true
+        },
+        {
+          "name": "Restart restores the same saved replies on screen and disk",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "requests": 2,
+        "activeTopics": 2,
+        "savedTopics": 2,
+        "restoredTopics": 2
       }
     },
     {
       "scenario": "desktop.stop-restart",
       "repetition": 3,
       "classification": "PASS",
-      "durationMs": 21898,
+      "durationMs": 22736,
       "checks": [
         {
           "name": "One generation request",
@@ -364,7 +482,7 @@
       "scenario": "desktop.quit-streaming",
       "repetition": 3,
       "classification": "PASS",
-      "durationMs": 21840,
+      "durationMs": 22475,
       "checks": [
         {
           "name": "One generation request",
@@ -397,7 +515,7 @@
       "scenario": "desktop.crash-recovery",
       "repetition": 3,
       "classification": "PASS",
-      "durationMs": 20354,
+      "durationMs": 19386,
       "checks": [
         {
           "name": "One generation request",
@@ -412,15 +530,7 @@
           "passed": true
         },
         {
-          "name": "Crash left an unfinished turn",
-          "passed": true
-        },
-        {
           "name": "Restart reconciles the interrupted message",
-          "passed": true
-        },
-        {
-          "name": "No partial restored after forced termination",
           "passed": true
         },
         {
@@ -431,14 +541,16 @@
       "evidence": {
         "requests": 1,
         "savedAfter": false,
-        "interrupted": true
+        "interrupted": true,
+        "partialInStorage": false,
+        "partialOnScreen": false
       }
     },
     {
       "scenario": "desktop.assistant-switch",
       "repetition": 3,
       "classification": "PASS",
-      "durationMs": 15326,
+      "durationMs": 14526,
       "checks": [
         {
           "name": "One generation request",
@@ -469,6 +581,70 @@
         "requests": 1,
         "savedAfter": true,
         "interrupted": false
+      }
+    },
+    {
+      "scenario": "desktop.quit-active-stream",
+      "repetition": 3,
+      "classification": "PASS",
+      "durationMs": 21435,
+      "checks": [
+        {
+          "name": "One generation per topic",
+          "passed": true
+        },
+        {
+          "name": "Distinct pending turns active together at quit",
+          "passed": true
+        },
+        {
+          "name": "Text advanced while quit confirmation was open",
+          "passed": true
+        },
+        {
+          "name": "Quit saved the visible prefix before restart",
+          "passed": true
+        },
+        {
+          "name": "Restart restores the same saved replies on screen and disk",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "requests": 1,
+        "activeTopics": 1,
+        "savedTopics": 1,
+        "restoredTopics": 1
+      }
+    },
+    {
+      "scenario": "desktop.quit-two-topics",
+      "repetition": 3,
+      "classification": "PASS",
+      "durationMs": 22461,
+      "checks": [
+        {
+          "name": "One generation per topic",
+          "passed": true
+        },
+        {
+          "name": "Distinct pending turns active together at quit",
+          "passed": true
+        },
+        {
+          "name": "Quit saved both topic replies before restart",
+          "passed": true
+        },
+        {
+          "name": "Restart restores the same saved replies on screen and disk",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "requests": 2,
+        "activeTopics": 2,
+        "savedTopics": 2,
+        "restoredTopics": 2
       }
     }
   ],
