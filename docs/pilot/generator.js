@@ -115,8 +115,8 @@ ${
           package-manager-cache: false
       - name: Prepare isolated browser adapter
         run: |
-          npx --yes streamtrust@0.21.0 init integration --preset ${app}
-          (cd integration && npm pkg set dependencies.streamtrust=0.21.0)
+          npx --yes streamtrust@0.21.1 init integration --preset ${app}
+          (cd integration && npm pkg set dependencies.streamtrust=0.21.1)
 ${setup ? "          " + setup + "\n" : ""}${
     filter
       ? `          cat > integration/selected.mjs <<'JS'
@@ -131,9 +131,9 @@ ${setup ? "          " + setup + "\n" : ""}${
           JS
 `
       : ""
-  }      - uses: santoshsibyala/streamtrust-action@9e25e15af5566c4788758543465cf63a81176417 # v1.2.6
+  }      - uses: santoshsibyala/streamtrust-action@b5b9ac149e1b26bd1117696b62724914b731b159 # v1.2.7
         with:
-          version: '0.21.0'
+          version: '0.21.1'
           adapter: ./integration/${filter ? "selected" : "adapter"}.mjs
           install-dependencies: 'true'
           repetitions: '${reps}'

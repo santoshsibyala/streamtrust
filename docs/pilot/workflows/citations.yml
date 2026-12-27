@@ -16,12 +16,12 @@ jobs:
           package-manager-cache: false
       - name: Prepare isolated browser adapter
         run: |
-          npx --yes streamtrust@0.21.0 init integration --preset ragflow
-          (cd integration && npm pkg set dependencies.streamtrust=0.21.0)
+          npx --yes streamtrust@0.21.1 init integration --preset ragflow
+          (cd integration && npm pkg set dependencies.streamtrust=0.21.1)
           git clone --depth 1 --branch v1.1.0 https://github.com/infiniflow/ragflow.git app
-      - uses: santoshsibyala/streamtrust-action@9e25e15af5566c4788758543465cf63a81176417 # v1.2.6
+      - uses: santoshsibyala/streamtrust-action@b5b9ac149e1b26bd1117696b62724914b731b159 # v1.2.7
         with:
-          version: '0.21.0'
+          version: '0.21.1'
           adapter: ./integration/adapter.mjs
           install-dependencies: 'true'
           repetitions: '3'

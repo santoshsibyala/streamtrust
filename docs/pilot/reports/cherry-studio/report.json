@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "version": "0.21.0",
-  "runId": "48fd0a3e-5938-4b33-a530-780fb2597270",
+  "version": "0.21.1",
+  "runId": "aa1071d9-2553-4b84-b23b-27638612a794",
   "adapter": "Cherry Studio",
-  "generatedAt": "2026-12-26T02:19:03.822Z",
+  "generatedAt": "2026-12-27T05:43:32.977Z",
   "repetitions": 3,
   "scenarios": [
     "desktop.stop-restart",
@@ -11,7 +11,8 @@
     "desktop.crash-recovery",
     "desktop.assistant-switch",
     "desktop.quit-active-stream",
-    "desktop.quit-two-topics"
+    "desktop.quit-two-topics",
+    "desktop.quit-first-visible-text"
   ],
   "metadata": {
     "revision": "v2.2.12",
@@ -26,14 +27,14 @@
     "scope": "Normal topics in an isolated Electron profile. UI and SQLite after Pause, quit, crash or assistant switch."
   },
   "counts": {
-    "PASS": 18
+    "PASS": 21
   },
   "results": [
     {
       "scenario": "desktop.stop-restart",
       "repetition": 1,
       "classification": "PASS",
-      "durationMs": 31625,
+      "durationMs": 21633,
       "checks": [
         {
           "name": "One generation request",
@@ -70,7 +71,7 @@
       "scenario": "desktop.quit-streaming",
       "repetition": 1,
       "classification": "PASS",
-      "durationMs": 33742,
+      "durationMs": 21279,
       "checks": [
         {
           "name": "One generation request",
@@ -103,7 +104,7 @@
       "scenario": "desktop.crash-recovery",
       "repetition": 1,
       "classification": "PASS",
-      "durationMs": 30953,
+      "durationMs": 21857,
       "checks": [
         {
           "name": "One generation request",
@@ -138,7 +139,7 @@
       "scenario": "desktop.assistant-switch",
       "repetition": 1,
       "classification": "PASS",
-      "durationMs": 19858,
+      "durationMs": 14377,
       "checks": [
         {
           "name": "One generation request",
@@ -175,7 +176,7 @@
       "scenario": "desktop.quit-active-stream",
       "repetition": 1,
       "classification": "PASS",
-      "durationMs": 26792,
+      "durationMs": 23146,
       "checks": [
         {
           "name": "One generation per topic",
@@ -209,7 +210,7 @@
       "scenario": "desktop.quit-two-topics",
       "repetition": 1,
       "classification": "PASS",
-      "durationMs": 25426,
+      "durationMs": 26058,
       "checks": [
         {
           "name": "One generation per topic",
@@ -233,13 +234,42 @@
         "activeTopics": 2,
         "savedTopics": 2,
         "restoredTopics": 2
+      }
+    },
+    {
+      "scenario": "desktop.quit-first-visible-text",
+      "repetition": 1,
+      "classification": "PASS",
+      "durationMs": 23714,
+      "checks": [
+        {
+          "name": "One generation request",
+          "passed": true
+        },
+        {
+          "name": "First visible text saved before restart",
+          "passed": true
+        },
+        {
+          "name": "First visible text restored on disk",
+          "passed": true
+        },
+        {
+          "name": "First visible text restored on screen",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "requests": 1,
+        "visibleCharacters": 4,
+        "savedBeforeConfirmation": false
       }
     },
     {
       "scenario": "desktop.stop-restart",
       "repetition": 2,
       "classification": "PASS",
-      "durationMs": 25790,
+      "durationMs": 28853,
       "checks": [
         {
           "name": "One generation request",
@@ -276,7 +306,7 @@
       "scenario": "desktop.quit-streaming",
       "repetition": 2,
       "classification": "PASS",
-      "durationMs": 25595,
+      "durationMs": 27458,
       "checks": [
         {
           "name": "One generation request",
@@ -309,7 +339,7 @@
       "scenario": "desktop.crash-recovery",
       "repetition": 2,
       "classification": "PASS",
-      "durationMs": 26712,
+      "durationMs": 30821,
       "checks": [
         {
           "name": "One generation request",
@@ -344,7 +374,7 @@
       "scenario": "desktop.assistant-switch",
       "repetition": 2,
       "classification": "PASS",
-      "durationMs": 18889,
+      "durationMs": 16766,
       "checks": [
         {
           "name": "One generation request",
@@ -381,7 +411,7 @@
       "scenario": "desktop.quit-active-stream",
       "repetition": 2,
       "classification": "PASS",
-      "durationMs": 23305,
+      "durationMs": 29693,
       "checks": [
         {
           "name": "One generation per topic",
@@ -415,7 +445,7 @@
       "scenario": "desktop.quit-two-topics",
       "repetition": 2,
       "classification": "PASS",
-      "durationMs": 23975,
+      "durationMs": 27503,
       "checks": [
         {
           "name": "One generation per topic",
@@ -439,13 +469,42 @@
         "activeTopics": 2,
         "savedTopics": 2,
         "restoredTopics": 2
+      }
+    },
+    {
+      "scenario": "desktop.quit-first-visible-text",
+      "repetition": 2,
+      "classification": "PASS",
+      "durationMs": 25022,
+      "checks": [
+        {
+          "name": "One generation request",
+          "passed": true
+        },
+        {
+          "name": "First visible text saved before restart",
+          "passed": true
+        },
+        {
+          "name": "First visible text restored on disk",
+          "passed": true
+        },
+        {
+          "name": "First visible text restored on screen",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "requests": 1,
+        "visibleCharacters": 4,
+        "savedBeforeConfirmation": false
       }
     },
     {
       "scenario": "desktop.stop-restart",
       "repetition": 3,
       "classification": "PASS",
-      "durationMs": 22736,
+      "durationMs": 23987,
       "checks": [
         {
           "name": "One generation request",
@@ -482,7 +541,7 @@
       "scenario": "desktop.quit-streaming",
       "repetition": 3,
       "classification": "PASS",
-      "durationMs": 22475,
+      "durationMs": 25367,
       "checks": [
         {
           "name": "One generation request",
@@ -515,7 +574,7 @@
       "scenario": "desktop.crash-recovery",
       "repetition": 3,
       "classification": "PASS",
-      "durationMs": 19386,
+      "durationMs": 21893,
       "checks": [
         {
           "name": "One generation request",
@@ -550,7 +609,7 @@
       "scenario": "desktop.assistant-switch",
       "repetition": 3,
       "classification": "PASS",
-      "durationMs": 14526,
+      "durationMs": 16546,
       "checks": [
         {
           "name": "One generation request",
@@ -587,7 +646,7 @@
       "scenario": "desktop.quit-active-stream",
       "repetition": 3,
       "classification": "PASS",
-      "durationMs": 21435,
+      "durationMs": 27674,
       "checks": [
         {
           "name": "One generation per topic",
@@ -621,7 +680,7 @@
       "scenario": "desktop.quit-two-topics",
       "repetition": 3,
       "classification": "PASS",
-      "durationMs": 22461,
+      "durationMs": 28547,
       "checks": [
         {
           "name": "One generation per topic",
@@ -645,6 +704,35 @@
         "activeTopics": 2,
         "savedTopics": 2,
         "restoredTopics": 2
+      }
+    },
+    {
+      "scenario": "desktop.quit-first-visible-text",
+      "repetition": 3,
+      "classification": "PASS",
+      "durationMs": 24617,
+      "checks": [
+        {
+          "name": "One generation request",
+          "passed": true
+        },
+        {
+          "name": "First visible text saved before restart",
+          "passed": true
+        },
+        {
+          "name": "First visible text restored on disk",
+          "passed": true
+        },
+        {
+          "name": "First visible text restored on screen",
+          "passed": true
+        }
+      ],
+      "evidence": {
+        "requests": 1,
+        "visibleCharacters": 4,
+        "savedBeforeConfirmation": false
       }
     }
   ],
