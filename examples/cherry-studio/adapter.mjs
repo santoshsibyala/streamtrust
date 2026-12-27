@@ -28,12 +28,12 @@ async function observe({ binary, signal, home, kind, trial, mock, fault }) {
   try {
     app = await launch(binary, home, signal);
     phase = 'stream precondition';
-    const expected = trial.marker + ' sample text. more words.';
+    const expected = trial.early ? trial.marker : trial.marker + ' sample text. more words.';
     await app.page.locator('[contenteditable=true]').last().fill(trial.prompt);
     await app.button('Send').click();
     if (kind === 'live') await messages(app).getByText(/delta1 /).waitFor();
     else await messages(app).getByText(expected, { exact: true }).waitFor();
-    await delay(350);
+    if (!trial.early) await delay(350);
     if (!await app.button('Pause').isVisible() || !trial.active) throw Error('No active reply');
     const before = state(home);
     if (!before) throw Error('Missing initial turn');
@@ -100,6 +100,25 @@ async function observe({ binary, signal, home, kind, trial, mock, fault }) {
       return result;
     }
     const observed = { before, expected };
+    if (trial.early) {
+      phase = 'early quit confirmation';
+      await app.quit('quit', async () => {
+        observed.visible = await messages(app).getByText(expected, { exact: true }).isVisible();
+        observed.active = trial.active === 1;
+        observed.pending = state(home, before);
+      });
+      phase = 'early quit database';
+      observed.closed = state(home, before);
+      phase = 'early quit restart';
+      app = await launch(binary, home, signal);
+      observed.screen = await returnToTopic(app, trial.prompt);
+      observed.after = state(home, before);
+      observed.requests = trial.requests;
+      if (fault === 'lost-first-save' && observed.closed) observed.closed.text = '';
+      if (fault === 'lost-first-display') observed.screen = observed.screen.replace(expected, '');
+      await app.quit();
+      return evaluate(kind, observed);
+    }
     phase = 'intervention';
     if (kind === 'stop' || kind === 'swap') {
       await app.button('Pause').click();
@@ -174,7 +193,7 @@ export default async function create({ signal } = {}) {
       try {
         await mkdir(join(home, 'profile/Data'), { recursive: true });
         await copyFile(database(seed), database(home));
-        const trial = mock.begin(kind + repetition, kind === 'live');
+        const trial = mock.begin(kind + repetition, kind === 'live', kind === 'early');
         return await observe({ binary, signal, home, kind, trial, mock, fault });
       } finally {
         await rm(home, { recursive: true, force: true, maxRetries: 3 });
