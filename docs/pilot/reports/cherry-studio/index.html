@@ -1,8 +1,8 @@
 <!doctype html><meta charset="utf-8"><title>StreamTrust report</title><style>body{max-width:1000px;margin:40px auto;padding:20px;font:16px system-ui}pre{white-space:pre-wrap;overflow-wrap:anywhere}details{padding:12px;border:1px solid #ddd;margin:12px 0}</style><h1>Cherry Studio</h1><pre># Cherry Studio: external application verification
 
-Run: 48fd0a3e-5938-4b33-a530-780fb2597270 · StreamTrust 0.21.0 · exit 0
+Run: aa1071d9-2553-4b84-b23b-27638612a794 · StreamTrust 0.21.1 · exit 0
 
-{&quot;PASS&quot;:18}
+{&quot;PASS&quot;:21}
 
 | Scenario | Repetition | Result |
 |---|---:|---|
@@ -12,18 +12,21 @@ Run: 48fd0a3e-5938-4b33-a530-780fb2597270 · StreamTrust 0.21.0 · exit 0
 | desktop.assistant-switch | 1 | PASS |
 | desktop.quit-active-stream | 1 | PASS |
 | desktop.quit-two-topics | 1 | PASS |
+| desktop.quit-first-visible-text | 1 | PASS |
 | desktop.stop-restart | 2 | PASS |
 | desktop.quit-streaming | 2 | PASS |
 | desktop.crash-recovery | 2 | PASS |
 | desktop.assistant-switch | 2 | PASS |
 | desktop.quit-active-stream | 2 | PASS |
 | desktop.quit-two-topics | 2 | PASS |
+| desktop.quit-first-visible-text | 2 | PASS |
 | desktop.stop-restart | 3 | PASS |
 | desktop.quit-streaming | 3 | PASS |
 | desktop.crash-recovery | 3 | PASS |
 | desktop.assistant-switch | 3 | PASS |
 | desktop.quit-active-stream | 3 | PASS |
 | desktop.quit-two-topics | 3 | PASS |
+| desktop.quit-first-visible-text | 3 | PASS |
 
 
 
@@ -32,7 +35,7 @@ PASS covers only the adapter&apos;s declared assertions. FAIL needs review befor
   &quot;scenario&quot;: &quot;desktop.stop-restart&quot;,
   &quot;repetition&quot;: 1,
   &quot;classification&quot;: &quot;PASS&quot;,
-  &quot;durationMs&quot;: 31625,
+  &quot;durationMs&quot;: 21633,
   &quot;checks&quot;: [
     {
       &quot;name&quot;: &quot;One generation request&quot;,
@@ -68,7 +71,7 @@ PASS covers only the adapter&apos;s declared assertions. FAIL needs review befor
   &quot;scenario&quot;: &quot;desktop.quit-streaming&quot;,
   &quot;repetition&quot;: 1,
   &quot;classification&quot;: &quot;PASS&quot;,
-  &quot;durationMs&quot;: 33742,
+  &quot;durationMs&quot;: 21279,
   &quot;checks&quot;: [
     {
       &quot;name&quot;: &quot;One generation request&quot;,
@@ -100,7 +103,7 @@ PASS covers only the adapter&apos;s declared assertions. FAIL needs review befor
   &quot;scenario&quot;: &quot;desktop.crash-recovery&quot;,
   &quot;repetition&quot;: 1,
   &quot;classification&quot;: &quot;PASS&quot;,
-  &quot;durationMs&quot;: 30953,
+  &quot;durationMs&quot;: 21857,
   &quot;checks&quot;: [
     {
       &quot;name&quot;: &quot;One generation request&quot;,
@@ -134,7 +137,7 @@ PASS covers only the adapter&apos;s declared assertions. FAIL needs review befor
   &quot;scenario&quot;: &quot;desktop.assistant-switch&quot;,
   &quot;repetition&quot;: 1,
   &quot;classification&quot;: &quot;PASS&quot;,
-  &quot;durationMs&quot;: 19858,
+  &quot;durationMs&quot;: 14377,
   &quot;checks&quot;: [
     {
       &quot;name&quot;: &quot;One generation request&quot;,
@@ -170,7 +173,7 @@ PASS covers only the adapter&apos;s declared assertions. FAIL needs review befor
   &quot;scenario&quot;: &quot;desktop.quit-active-stream&quot;,
   &quot;repetition&quot;: 1,
   &quot;classification&quot;: &quot;PASS&quot;,
-  &quot;durationMs&quot;: 26792,
+  &quot;durationMs&quot;: 23146,
   &quot;checks&quot;: [
     {
       &quot;name&quot;: &quot;One generation per topic&quot;,
@@ -203,7 +206,7 @@ PASS covers only the adapter&apos;s declared assertions. FAIL needs review befor
   &quot;scenario&quot;: &quot;desktop.quit-two-topics&quot;,
   &quot;repetition&quot;: 1,
   &quot;classification&quot;: &quot;PASS&quot;,
-  &quot;durationMs&quot;: 25426,
+  &quot;durationMs&quot;: 26058,
   &quot;checks&quot;: [
     {
       &quot;name&quot;: &quot;One generation per topic&quot;,
@@ -228,11 +231,39 @@ PASS covers only the adapter&apos;s declared assertions. FAIL needs review befor
     &quot;savedTopics&quot;: 2,
     &quot;restoredTopics&quot;: 2
   }
+}</pre></details><details><summary>desktop.quit-first-visible-text #1: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;desktop.quit-first-visible-text&quot;,
+  &quot;repetition&quot;: 1,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 23714,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;One generation request&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;First visible text saved before restart&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;First visible text restored on disk&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;First visible text restored on screen&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;requests&quot;: 1,
+    &quot;visibleCharacters&quot;: 4,
+    &quot;savedBeforeConfirmation&quot;: false
+  }
 }</pre></details><details><summary>desktop.stop-restart #2: PASS</summary><pre>{
   &quot;scenario&quot;: &quot;desktop.stop-restart&quot;,
   &quot;repetition&quot;: 2,
   &quot;classification&quot;: &quot;PASS&quot;,
-  &quot;durationMs&quot;: 25790,
+  &quot;durationMs&quot;: 28853,
   &quot;checks&quot;: [
     {
       &quot;name&quot;: &quot;One generation request&quot;,
@@ -268,7 +299,7 @@ PASS covers only the adapter&apos;s declared assertions. FAIL needs review befor
   &quot;scenario&quot;: &quot;desktop.quit-streaming&quot;,
   &quot;repetition&quot;: 2,
   &quot;classification&quot;: &quot;PASS&quot;,
-  &quot;durationMs&quot;: 25595,
+  &quot;durationMs&quot;: 27458,
   &quot;checks&quot;: [
     {
       &quot;name&quot;: &quot;One generation request&quot;,
@@ -300,7 +331,7 @@ PASS covers only the adapter&apos;s declared assertions. FAIL needs review befor
   &quot;scenario&quot;: &quot;desktop.crash-recovery&quot;,
   &quot;repetition&quot;: 2,
   &quot;classification&quot;: &quot;PASS&quot;,
-  &quot;durationMs&quot;: 26712,
+  &quot;durationMs&quot;: 30821,
   &quot;checks&quot;: [
     {
       &quot;name&quot;: &quot;One generation request&quot;,
@@ -334,7 +365,7 @@ PASS covers only the adapter&apos;s declared assertions. FAIL needs review befor
   &quot;scenario&quot;: &quot;desktop.assistant-switch&quot;,
   &quot;repetition&quot;: 2,
   &quot;classification&quot;: &quot;PASS&quot;,
-  &quot;durationMs&quot;: 18889,
+  &quot;durationMs&quot;: 16766,
   &quot;checks&quot;: [
     {
       &quot;name&quot;: &quot;One generation request&quot;,
@@ -370,7 +401,7 @@ PASS covers only the adapter&apos;s declared assertions. FAIL needs review befor
   &quot;scenario&quot;: &quot;desktop.quit-active-stream&quot;,
   &quot;repetition&quot;: 2,
   &quot;classification&quot;: &quot;PASS&quot;,
-  &quot;durationMs&quot;: 23305,
+  &quot;durationMs&quot;: 29693,
   &quot;checks&quot;: [
     {
       &quot;name&quot;: &quot;One generation per topic&quot;,
@@ -403,7 +434,7 @@ PASS covers only the adapter&apos;s declared assertions. FAIL needs review befor
   &quot;scenario&quot;: &quot;desktop.quit-two-topics&quot;,
   &quot;repetition&quot;: 2,
   &quot;classification&quot;: &quot;PASS&quot;,
-  &quot;durationMs&quot;: 23975,
+  &quot;durationMs&quot;: 27503,
   &quot;checks&quot;: [
     {
       &quot;name&quot;: &quot;One generation per topic&quot;,
@@ -428,11 +459,39 @@ PASS covers only the adapter&apos;s declared assertions. FAIL needs review befor
     &quot;savedTopics&quot;: 2,
     &quot;restoredTopics&quot;: 2
   }
+}</pre></details><details><summary>desktop.quit-first-visible-text #2: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;desktop.quit-first-visible-text&quot;,
+  &quot;repetition&quot;: 2,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 25022,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;One generation request&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;First visible text saved before restart&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;First visible text restored on disk&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;First visible text restored on screen&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;requests&quot;: 1,
+    &quot;visibleCharacters&quot;: 4,
+    &quot;savedBeforeConfirmation&quot;: false
+  }
 }</pre></details><details><summary>desktop.stop-restart #3: PASS</summary><pre>{
   &quot;scenario&quot;: &quot;desktop.stop-restart&quot;,
   &quot;repetition&quot;: 3,
   &quot;classification&quot;: &quot;PASS&quot;,
-  &quot;durationMs&quot;: 22736,
+  &quot;durationMs&quot;: 23987,
   &quot;checks&quot;: [
     {
       &quot;name&quot;: &quot;One generation request&quot;,
@@ -468,7 +527,7 @@ PASS covers only the adapter&apos;s declared assertions. FAIL needs review befor
   &quot;scenario&quot;: &quot;desktop.quit-streaming&quot;,
   &quot;repetition&quot;: 3,
   &quot;classification&quot;: &quot;PASS&quot;,
-  &quot;durationMs&quot;: 22475,
+  &quot;durationMs&quot;: 25367,
   &quot;checks&quot;: [
     {
       &quot;name&quot;: &quot;One generation request&quot;,
@@ -500,7 +559,7 @@ PASS covers only the adapter&apos;s declared assertions. FAIL needs review befor
   &quot;scenario&quot;: &quot;desktop.crash-recovery&quot;,
   &quot;repetition&quot;: 3,
   &quot;classification&quot;: &quot;PASS&quot;,
-  &quot;durationMs&quot;: 19386,
+  &quot;durationMs&quot;: 21893,
   &quot;checks&quot;: [
     {
       &quot;name&quot;: &quot;One generation request&quot;,
@@ -534,7 +593,7 @@ PASS covers only the adapter&apos;s declared assertions. FAIL needs review befor
   &quot;scenario&quot;: &quot;desktop.assistant-switch&quot;,
   &quot;repetition&quot;: 3,
   &quot;classification&quot;: &quot;PASS&quot;,
-  &quot;durationMs&quot;: 14526,
+  &quot;durationMs&quot;: 16546,
   &quot;checks&quot;: [
     {
       &quot;name&quot;: &quot;One generation request&quot;,
@@ -570,7 +629,7 @@ PASS covers only the adapter&apos;s declared assertions. FAIL needs review befor
   &quot;scenario&quot;: &quot;desktop.quit-active-stream&quot;,
   &quot;repetition&quot;: 3,
   &quot;classification&quot;: &quot;PASS&quot;,
-  &quot;durationMs&quot;: 21435,
+  &quot;durationMs&quot;: 27674,
   &quot;checks&quot;: [
     {
       &quot;name&quot;: &quot;One generation per topic&quot;,
@@ -603,7 +662,7 @@ PASS covers only the adapter&apos;s declared assertions. FAIL needs review befor
   &quot;scenario&quot;: &quot;desktop.quit-two-topics&quot;,
   &quot;repetition&quot;: 3,
   &quot;classification&quot;: &quot;PASS&quot;,
-  &quot;durationMs&quot;: 22461,
+  &quot;durationMs&quot;: 28547,
   &quot;checks&quot;: [
     {
       &quot;name&quot;: &quot;One generation per topic&quot;,
@@ -627,5 +686,33 @@ PASS covers only the adapter&apos;s declared assertions. FAIL needs review befor
     &quot;activeTopics&quot;: 2,
     &quot;savedTopics&quot;: 2,
     &quot;restoredTopics&quot;: 2
+  }
+}</pre></details><details><summary>desktop.quit-first-visible-text #3: PASS</summary><pre>{
+  &quot;scenario&quot;: &quot;desktop.quit-first-visible-text&quot;,
+  &quot;repetition&quot;: 3,
+  &quot;classification&quot;: &quot;PASS&quot;,
+  &quot;durationMs&quot;: 24617,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;One generation request&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;First visible text saved before restart&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;First visible text restored on disk&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;name&quot;: &quot;First visible text restored on screen&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;requests&quot;: 1,
+    &quot;visibleCharacters&quot;: 4,
+    &quot;savedBeforeConfirmation&quot;: false
   }
 }</pre></details>

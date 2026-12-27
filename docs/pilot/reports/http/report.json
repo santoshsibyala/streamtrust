@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "version": "0.21.0",
-  "runId": "3ac6ab03-a5d8-4d2e-a6b4-c653e450749e",
+  "version": "0.21.1",
+  "runId": "c821372e-6646-4542-9e00-37b47cc9e70d",
   "adapter": "Local HTTP/SSE demonstration",
-  "generatedAt": "2026-12-26T05:54:15.561Z",
+  "generatedAt": "2026-12-27T18:14:50.517Z",
   "repetitions": 1,
   "scenarios": [
     "persistence.http-sse",
@@ -28,7 +28,7 @@
       "scenario": "persistence.http-sse",
       "repetition": 1,
       "classification": "PASS",
-      "durationMs": 16,
+      "durationMs": 17,
       "checks": [
         {
           "name": "Terminal event indicates completed answer",
@@ -54,7 +54,7 @@
           "content": "The answer begins. The answer is complete."
         },
         "durable": {
-          "id": "58299920-c7c6-4d91-9e42-7629ccfd2771",
+          "id": "002c6e10-fb36-4deb-b214-605964ee79d6",
           "parentId": null,
           "status": "completed",
           "content": "The answer begins. The answer is complete."
@@ -65,7 +65,7 @@
       "scenario": "cancellation.http-sse",
       "repetition": 1,
       "classification": "PASS",
-      "durationMs": 5,
+      "durationMs": 7,
       "checks": [
         {
           "name": "Server accepts cancellation",
@@ -95,7 +95,7 @@
           "content": "The answer begins."
         },
         "durable": {
-          "id": "b36be276-3256-4f66-bbf7-236da1aaad70",
+          "id": "68b772c1-af75-47af-ae34-e6a428043c97",
           "parentId": null,
           "status": "cancelled",
           "content": "The answer begins."
@@ -126,14 +126,14 @@
       ],
       "evidence": {
         "original": {
-          "id": "3d7f38fc-d5a0-4c10-9fc5-f3a615b76b93",
+          "id": "94e22b8b-3f2f-4b56-a8dd-11ad597197a1",
           "parentId": null,
           "status": "completed",
           "content": "The answer begins. The answer is complete."
         },
         "retry": {
-          "id": "15567f13-57af-4892-8017-5434c8d5999d",
-          "parentId": "3d7f38fc-d5a0-4c10-9fc5-f3a615b76b93",
+          "id": "f262f9a0-e81c-4ff9-9410-da3b11021ba5",
+          "parentId": "94e22b8b-3f2f-4b56-a8dd-11ad597197a1",
           "status": "completed",
           "content": "The answer begins. The answer is complete."
         }
