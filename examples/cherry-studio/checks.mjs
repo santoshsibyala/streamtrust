@@ -5,9 +5,12 @@ export const scenarios = {
   swap: 'desktop.assistant-switch',
   live: 'desktop.quit-active-stream',
   pair: 'desktop.quit-two-topics',
+  early: 'desktop.quit-first-visible-text',
 };
 
 export const controls = {
+  'lost-first-save': ['early', 'First visible text saved before restart'],
+  'lost-first-display': ['early', 'First visible text restored on screen'],
   'truncated-live-prefix': ['live', 'Quit saved the visible prefix before restart'],
   'lost-second-topic': ['pair', 'Quit saved both topic replies before restart'],
   'lost-stopped-text': ['stop', 'Stopped partial survives restart'],
@@ -28,6 +31,18 @@ export function evaluate(kind, observation) {
   const checks = [];
   const check = (name, value) => checks.push({ name, passed: Boolean(value) });
   const saved = row => row?.status === 'paused' && row.text === expected;
+  if (kind === 'early') {
+    const { pending, visible, active } = observation;
+    if (!visible || !active || before?.status !== 'pending' || !pending?.same ||
+        pending.status !== 'pending' || before.text !== '' || pending.text !== '') {
+      return { checks: [], unsupported: 'Could not observe an active, visible reply with empty saved text before quit confirmation.' };
+    }
+    check('One generation request', requests === 1);
+    check('First visible text saved before restart', closed?.same && saved(closed));
+    check('First visible text restored on disk', after?.same && saved(after));
+    check('First visible text restored on screen', screen.split('\n').some(line => line.trim() === expected));
+    return { checks, evidence: { requests, visibleCharacters: expected.length, savedBeforeConfirmation: false } };
+  }
   check('One generation request', requests === 1);
   check('Streaming turn is pending before intervention', before?.status === 'pending');
   check('Original message and topic remain active', after && after.id === before.id && after.topic_id === before.topic_id);

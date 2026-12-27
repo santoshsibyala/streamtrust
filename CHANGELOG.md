@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.21.1
+
+- Add `desktop.quit-first-visible-text` for Cherry Studio v2.2.12, [suggested by Luv Udeshi](https://github.com/CherryHQ/cherry-studio/discussions/28392#discussioncomment-20774201). Verify that an unsaved four-character reply survives orderly quit on disk and after restart. Report an unobserved timing window as unsupported.
+- Add separate controls for missing text before reopening and on the restored screen. Generate a fresh adapter to get the seventh scenario.
+
 ## 0.21.0
 
 - Cherry Studio v2.2.12 on macOS Apple silicon gains two orderly quit checks. One verifies that the saved reply starts with the text visible just before confirmation while more text arrives. The other checks both active topics independently. Both inspect SQLite before reopening and verify the restored UI and database.

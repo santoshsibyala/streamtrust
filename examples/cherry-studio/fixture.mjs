@@ -46,6 +46,11 @@ export function state(home, original) {
 }
 
 function* chunks(trial) {
+  // Whitespace deltas let the renderer display a short word without adding visible text.
+  if (trial.early) {
+    yield* [trial.marker, ' ', ' ', ' ', ' ', ' '];
+    return;
+  }
   yield* [trial.marker, ' ', 'sample ', 'text. ', 'more ', 'words. '];
   if (trial.live) {
     for (let n = 1; ; n++) yield 'delta' + n + ' ';
@@ -66,7 +71,7 @@ export async function provider() {
       res.on('close', () => trial.active--);
       res.writeHead(200, { 'Content-Type': 'text/event-stream' });
       for (const content of chunks(trial)) {
-        await delay(120);
+        await delay(trial.early ? 100 : 120);
         if (res.destroyed) return;
         trial.sent += content;
         res.write('data: ' + JSON.stringify({
@@ -82,8 +87,10 @@ export async function provider() {
   await once(server, 'listening');
   return {
     port: server.address().port,
-    begin(token, live = false) {
-      trials = [makeTrial(token, live)];
+    begin(token, live = false, early = false) {
+      const trial = makeTrial(token, live);
+      if (early) Object.assign(trial, { early, marker: 'Zqx.' });
+      trials = [trial];
       return trials[0];
     },
     second(token) {

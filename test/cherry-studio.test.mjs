@@ -119,3 +119,29 @@ for (const kind of ['live', 'pair']) {
     }
   });
 }
+
+test('early quit distinguishes missed timing from a lost save or display', () => {
+  const run = changes => evaluate('early', {
+    ...sample('quit'), pending, active: true, visible: true, ...changes,
+  });
+  const result = run({});
+  assert.equal(classifyExternal(result), 'PASS');
+  assert.doesNotMatch(JSON.stringify(result), /private|synthetic/);
+  for (const changes of [
+    { before: { ...pending, text: expected } }, { pending: { ...pending, text: expected } },
+    { pending: null }, { pending: { ...pending, same: false } }, { pending: paused },
+    { active: false }, { visible: false },
+  ]) assert.equal(classifyExternal(run(changes)), 'UNSUPPORTED');
+  for (const [fault, changes] of [
+    ['lost-first-save', { closed: { ...paused, text: '' } }],
+    ['lost-first-display', { screen: '' }],
+  ]) {
+    const failed = run(changes);
+    assert.equal(classifyExternal(failed), 'FAIL');
+    assert.deepEqual(failed.checks.filter(c => !c.passed).map(c => c.name), [controls[fault][1]]);
+  }
+  for (const changes of [
+    { requests: 2 }, { closed: null }, { after: null }, { after: { ...paused, same: false } },
+    { closed: { ...paused, status: 'pending' } }, { screen: expected + ' extra' },
+  ]) assert.equal(classifyExternal(run(changes)), 'FAIL');
+});
