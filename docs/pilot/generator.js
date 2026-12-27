@@ -131,7 +131,7 @@ ${setup ? "          " + setup + "\n" : ""}${
           JS
 `
       : ""
-  }      - uses: santoshsibyala/streamtrust-action@ed99ebb4951a744539647df2836f9ba538540970 # v1.2.7 candidate
+  }      - uses: santoshsibyala/streamtrust-action@b5b9ac149e1b26bd1117696b62724914b731b159 # v1.2.7
         with:
           version: '0.21.1'
           adapter: ./integration/${filter ? "selected" : "adapter"}.mjs

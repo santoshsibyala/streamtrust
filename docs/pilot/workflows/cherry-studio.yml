@@ -20,7 +20,7 @@ jobs:
           echo "STREAMTRUST_CHERRY_APP=$PWD/app/Cherry Studio.app" >> "$GITHUB_ENV"
           npx --yes streamtrust@0.21.1 init cherry-studio
           (cd cherry-studio && npm install)
-      - uses: santoshsibyala/streamtrust-action@ed99ebb4951a744539647df2836f9ba538540970 # v1.2.7 candidate
+      - uses: santoshsibyala/streamtrust-action@b5b9ac149e1b26bd1117696b62724914b731b159 # v1.2.7
         with:
           adapter: cherry-studio/adapter.mjs
           version: '0.21.1'
